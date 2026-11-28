@@ -73,6 +73,27 @@ test('a passing check on the edited tree lets the turn end; a non-check command 
   assert.equal(call(dir, { event: 'agent_end', sessionId: 'other' }).action, 'allow', 'another session starts from its own baseline');
 });
 
+test('a failing check whose output reads like a pass records nothing', () => {
+  // Only the runtime's own result counts; output text is never read, so it cannot forge a pass.
+  const dir = repo({ optIn: true });
+  call(dir, { event: 'session_start', sessionId: 's3' });
+  fs.writeFileSync(path.join(dir, 'a.txt'), 'changed\n');
+  call(dir, { event: 'tool_result', sessionId: 's3', command: 'npm test', passed: false, output: 'exit code 0\nTests: 12 passed' });
+  const state = JSON.parse(fs.readFileSync(path.join(dir, '.meowkit', 'state', 'completion-evidence.json'), 'utf8'));
+  assert.equal(state.lastPassAt, undefined);
+  assert.equal(call(dir, { event: 'agent_end', sessionId: 's3' }).action, 'block');
+});
+
+test('a pass followed by a tree change is stale', () => {
+  const dir = repo({ optIn: true });
+  call(dir, { event: 'session_start', sessionId: 's4' });
+  fs.writeFileSync(path.join(dir, 'a.txt'), 'changed\n');
+  call(dir, { event: 'tool_result', sessionId: 's4', command: 'npm test', passed: true });
+  assert.equal(call(dir, { event: 'agent_end', sessionId: 's4' }).action, 'allow');
+  fs.writeFileSync(path.join(dir, 'a.txt'), 'changed again\n');
+  assert.equal(call(dir, { event: 'agent_end', sessionId: 's4' }).action, 'block');
+});
+
 test('unreadable input lets the session go on', () => {
   const out = execFileSync('node', [SCRIPT, '{not json'], { encoding: 'utf8' });
   assert.deepEqual(JSON.parse(out), { action: 'allow' });

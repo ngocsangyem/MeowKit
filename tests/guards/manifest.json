@@ -1,6 +1,6 @@
 {
   "counts": {
-    "guard": 50,
+    "guard": 53,
     "expectedFail": 0
   },
   "guard": [
@@ -26,6 +26,7 @@
     "cc: with no related-test mode the ship check says tests did not run",
     "codex: a source Write with no plan is allowed by every registered hook",
     "codex: completion check, when on, does not continue a turn it cannot verify",
+    "codex: completion check, when on, never blocks a Stop and never records a pass",
     "codex: every registered PreToolUse guard has a case",
     "codex: privacy allows an ordinary command",
     "codex: privacy blocks a command that reads .env",
@@ -38,6 +39,8 @@
     "cursor: MCP gate allows an allowlisted server",
     "cursor: MCP gate denies when no allowlist is configured",
     "cursor: a source write with no plan is allowed by every registered hook",
+    "cursor: completion check, a failing check that prints reassuring text records no pass",
+    "cursor: completion check, a pass followed by a tree change is stale",
     "cursor: completion check, when on, sends a follow-up for unverified edits until a check passes",
     "cursor: every registered guard has a case",
     "cursor: read gate allows a source file",

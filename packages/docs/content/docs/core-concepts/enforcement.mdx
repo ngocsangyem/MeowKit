@@ -67,7 +67,9 @@ With `hooks.pre-completion-check: true` in `.meowkit/config.yaml`, a turn that e
 
 On Pi and OMP the extension runs the same rule at `agent_end` and sends the reason as a follow-up message, which starts another turn; a bash result counts as a pass only when the runtime reports it as a success. The cap of two reminders is the only loop guard there, because neither host passes one. OMP was run live (19.2.1, 2026-11-28). `omp -p` exits before the follow-up is sent, so a print-mode run gets no reminder. Pi follows its documentation and has not been run live. Grok and Antigravity document a way to continue a turn, but not the shape of a shell result, so they record no pass and have no check yet.
 
-The check does not run on Codex. Codex hands a hook the output of a shell command but not its exit code, so a passing test run cannot be told from a failing one, and a check that could never see a pass would continue every turn that changed files.
+The check does not run on Codex. Codex hands a hook the output of a shell command but not its exit code, so a passing test run cannot be told from a failing one, and a check that could never see a pass would continue every turn that changed files. Codex's Stop hook runs plan-state sync only: it never blocks and never records a pass.
+
+A runtime's completion cell says ported only when all four of these hold: a field the host writes outside the command's output tells exit 0 from non-zero, and stays right for a command that prints a forged exit field and for two commands with identical empty output and opposite exits; it holds on every shell path the host has (for Codex, shell and unified exec, including a command finished by a later poll); it is in a released host version and in the host's documentation or schema; and a payload captured from that version is committed as a fixture. Output text never counts, because any command can print it. `completionUpgrade` in `hook-coverage.json` records each runtime's blocker, its last check with host version and date (or why none was run) and the probe to run next.
 
 ## When a check blocks you
 

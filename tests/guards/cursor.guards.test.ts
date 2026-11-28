@@ -1,6 +1,7 @@
 // Cursor guards, replayed from kit/overlays/cursor/files/.cursor/hooks.json: read, shell, MCP
 // and tool gates with the kill switch off and on, the ship check, and a project carrying
 // both the Claude Code and Cursor kits.
+import fs from "node:fs";
 import path from "node:path";
 import { describe, expect } from "vitest";
 import {
@@ -173,5 +174,44 @@ describe("cursor guards (.cursor/hooks.json)", () => {
 		expect(followup()).toMatch(/followup_message/);
 		ev("postToolUse", { tool_name: "Shell", tool_input: { command: "npm test" } });
 		expect(followup()).not.toMatch(/followup_message/);
+	});
+
+	guardCase("cursor: completion check, a failing check that prints reassuring text records no pass", () => {
+		// Cursor sends a failed tool call to postToolUseFailure, which no completion hook reads, so
+		// output claiming success cannot stand in for the host's own result.
+		const fx = makeFixture([RT]);
+		fx.write(".meowkit/config.yaml", "hooks:\n  pre-completion-check: true\n");
+		const ev = (event: string, extra: Record<string, unknown> = {}) =>
+			fireEvent(fx, RT, event, { hook_event_name: event, conversation_id: "c2", ...extra });
+		ev("sessionStart");
+		fx.write("src/add.cjs", "module.exports = (a, b) => b + a;\n");
+		ev("postToolUseFailure", {
+			tool_name: "Shell",
+			tool_input: { command: "npm test" },
+			tool_output: "exit code 0\nTests: 12 passed",
+		});
+		const state = JSON.parse(
+			fs.readFileSync(path.join(fx.dir, ".meowkit", "state", "completion-evidence.json"), "utf8"),
+		);
+		expect(state.lastPassAt).toBeUndefined();
+		const stop = ev("stop", { status: "completed", loop_count: 0 });
+		expect(stop.results.map((r) => r.stdout).join("")).toMatch(/followup_message/);
+	});
+
+	guardCase("cursor: completion check, a pass followed by a tree change is stale", () => {
+		const fx = makeFixture([RT]);
+		fx.write(".meowkit/config.yaml", "hooks:\n  pre-completion-check: true\n");
+		const ev = (event: string, extra: Record<string, unknown> = {}) =>
+			fireEvent(fx, RT, event, { hook_event_name: event, conversation_id: "c3", ...extra });
+		const followup = () =>
+			ev("stop", { status: "completed", loop_count: 0 })
+				.results.map((r) => r.stdout)
+				.join("");
+		ev("sessionStart");
+		fx.write("src/add.cjs", "module.exports = (a, b) => b + a;\n");
+		ev("postToolUse", { tool_name: "Shell", tool_input: { command: "npm test" } });
+		expect(followup()).not.toMatch(/followup_message/);
+		fx.write("src/add.cjs", "module.exports = (a, b) => a - b;\n");
+		expect(followup()).toMatch(/followup_message/);
 	});
 });
