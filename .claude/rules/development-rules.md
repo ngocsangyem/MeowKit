@@ -38,6 +38,8 @@ For `minor` or `major`, update the affected docs in the same PR: `docs/project-c
 
 ## Tool Output Limits
 
-Tool output stays in context, so cap it at the source: `head_limit=50` for Glob; `head_limit=20` per Grep query; `offset` + `limit` on Read for files over 500 lines; pipe verbose Bash commands through `head -100`. Raise a limit only when the task needs more.
+Tool output stays in context, so cap it at the source: `head_limit=50` for Glob; `head_limit=20` per Grep query; `offset` + `limit` on Read for files over 500 lines. Raise a limit only when the task needs more.
+
+For a command whose result you will report (build, test, lint, type-check), report the command's own exit status: run it with its output sent to a temporary file outside the repository and save its exit status immediately, before anything else runs. Then show a bounded part of the file and delete it, and report the saved status even if showing or deleting fails. Do not read the status of a pipeline that ends in `head`: that is `head`'s status, so a failing command can look like a pass. For display-only commands, capping with `head -100` is fine.
 
 Output also accumulates across turns: after a tool returns, keep the finding, not the raw output; re-running the tool retrieves it.

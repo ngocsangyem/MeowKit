@@ -62,7 +62,7 @@ The patterns in `.claude/rules/security-rules.md` are blocked when new code is w
 | NestJS | Auth guards on every route, `ConfigService` instead of raw `process.env` |
 | Vue | No `v-html` with user content, no `localStorage` for auth tokens |
 | Swift | Keychain instead of `UserDefaults` for sensitive data, default certificate validation |
-| Supabase and PostgreSQL | Row Level Security enabled, `service_role` key only on the server |
+| Supabase and PostgreSQL | Row Level Security enabled; the publishable key (legacy `anon`) with the user's session for a request made for a user, and with `anon` policies when there is no user; the secret key (legacy `service_role`) only on the server, for an authorized operation that must bypass Row Level Security |
 
 ## BLOCK verdicts
 

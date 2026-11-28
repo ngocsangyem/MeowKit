@@ -35,7 +35,7 @@ const PINS_FILE = path.join(REPO, 'scripts/lib/model-pins.md');
 const CRITERIA = ['A1', 'A2', 'A5', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14'];
 
 /** sha256 of the blocked-pattern table plus the numbered injection rules (must not change). */
-const PINNED_SHA256 = 'e0b639506d83aff3e9040f3fdbfad35c016ee46ff701ad2f1daff04ced2461fa';
+const PINNED_SHA256 = '16200b727068c2b85853dfeb2500596d870b27f7249812ddc37c066eaafa93c8';
 
 /**
  * Always-on bytes per tree may only shrink. Claude Code loads every rule file; every other
