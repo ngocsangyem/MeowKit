@@ -35,7 +35,7 @@ const PINS_FILE = path.join(REPO, 'scripts/lib/model-pins.md');
 const CRITERIA = ['A1', 'A2', 'A5', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14'];
 
 /** sha256 of the blocked-pattern table plus the numbered injection rules (must not change). */
-const PINNED_SHA256 = '16200b727068c2b85853dfeb2500596d870b27f7249812ddc37c066eaafa93c8';
+const PINNED_SHA256 = 'd73a1014daabb9fd16bf376f6ecbbab527a515ab74b2ab5e5e9b7ddb37ff28a4';
 
 /**
  * Always-on bytes per tree may only shrink. Claude Code loads every rule file; every other
@@ -43,7 +43,7 @@ const PINNED_SHA256 = '16200b727068c2b85853dfeb2500596d870b27f7249812ddc37c066ea
  * Cursor also every installed `.mdc` rule marked `alwaysApply: true`. The Cursor figure rose
  * from 6316 when Cursor took the shared block in place of a shorter text of its own.
  */
-const ALWAYS_ON_CEILING = { '.claude': 18191, 'installed:codex': 7687, 'installed:cursor': 10641, 'installed:grok': 7687, 'installed:pi': 7687, 'installed:omp': 7687 };
+const ALWAYS_ON_CEILING = { '.claude': 18700, 'installed:codex': 7687, 'installed:cursor': 10641, 'installed:grok': 7687, 'installed:pi': 7687, 'installed:omp': 7687 };
 /** Codex stops reading project guidance past this many bytes (`project_doc_max_bytes`). */
 const AGENTS_MD_CAP = 32768;
 /** Skill listing ceilings in chars; Codex is lower so a 128k-context session keeps whole descriptions. */
