@@ -177,6 +177,31 @@ impl<E: Emitter> Project<E> {
     }
 }
 
+/// Install `runtime` into the project at `scope` the way `mewkit init` does,
+/// install record included. Passing the same `index` again installs over the
+/// earlier files, as an upgrade does. Returns the plan that was run.
+pub fn install(
+    runtime: mewkit_adapters::contract::Runtime,
+    kit: &Kit,
+    scope: &Scope,
+    index: &mut OwnershipIndex,
+) -> Plan {
+    let emitter = mewkit_adapters::registry::emitter(runtime).unwrap();
+    let plan = emitter.prepare(&request(kit, scope, &[], &[])).unwrap();
+    let hashes = written_hashes(&plan);
+    let kit_hash = |p: &RelPath| hashes.get(p.as_str()).cloned();
+    let exec_scope = ExecScope {
+        root: scope.root.clone(),
+        mounts: scope.mounts.clone(),
+        roots: emitter.roots(scope),
+        index_file: rel(&format!(".meowkit/state/ownership/{}.json", runtime.name())),
+        lock_file: rel(".meowkit/state/mewkit.lock"),
+        backups_dir: rel(".meowkit/backups"),
+    };
+    execute(&plan, &exec_scope, index, &kit_hash, ExecOptions::default()).unwrap();
+    plan
+}
+
 pub fn rel(s: &str) -> RelPath {
     RelPath::new(s).unwrap()
 }
