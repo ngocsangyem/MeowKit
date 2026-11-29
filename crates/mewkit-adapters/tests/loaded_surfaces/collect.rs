@@ -8,6 +8,7 @@
 use std::collections::BTreeMap;
 
 use mewkit_adapters::contract::{Op, Plan};
+use mewkit_adapters::surface_table::{Kind, table};
 use mewkit_core::yaml_doc::{parse_frontmatter, split_frontmatter};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -51,8 +52,57 @@ const ON_USE_ROOTS: &[&str] = &[
     ".cursor/rubrics/",
     ".grok/meowkit/rubrics/",
     ".agents/meowkit/rubrics/",
-    ".agents/rules/",
 ];
+
+/// A rules folder that loads a file only when the file's own frontmatter
+/// says so, with nothing there meaning "not loaded" (Cursor reads a rule
+/// without `alwaysApply: true` only on demand). Every other rules folder in
+/// the surface table loads a file that declares nothing.
+const FLAG_REQUIRED_RULE_ROOTS: &[&str] = &[".cursor/rules"];
+
+/// The rules folder of any runtime whose always-on surface lists a folder
+/// (a root that is not a single context file), read from `surface_table.json`
+/// so a runtime's rules folder is classified without a hard-coded list.
+fn rules_root(path: &str) -> Option<&'static str> {
+    static ROOTS: std::sync::LazyLock<Vec<&'static str>> = std::sync::LazyLock::new(|| {
+        let mut roots: Vec<&'static str> = table()
+            .runtimes
+            .iter()
+            .filter_map(|r| r.kinds.get(&Kind::AlwaysOn))
+            .flat_map(|k| k.roots.iter())
+            .map(|read| read.root.as_str())
+            .filter(|root| !root.ends_with(".md"))
+            .collect();
+        roots.sort_unstable();
+        roots.dedup();
+        roots
+    });
+    ROOTS
+        .iter()
+        .copied()
+        .find(|root| path.strip_prefix(root).is_some_and(|r| r.starts_with('/')))
+}
+
+/// Whether a rule file is read every session: Antigravity's `trigger:` is
+/// `always_on`, Cursor's `alwaysApply:` is true; a file that declares neither
+/// follows its folder (see [`FLAG_REQUIRED_RULE_ROOTS`]).
+fn rule_loads_always(root: &str, text: &str) -> bool {
+    let value_of = |key: &str| {
+        split_frontmatter(text).and_then(|(fm, _)| {
+            fm.lines().find_map(|l| {
+                let (k, v) = l.split_once(':')?;
+                (k.trim() == key).then(|| v.trim().trim_matches(['"', '\'']).to_owned())
+            })
+        })
+    };
+    if let Some(trigger) = value_of("trigger") {
+        return trigger == "always_on";
+    }
+    match value_of("alwaysApply") {
+        Some(flag) => flag == "true",
+        None => !FLAG_REQUIRED_RULE_ROOTS.contains(&root),
+    }
+}
 
 fn under(path: &str, roots: &[&str]) -> bool {
     roots.iter().any(|r| path.starts_with(r))
@@ -67,11 +117,12 @@ fn skill_part(path: &str) -> Option<&str> {
 
 /// How a host loads `path`, or `None` when it never reaches a model.
 pub fn load_of(path: &str, text: &str) -> Option<Load> {
-    if path == "AGENTS.md" || (path.starts_with(".claude/rules/") && path.ends_with(".md")) {
+    if path == "AGENTS.md" {
         return Some(Load::Always);
     }
-    if path.starts_with(".cursor/rules/") {
-        return Some(if always_applied(text) {
+    if let Some(root) = rules_root(path).filter(|_| path.ends_with(".md") || path.ends_with(".mdc"))
+    {
+        return Some(if rule_loads_always(root, text) {
             Load::Always
         } else {
             Load::OnUse
@@ -95,13 +146,6 @@ pub fn load_of(path: &str, text: &str) -> Option<Load> {
         return Some(Load::Listed);
     }
     under(path, ON_USE_ROOTS).then_some(Load::OnUse)
-}
-
-fn always_applied(text: &str) -> bool {
-    split_frontmatter(text).is_some_and(|(fm, _)| {
-        fm.lines()
-            .any(|l| l.trim().replace(' ', "") == "alwaysApply:true")
-    })
 }
 
 /// A Markdown body cut at its `## ` headings; the text before the first one

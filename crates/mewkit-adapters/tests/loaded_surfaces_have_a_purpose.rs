@@ -263,3 +263,34 @@ fn the_name_scan_matches_every_spelling_and_case() {
         "A"
     );
 }
+
+#[test]
+fn a_rules_folder_in_the_surface_table_is_classified_by_what_its_files_declare() {
+    let always = "---\ntrigger: always_on\n---\nRule\n";
+    let glob = "---\ntrigger: glob\nglobs: \"*.rs\"\n---\nRule\n";
+    for (path, text, want) in [
+        (".agents/rules/a.md", always, Load::Always),
+        (".agents/rules/a.md", glob, Load::OnUse),
+        (".omp/rules/a.md", "Rule\n", Load::Always),
+        (".claude/rules/a.md", "Rule\n", Load::Always),
+        (
+            ".cursor/rules/a.mdc",
+            "---\nalwaysApply: true\n---\nR\n",
+            Load::Always,
+        ),
+        (
+            ".cursor/rules/a.mdc",
+            "---\nalwaysApply: false\n---\nR\n",
+            Load::OnUse,
+        ),
+        (
+            ".cursor/rules/a.mdc",
+            "---\ndescription: d\n---\nR\n",
+            Load::OnUse,
+        ),
+    ] {
+        assert_eq!(collect::load_of(path, text), Some(want), "{path}: {text}");
+    }
+    // Not a rules folder: a sibling that merely shares the prefix.
+    assert_eq!(collect::load_of(".agents/rules-old/a.md", always), None);
+}
