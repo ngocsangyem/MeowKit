@@ -1,11 +1,12 @@
 {
   "counts": {
-    "guard": 53,
+    "guard": 54,
     "expectedFail": 0
   },
   "guard": [
     "cc: a non-ship command runs no ship check",
     "cc: a source Write with no plan is allowed by every registered hook",
+    "cc: completion check, a failing check that prints reassuring text records no pass",
     "cc: every registered PreToolUse guard has a case",
     "cc: privacy allows a Read of a source file",
     "cc: privacy blocks a Read of .env",
