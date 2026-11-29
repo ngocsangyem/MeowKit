@@ -45,6 +45,8 @@ const ENTRY_DIRS = {
 // from: every runtime that reads AGENTS.md gets kit/overlays/shared/AGENTS.md merged unchanged
 // as one block (crates/mewkit-adapters/src/agents_block.rs). The file always exists after an
 // install, so naming it proves nothing; a cell pointing there must name the text it relies on.
+// This test checks that text against the kit source; the adapters crate test
+// installed_agents_md_carries_ledger_text installs each runtime and checks the AGENTS.md it wrote.
 const INSTALL_WRITTEN = { 'AGENTS.md': 'kit/overlays/shared/AGENTS.md' };
 
 /**
