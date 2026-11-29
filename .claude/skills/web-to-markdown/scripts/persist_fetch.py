@@ -349,13 +349,17 @@ def persist(
 
 def quarantine(url: str, raw_content: str | bytes, reason: str) -> str:
     """
-    Write injection-stopped content to quarantine bucket with 0400 perms.
+    Write injection-stopped content, secret-scrubbed, to the quarantine bucket with 0400 perms.
     Log to security-log. Append manifest entry with status=injection_stop.
     Returns quarantine file path string.
     """
     _bootstrap_dirs()
 
-    raw_bytes = raw_content.encode("utf-8", errors="replace") if isinstance(raw_content, str) else raw_content
+    # Only a person reads the quarantine copy, to see the injection; no program needs the
+    # page verbatim. Scrub it like every other write, so a page that also carries a key does
+    # not land on disk with the key.
+    text = raw_content.decode("utf-8", errors="replace") if isinstance(raw_content, bytes) else raw_content
+    raw_bytes = scrub_content(text).encode("utf-8", errors="replace")
     content_sha = hashlib.sha256(raw_bytes).hexdigest()[:16]
     q_path = QUARANTINE_DIR / f"{content_sha}.quarantined"
 

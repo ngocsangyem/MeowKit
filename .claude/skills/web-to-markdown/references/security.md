@@ -43,7 +43,7 @@ The robots.txt check is on by default. The agent never disables it. The user may
 
 There is no flag that overrides an injection stop. On a CRITICAL scanner hit the skill:
 
-1. writes the content to `.meowkit/cache/web-fetches/quarantine/<hash>.quarantined` (mode 0400, an extension the hook blocks from reads);
+1. writes the content, secret-scrubbed like every other write, to `.meowkit/cache/web-fetches/quarantine/<hash>.quarantined` (mode 0400, an extension the hook blocks from reads);
 2. appends a CRITICAL line to `.meowkit/telemetry/security-log.md`, not to `.meowkit/memory/`, because the entry quotes the attacker's text and the memory store is committed and read back;
 3. returns only `INJECTION_STOP: page at <url> contains instruction-override patterns. Content quarantined at <path>. Manual review required.` and nothing from the page;
 4. writes no report, no manifest entry and no preview.

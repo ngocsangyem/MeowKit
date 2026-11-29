@@ -192,7 +192,8 @@ jobs:
           "$MEWKIT" skill env web-to-markdown
           node .claude/hooks/lib/skill-python.cjs --skill web-to-markdown -m pytest \
             .claude/skills/web-to-markdown/tests/test_safe_url.py \
-            .claude/skills/web-to-markdown/tests/test_e2e_offline.py -q
+            .claude/skills/web-to-markdown/tests/test_e2e_offline.py \
+            .claude/skills/web-to-markdown/tests/test_key_shapes_coverage.py -q
 
       - name: Validate plan-creator compatibility fixtures
         run: bash tests/fixtures/plan-creator/validate-fixtures.sh
