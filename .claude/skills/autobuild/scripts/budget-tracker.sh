@@ -12,7 +12,10 @@
 #   0  — under warn threshold
 #   1  — over warn threshold (budget.warn, $30 default)
 #   2  — over hard block threshold (budget.block, $100 default); also a refused argument
-#   3  — over the cap in force: the lower of `--cap` and budget.cap (0 means none)
+#   3  — over the cap in force: the lower of `--cap` and budget.cap (0 or unset means none)
+# The block stays in force with a cap: the run is stopped at the lower of the
+# two (exit 3 when the cap is passed, else 2), so a cap above budget.block takes
+# effect only once budget.block is raised too.
 #
 # A stop signal the run must obey, not a host spending limit: it cannot stop a
 # process that ignores its exit code, and it sees only spend recorded with `add`.
@@ -50,13 +53,16 @@ config_reader="$(dirname "$0")/../../../hooks/lib/config-get.cjs"
 # count). The search stops at the host's project variable when the working
 # directory is inside it, else at the git top level, else at home, and never
 # climbs more than max_levels folders, so a config outside the project is never
-# adopted.
+# adopted. The home folder itself is never a root by marker: its
+# `.meowkit/config.yaml` is the user-scope config and a global install may keep
+# its record there, so a shell under home with no project marker finds none.
 max_levels=40
 physical() { [ -n "$1" ] && (cd "$1" 2>/dev/null && pwd -P); }
 has_marker() { [ -f "$1/.meowkit/config.yaml" ] || [ -e "$1/.meowkit/state/ownership" ]; }
 at_or_below() { [ "$2" = / ] && return 0; case "$1/" in "$2"/*) return 0 ;; esac; return 1; }
 
 cwd=$(pwd -P)
+home_dir=$(physical "${HOME:-}")
 bound=''
 bound_kind=''
 host_name=''
@@ -79,14 +85,13 @@ if [ -z "$bound" ] && command -v git >/dev/null 2>&1; then
   [ -n "$top" ] && bound=$top bound_kind=git
 fi
 if [ -z "$bound" ]; then
-  home_dir=$(physical "${HOME:-}")
   if [ -n "$home_dir" ] && at_or_below "$cwd" "$home_dir"; then bound=$home_dir; else bound=/; fi
 fi
 root=''
 dir=$cwd
 level=0
 while :; do
-  if has_marker "$dir"; then root=$dir; break; fi
+  if [ "$dir" != "$home_dir" ] && has_marker "$dir"; then root=$dir; break; fi
   if [ "$dir" = "$bound" ] || [ "$dir" = / ] || [ "$level" -ge "$max_levels" ]; then break; fi
   level=$((level + 1))
   dir=$(dirname "$dir")
@@ -113,9 +118,26 @@ fi
 
 now() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 
-# A non-negative decimal, the one form `add` and `--cap` accept.
+# Shared awk functions. Amounts are integers of millionths of a dollar, printed
+# with %.0f: some awks clamp %d at 2^31-1, which is only $2147.48 here. A run
+# id is compared as a string, never used as a pattern.
+awk_lib='
+function micro(s,   p, i, f) {
+  p = index(s, "."); i = s; f = ""
+  if (p) { i = substr(s, 1, p - 1); f = substr(s, p + 1) }
+  return (i + 0) * 1000000 + (substr(f "000000", 1, 6) + 0)
+}
+function field(name,   v) {
+  if (!match($0, "\"" name "\": *(\"[^\"]*\"|[0-9.]+|null)")) return ""
+  v = substr($0, RSTART, RLENGTH); sub("\"" name "\": *", "", v); gsub(/"/, "", v); return v
+}
+'
+
+# A non-negative decimal, the one form `add` and `--cap` accept. It is written
+# into the ledger as a JSON number, so a leading zero (`007`) is refused; `0`
+# and `0.5` are fine.
 is_decimal() {
-  case "$1" in ''|*[!0-9.]*|*.*.*|.*|*.) return 1 ;; esac
+  case "$1" in ''|*[!0-9.]*|*.*.*|.*|*.|0[0-9]*) return 1 ;; esac
   return 0
 }
 
@@ -137,20 +159,26 @@ ensure_ledger() {
       inherited=$(awk '
         NR == 1 && $0 == "---" { fm = 1; next }
         fm && $0 == "---" { exit }
-        fm && /^budget_spent:[ \t]*[0-9]+(\.[0-9]+)?[ \t]*$/ { sub(/^budget_spent:[ \t]*/, ""); sub(/[ \t]*$/, ""); print; exit }
+        fm && /^budget_spent:[ \t]*[0-9]+(\.[0-9]+)?[ \t]*$/ {
+          sub(/^budget_spent:[ \t]*/, ""); sub(/[ \t]*$/, "")
+          # Leading zeros would make the ledger line invalid JSON.
+          sub(/^0+/, ""); if ($0 == "" || substr($0, 1, 1) == ".") $0 = "0" $0
+          print; exit
+        }
       ' "$run_dir/run.md")
       [ -n "$inherited" ] || inherited='null'
     fi
     local shared="$root/.meowkit/telemetry/cost-log.json"
     if [ -n "$root" ] && [ -f "$shared" ] && [ "$shared" != "$ledger" ]; then
-      legacy=$(awk -v rid="$run_id" '
-        ($0 ~ "\"run_id\": *\"" rid "\"" || $0 ~ /"run_id": *"current"/) && match($0, /"usd": *[0-9.]+/) {
-          v = substr($0, RSTART, RLENGTH); sub(/"usd": */, "", v); n++; s += v
+      legacy=$(awk -v rid="$run_id" "$awk_lib"'
+        { id = field("run_id") }
+        (id == rid || id == "current") && match($0, /"usd": *[0-9.]+/) {
+          v = substr($0, RSTART, RLENGTH); sub(/"usd": */, "", v); n++; s += micro(v)
         }
-        END { printf "%d %s", n, (n ? s : 0) }
+        END { printf "%d %.0f", n, s }
       ' "$shared")
     fi
-    record="{\"run_id\": \"$run_id\", \"kind\": \"created\", \"origin\": \"inherited\", \"inherited_usd\": $inherited, \"legacy_lines\": ${legacy% *}, \"legacy_usd\": ${legacy#* }, \"ts\": \"$(now)\"}"
+    record="{\"run_id\": \"$run_id\", \"kind\": \"created\", \"origin\": \"inherited\", \"inherited_usd\": $inherited, \"legacy_lines\": ${legacy% *}, \"legacy_usd\": $(usd "${legacy#* }"), \"ts\": \"$(now)\"}"
   fi
   local tmp="$ledger.$$.tmp"
   printf '%s\n' "$record" > "$tmp" 2>/dev/null || { note "cannot write $tmp"; return 1; }
@@ -164,17 +192,8 @@ ensure_ledger() {
 # in millionths of a dollar so thresholds compare exactly; old numeric lines,
 # `0.00` included, count as confirmed.
 read_ledger() {
-  awk -v rid="$run_id" '
-    function micro(s,   p, i, f) {
-      p = index(s, "."); i = s; f = ""
-      if (p) { i = substr(s, 1, p - 1); f = substr(s, p + 1) }
-      return (i + 0) * 1000000 + (substr(f "000000", 1, 6) + 0)
-    }
-    function field(name,   v) {
-      if (!match($0, "\"" name "\": *(\"[^\"]*\"|[0-9.]+|null)")) return ""
-      v = substr($0, RSTART, RLENGTH); sub("\"" name "\": *", "", v); gsub(/"/, "", v); return v
-    }
-    $0 !~ "\"run_id\": *\"" rid "\"" { next }
+  awk -v rid="$run_id" "$awk_lib"'
+    field("run_id") != rid { next }
     /"kind": *"created"/ {
       if (origin == "") { origin = field("origin"); inh = field("inherited_usd"); ll = field("legacy_lines"); lu = field("legacy_usd") }
       next
@@ -188,7 +207,7 @@ read_ledger() {
     match($0, /"usd": *[0-9.]+/) { v = substr($0, RSTART, RLENGTH); sub(/"usd": */, "", v); confirmed += micro(v) }
     END {
       if (inh == "" || inh == "null") inhm = -1; else inhm = micro(inh)
-      printf "%d %d %s %d %s %d %s %s %d %d\n", confirmed, unknown, (origin == "" ? "clean" : origin), inhm,
+      printf "%.0f %d %s %.0f %s %.0f %s %s %d %d\n", confirmed, unknown, (origin == "" ? "clean" : origin), inhm,
         (ll == "" ? 0 : ll), micro(lu == "" ? "0" : lu), (ruling == "" ? "-" : ruling), (gaps == "" ? "-" : gaps), gaps_at, gaps_open
     }
   ' "$ledger"
@@ -200,12 +219,23 @@ usd() {
   awk -v m="$1" 'BEGIN {
     i = int(m / 1000000); f = sprintf("%06d", m - i * 1000000)
     while (length(f) > 2 && substr(f, length(f)) == "0") f = substr(f, 1, length(f) - 1)
-    printf "%d.%s", i, f
+    printf "%.0f.%s", i, f
   }'
 }
-to_micro() { awk -v s="$1" 'BEGIN { p = index(s, "."); i = s; f = ""; if (p) { i = substr(s, 1, p - 1); f = substr(s, p + 1) }; printf "%d", (i + 0) * 1000000 + (substr(f "000000", 1, 6) + 0) }'; }
+to_micro() { awk -v s="$1" "$awk_lib"'BEGIN { printf "%.0f", micro(s) }'; }
 
 no_project() { note "no project found from $cwd, cap not evaluated"; }
+
+# The ledger's ten summary fields, or failure when awk could not read it (a
+# ledger the user cannot read must not abort the helper under `set -u`).
+ledger_fields() {
+  local f
+  f=$(read_ledger 2>/dev/null)
+  set -- $f
+  [ $# -eq 10 ] || return 1
+  printf '%s\n' "$f"
+}
+unreadable() { note "cannot read the ledger $ledger, cap not evaluated"; }
 
 # --- config -----------------------------------------------------------------
 # One resolved value or the fallback. A cost brake must not fail shut on an
@@ -249,10 +279,10 @@ case "${1:-check}" in
     [ -n "$ledger" ] || { no_project; exit 0; }
     ensure_ledger inherited || exit 0
     if [ "$usd_arg" = unknown ]; then
-      printf '%s\n' "{\"run_id\": \"$run_id\", \"step\": \"$step\", \"usd\": \"unknown\", \"ts\": \"$(now)\"}" >> "$ledger"
+      printf '%s\n' "{\"run_id\": \"$run_id\", \"step\": \"$step\", \"usd\": \"unknown\", \"ts\": \"$(now)\"}" >> "$ledger" 2>/dev/null || { note "cannot write the ledger $ledger, cost not recorded"; exit 0; }
       echo "ADDED: cost not reported for $step (run=$run_id)"
     else
-      printf '%s\n' "{\"run_id\": \"$run_id\", \"step\": \"$step\", \"usd\": $usd_arg, \"ts\": \"$(now)\"}" >> "$ledger"
+      printf '%s\n' "{\"run_id\": \"$run_id\", \"step\": \"$step\", \"usd\": $usd_arg, \"ts\": \"$(now)\"}" >> "$ledger" 2>/dev/null || { note "cannot write the ledger $ledger, cost not recorded"; exit 0; }
       echo "ADDED: \$$usd_arg for $step (run=$run_id)"
     fi
     exit 0
@@ -261,7 +291,8 @@ case "${1:-check}" in
   total)
     [ -n "$ledger" ] || { no_project; echo "0.00"; exit 0; }
     ensure_ledger inherited || { echo "0.00"; exit 0; }
-    set -- $(read_ledger)
+    fields=$(ledger_fields) || { unreadable; echo "0.00"; exit 0; }
+    set -- $fields
     sum=$1
     [ "$7" = count ] && [ "$4" -ge 0 ] && sum=$((sum + $4))
     usd "$sum"; echo
@@ -283,7 +314,8 @@ case "${1:-check}" in
     done
     [ -n "$ledger" ] || { no_project; exit 0; }
     ensure_ledger inherited || { note "ledger unavailable, cap not evaluated"; exit 0; }
-    set -- $(read_ledger)
+    fields=$(ledger_fields) || { unreadable; exit 0; }
+    set -- $fields
     # An answer is appended to this run's ledger with its time and the cost state
     # it was given against, so a resumed run and the final report read the same
     # record. One inherited ruling per ledger: the first line wins, so repeated or
@@ -303,7 +335,10 @@ case "${1:-check}" in
     if [ -n "$give_gaps" ]; then
       printf '%s\n' "{\"run_id\": \"$run_id\", \"kind\": \"answer\", \"gaps\": \"$give_gaps\", $state, \"ts\": \"$(now)\"}" >> "$ledger"
     fi
-    [ -n "$give_inherited$give_gaps" ] && set -- $(read_ledger)
+    if [ -n "$give_inherited$give_gaps" ]; then
+      fields=$(ledger_fields) || { unreadable; exit 0; }
+      set -- $fields
+    fi
     confirmed=$1 unreported=$2 origin=$3 inherited=$4 legacy_lines=$5 legacy_micro=$6 ruling=$7 gaps=$8 gaps_at=$9 gaps_open=${10}
 
     # Thresholds and the cap in force, with the scope that set it.
@@ -415,13 +450,13 @@ EOF
     ;;
 
   -h|--help)
-    sed -n '2,37p' "$0"
+    awk 'NR > 1 && /^set -u/ { exit } NR > 1' "$0"
     exit 0
     ;;
 
   *)
     echo "ERROR: unknown subcommand: $1" >&2
-    echo "usage: $0 [init|add <usd|unknown> <step>|total|check [--cap <usd>]]" >&2
+    echo "usage: $0 init | add <usd|unknown> <step> | total | check [--cap <usd>] [--inherited count|set-aside] [--gaps stop|next-gap|confirmed-only]" >&2
     exit 2
     ;;
 esac
