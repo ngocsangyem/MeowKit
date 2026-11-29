@@ -27,7 +27,8 @@ tdd: false
 #  warn: 30
 #  # cost at which the over-budget notice is printed and an autobuild run halts (default 100).
 #  block: 100
-#  # an autobuild run's cap, overriding block when set; --budget lowers it per run.
+#  # an autobuild run's cap (unset or 0: none); --budget lowers it per run. The
+#  # run stops at the lower of block and cap, so raise block to allow a cap above it.
 #  cap: 100
 
 #buildVerify:

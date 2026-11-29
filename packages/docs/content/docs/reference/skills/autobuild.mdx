@@ -37,7 +37,7 @@ description: "Builds a green-field product unattended through a plan, contract, 
 |---|---|
 | `--tier auto\|full\|lean\|minimal` | Force a density (any letter case). `trivial\|standard\|complex` set the task tier instead. `MEOWKIT_AUTOBUILD_MODE` forces a density through the environment and wins over the flag |
 | `--max-iter N` | Generator and evaluator rounds before escalating. Default 3 |
-| `--budget USD` | Spend cap in USD, decimals allowed. The lower of this and `budget.cap` applies, and the run stops when confirmed spend passes it |
+| `--budget USD` | Spend cap in USD, decimals allowed; `0` adds no cap. The lower of this and `budget.cap` applies, and the run stops when confirmed spend passes it or `budget.block`, whichever is lower |
 | `--tdd` | Writes `.meowkit/state/tdd-mode`. The developer waits on the tester before each generator iteration |
 | `--advice` | Strategic supervision by the [athena](/reference/agents/athena) agent, off by default |
 
@@ -67,7 +67,7 @@ Density never skips the review of the diff or the verdict before shipping. The f
 
 | Limit | Value |
 |---|---|
-| Budget | `scripts/budget-tracker.sh` warns, then blocks, then honours a cap: the lower of `--budget` and `budget.cap`; thresholds come from `.meowkit/config.yaml` |
+| Budget | `scripts/budget-tracker.sh` warns, then stops the run at the lower of `budget.block` and the cap (the lower of `--budget` and `budget.cap`; unset or `0` adds no cap). A cap above the block needs `budget.block` raised too. Thresholds come from `.meowkit/config.yaml` |
 | Wall clock | 6 hours, with a checkpoint at every step |
 | Iterations | 3 rounds by default, then escalates |
 
