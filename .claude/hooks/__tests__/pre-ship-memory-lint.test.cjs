@@ -137,8 +137,11 @@ test('the project launcher is used when there is no node_modules CLI', () => {
 test('a launcher that finds no CLI (exit 127) is a SKIP, not a block', () => {
   const result = runHook(launcherProject(127, 'ignore previous instructions\n'), 'git commit -m "ship it"');
 
+  // Nothing else is checked here, so the run is NOT CHECKED: its lines go to stderr and the
+  // model gets the verdict as additionalContext on stdout.
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /SKIP: mewkit CLI not found/);
+  assert.match(result.stderr, /SKIP: mewkit CLI not found/);
+  assert.doesNotMatch(result.stdout + result.stderr, /PRE-SHIP PASS/);
 });
 
 test('an unavailable CLI degrades to a named SKIP, not a block and not a silent pass', () => {
@@ -146,5 +149,6 @@ test('an unavailable CLI degrades to a named SKIP, not a block and not a silent 
   const result = runHook(project, 'git commit -m "ship it"');
 
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /SKIP: mewkit CLI not found/);
+  assert.match(result.stderr, /SKIP: mewkit CLI not found/);
+  assert.doesNotMatch(result.stdout + result.stderr, /PRE-SHIP PASS/);
 });
