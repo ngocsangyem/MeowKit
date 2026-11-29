@@ -22,12 +22,22 @@ use support::kit;
 fn report(failures: &[String]) {
     assert!(
         failures.is_empty(),
-        "{LABEL}: {} failure(s)\n{}",
+        "{LABEL}: {} failure(s)\n{}\n\n{}",
         failures.len(),
-        failures.join("\n")
+        failures.join("\n"),
+        HOW_TO_FIX
     );
 }
 
+/// What a failure needs to be fixed, shown under every report.
+const HOW_TO_FIX: &str = "How to fix (files in crates/mewkit-adapters/tests/loaded_surfaces):
+  purpose-manifest.tsv  one tab-separated row per passage: kind, key, tag, hash[,hash], reason.
+    A new or edited passage fails until a row carries its current hash; when a passage
+    was edited, replace its old hash with the new one: a hash no install produces any
+    more fails as a stale row. Tags: task, safety, evidence, diagnostic, mechanics,
+    self-description (needs a reason), promotion (never allowed: remove the passage).
+  protected-identifiers.tsv  identifier, then the home surfaces that must keep it.
+  name-reasons.tsv  surface, a snippet of the line, the reason the product name stays.";
 /// The purpose, identifier and name rules over one runtime's loaded files.
 fn check_install(
     one: &Installed,
