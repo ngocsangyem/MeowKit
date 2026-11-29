@@ -175,10 +175,13 @@ test('the cost estimate prices a tool result at the input rate', () => {
 
 const { spawnSync, execFileSync } = require('node:child_process');
 const DENSITY_SCRIPT = path.join(__dirname, '../../skills/autobuild/scripts/density-select.sh');
-const BASH = execFileSync('/bin/sh', ['-c', 'command -v bash'], { encoding: 'utf8' }).trim();
+// The selector is a sh script and the no-node PATH is built from sh lookups and symlinks, so
+// these cases run where sh does; the hooks-windows job has no /bin/sh.
+const SH_ONLY = process.platform === 'win32' ? 'the density selector is a sh script' : false;
+const BASH = SH_ONLY ? '' : execFileSync('/bin/sh', ['-c', 'command -v bash'], { encoding: 'utf8' }).trim();
 
 /** A PATH holding only the tools the selector needs, and shown to hold no node. */
-const NO_NODE_PATH = (() => {
+const NO_NODE_PATH = SH_ONLY ? '' : (() => {
 	const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'density-no-node-'));
 	for (const tool of ['dirname', 'tr', 'sed']) {
 		const at = execFileSync('/bin/sh', ['-c', `command -v ${tool}`], { encoding: 'utf8' }).trim();
@@ -204,13 +207,13 @@ test('the selector finds the shared table where it looks for it, so the node run
 	assert.match(fs.readFileSync(DENSITY_SCRIPT, 'utf8'), /\.\.\/\.\.\/\.\.\/hooks\/lib\/density-lookup\.cjs/);
 });
 
-test('the no-node PATH really has no node, and the other one does', () => {
+test('the no-node PATH really has no node, and the other one does', { skip: SH_ONLY }, () => {
 	const probe = (p) => spawnSync(BASH, ['-c', 'command -v node'], { env: { PATH: p } }).status;
 	assert.notEqual(probe(NO_NODE_PATH), 0, `node is reachable on ${NO_NODE_PATH}`);
 	assert.equal(probe(WITH_NODE_PATH), 0);
 });
 
-test('a density word under --tier prints that density in any letter case, whatever the model', () => {
+test('a density word under --tier prints that density in any letter case, whatever the model', { skip: SH_ONLY }, () => {
 	for (const node of [true, false]) {
 		for (const [word, density] of [['minimal', 'MINIMAL'], ['full', 'FULL'], ['lean', 'LEAN']]) {
 			const cased = [word, word.toUpperCase(), word[0].toUpperCase() + word.slice(1)];
@@ -222,7 +225,7 @@ test('a density word under --tier prints that density in any letter case, whatev
 	}
 });
 
-test('complexity words and auto answer as before, with and without a model', () => {
+test('complexity words and auto answer as before, with and without a model', { skip: SH_ONLY }, () => {
 	const cases = [
 		[['--tier', 'trivial'], 'MINIMAL'],
 		[['--tier', 'TRIVIAL', '--model', 'claude-opus-5-5'], 'MINIMAL'],
@@ -243,7 +246,7 @@ test('complexity words and auto answer as before, with and without a model', () 
 	}
 });
 
-test('the environment override beats --tier, and a bad override or flag is a usage error', () => {
+test('the environment override beats --tier, and a bad override or flag is a usage error', { skip: SH_ONLY }, () => {
 	assert.equal(select(['--tier', 'lean'], { env: { MEOWKIT_AUTOBUILD_MODE: 'FULL' } }).stdout, 'FULL');
 	assert.equal(select(['--tier', 'lean'], { env: { MEOWKIT_AUTOBUILD_MODE: 'fast' } }).code, 2);
 	const bogus = select(['--tier', 'bogus']);
@@ -253,7 +256,7 @@ test('the environment override beats --tier, and a bad override or flag is a usa
 	assert.equal(select(['--tier']).code, 2);
 });
 
-test('the model variables are read hint, then host, then vendor', () => {
+test('the model variables are read hint, then host, then vendor', { skip: SH_ONLY }, () => {
 	const env = { MEOWKIT_MODEL_HINT: 'claude-haiku-4-5', CLAUDE_MODEL: 'claude-opus-5-5', ANTHROPIC_MODEL: 'claude-sonnet-5' };
 	for (const node of [true, false]) {
 		assert.equal(select([], { env, node }).stdout, 'MINIMAL');
@@ -296,7 +299,7 @@ function cases(id) {
 	return [id, mixed, id.toUpperCase()];
 }
 
-test('an id gets the same density with and without node, in any letter case', () => {
+test('an id gets the same density with and without node, in any letter case', { skip: SH_ONLY }, () => {
 	const { lookup, MODEL_TIERS } = require('../lib/density-lookup.cjs');
 	const ids = [...new Set([...Object.keys(MODEL_TIERS), ...Object.keys(PINNED)])];
 	for (const id of ids) {
@@ -310,7 +313,7 @@ test('an id gets the same density with and without node, in any letter case', ()
 	}
 });
 
-test('other vendors stay FULL under --tier complex: only a listed id gets LEAN', () => {
+test('other vendors stay FULL under --tier complex: only a listed id gets LEAN', { skip: SH_ONLY }, () => {
 	for (const id of ['gpt-6.2-astra', 'gemini-3.8-flash', 'glm-5.2', 'deepseek-v4-pro', 'claude-opus-4-8']) {
 		for (const node of [true, false]) {
 			assert.equal(select(['--tier', 'complex', '--model', id], { node }).stdout, 'FULL', `${id}, node=${node}`);
