@@ -27,10 +27,17 @@ struct Surface {
     agents_md: bool,
     /// File that registers the kit's guards.
     hook_file: &'static str,
-    /// Text the registration must carry: the privacy guard and the ship check
-    /// (for Pi and OMP the one module that routes both to the guard script).
-    hook_mentions: &'static [&'static str],
+    /// Where each guard is bound. A JSON registration: the key path to the event's
+    /// entry list and the script that entry must run. Pi and OMP: one TypeScript
+    /// module, checked by `module_routes_every_call_to_the_guard`.
+    hook_bindings: &'static [Binding],
 }
+
+/// One guard bound to one event: `(key path to the event's list, script basename)`.
+type Binding = (&'static [&'static str], &'static str);
+
+const PRIVACY: &str = "privacy-block.cjs";
+const SHIP: &str = "pre-ship.cjs";
 
 const CLAUDE_CODE: Surface = Surface {
     runtime: "claude-code",
@@ -39,7 +46,10 @@ const CLAUDE_CODE: Surface = Surface {
     agents: Some((".claude/agents", "md")),
     agents_md: false,
     hook_file: ".claude/settings.json",
-    hook_mentions: &["privacy-block", "pre-ship"],
+    hook_bindings: &[
+        (&["hooks", "PreToolUse"], PRIVACY),
+        (&["hooks", "PreToolUse"], SHIP),
+    ],
 };
 const CODEX: Surface = Surface {
     runtime: "codex",
@@ -48,7 +58,10 @@ const CODEX: Surface = Surface {
     agents: Some((".codex/agents", "toml")),
     agents_md: true,
     hook_file: ".codex/hooks.json",
-    hook_mentions: &["privacy-block", "pre-ship"],
+    hook_bindings: &[
+        (&["hooks", "PreToolUse"], PRIVACY),
+        (&["hooks", "PreToolUse"], SHIP),
+    ],
 };
 const CURSOR: Surface = Surface {
     runtime: "cursor",
@@ -57,7 +70,11 @@ const CURSOR: Surface = Surface {
     agents: Some((".cursor/agents", "md")),
     agents_md: true,
     hook_file: ".cursor/hooks.json",
-    hook_mentions: &["pre-ship"],
+    // Cursor gates file reads on their own event, before the read happens.
+    hook_bindings: &[
+        (&["hooks", "beforeReadFile"], "privacy-read-gate.cjs"),
+        (&["hooks", "beforeShellExecution"], SHIP),
+    ],
 };
 const GROK: Surface = Surface {
     runtime: "grok",
@@ -66,7 +83,10 @@ const GROK: Surface = Surface {
     agents: None,
     agents_md: true,
     hook_file: ".grok/hooks/meowkit.json",
-    hook_mentions: &["privacy-block", "pre-ship"],
+    hook_bindings: &[
+        (&["hooks", "PreToolUse"], PRIVACY),
+        (&["hooks", "PreToolUse"], SHIP),
+    ],
 };
 const PI: Surface = Surface {
     runtime: "pi",
@@ -75,7 +95,7 @@ const PI: Surface = Surface {
     agents: Some((".agents/meowkit/agents", "md")),
     agents_md: true,
     hook_file: ".pi/extensions/meowkit.ts",
-    hook_mentions: &["guard.cjs"],
+    hook_bindings: &[],
 };
 const OMP: Surface = Surface {
     runtime: "omp",
@@ -84,7 +104,7 @@ const OMP: Surface = Surface {
     agents: Some((".omp/agents", "md")),
     agents_md: true,
     hook_file: ".omp/hooks/pre/meowkit.ts",
-    hook_mentions: &["guard.cjs"],
+    hook_bindings: &[],
 };
 const ANTIGRAVITY: Surface = Surface {
     runtime: "antigravity",
@@ -93,7 +113,11 @@ const ANTIGRAVITY: Surface = Surface {
     agents: Some((".agents/agents", "md")),
     agents_md: true,
     hook_file: ".agents/hooks.json",
-    hook_mentions: &["privacy-block", "pre-ship"],
+    // Antigravity keys each hook set by name; both run on PreToolUse.
+    hook_bindings: &[
+        (&["meowkit-privacy", "PreToolUse"], PRIVACY),
+        (&["meowkit-ship-check", "PreToolUse"], SHIP),
+    ],
 };
 
 const BEGIN: &str = "<!-- mewkit:begin meowkit -->\n";
@@ -229,6 +253,15 @@ fn instructions_are_emitted(s: &Surface) {
         let rules = names_in(&project.join(".claude/rules"), false);
         let source = names_in(&kit().dir.join(".claude/rules"), false);
         assert_eq!(rules, source, "{}: every rule file is emitted", s.runtime);
+        for name in &rules {
+            let installed = std::fs::read(project.join(".claude/rules").join(name)).unwrap();
+            let kit_copy = std::fs::read(kit().dir.join(".claude/rules").join(name)).unwrap();
+            assert!(
+                installed == kit_copy,
+                "{} {name}: the rule is installed unedited",
+                s.runtime
+            );
+        }
         return;
     }
     let file = std::fs::read_to_string(project.join("AGENTS.md")).expect("AGENTS.md");
@@ -261,17 +294,87 @@ fn script_names(registration: &str) -> BTreeSet<String> {
     out
 }
 
+/// Every hook entry under `v` (an object carrying `command`), at any depth.
+fn commands(v: &Value, out: &mut Vec<Value>) {
+    match v {
+        Value::Object(map) if map.contains_key("command") => out.push(v.clone()),
+        Value::Object(map) => map.values().for_each(|x| commands(x, out)),
+        Value::Array(items) => items.iter().for_each(|x| commands(x, out)),
+        _ => {}
+    }
+}
+
+/// Each guard is bound to its event, and an entry that says whether it fails
+/// closed says it does: a guard that cannot run must not let the call through.
+fn guards_are_bound_to_their_events(s: &Surface, registration: &str) {
+    let doc: Value = serde_json::from_str(registration)
+        .unwrap_or_else(|e| panic!("{} {}: {e}", s.runtime, s.hook_file));
+    for (path, script) in s.hook_bindings {
+        let event = path.iter().fold(&doc, |v, k| &v[*k]);
+        let mut entries = Vec::new();
+        commands(event, &mut entries);
+        let bound: Vec<_> = entries
+            .iter()
+            .filter(|e| e["command"].as_str().is_some_and(|c| c.contains(script)))
+            .collect();
+        assert!(
+            !bound.is_empty(),
+            "{}: {script} is bound under {}",
+            s.runtime,
+            path.join(".")
+        );
+        for entry in bound {
+            assert_ne!(
+                entry.get("failClosed"),
+                Some(&Value::Bool(false)),
+                "{}: {script} under {} fails closed",
+                s.runtime,
+                path.join(".")
+            );
+        }
+    }
+}
+
+/// Pi and OMP: the module answers every tool call by running the installed guard,
+/// and that guard applies both the privacy decision and the ship check.
+fn module_routes_every_call_to_the_guard(s: &Surface, project: &Path, module: &str) {
+    for needle in [
+        "pi.on(\"tool_call\"",
+        "const GUARD = \".agents/meowkit/hooks/guard.cjs\";",
+        "runScript(pi, cwd, GUARD,",
+        "return { block: true,",
+    ] {
+        assert!(
+            module.contains(needle),
+            "{}: module has {needle}",
+            s.runtime
+        );
+    }
+    let guard = std::fs::read_to_string(project.join(".agents/meowkit/hooks/guard.cjs"))
+        .unwrap_or_else(|e| panic!("{}: guard.cjs: {e}", s.runtime));
+    for lib in ["lib/core/privacy.cjs", "lib/core/pre-ship.cjs"] {
+        assert!(
+            guard.contains(&format!("require(\"./{lib}\")")),
+            "{}: guard.cjs applies {lib}",
+            s.runtime
+        );
+        assert!(
+            project.join(".agents/meowkit/hooks").join(lib).is_file(),
+            "{}: {lib} is installed",
+            s.runtime
+        );
+    }
+}
+
 fn hooks_are_registered_as_emitted(s: &Surface) {
     let env = installed(s.runtime);
     let project = env.project();
     let registration = std::fs::read_to_string(project.join(s.hook_file))
         .unwrap_or_else(|e| panic!("{} {}: {e}", s.runtime, s.hook_file));
-    for needle in s.hook_mentions {
-        assert!(
-            registration.contains(needle),
-            "{}: registers {needle}",
-            s.runtime
-        );
+    if s.hook_bindings.is_empty() {
+        module_routes_every_call_to_the_guard(s, &project, &registration);
+    } else {
+        guards_are_bound_to_their_events(s, &registration);
     }
     let scripts = script_names(&registration);
     assert!(
