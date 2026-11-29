@@ -196,6 +196,14 @@ function select(args, { env = {}, node = true } = {}) {
 	return { code: out.status, stdout: out.stdout.trim(), stderr: out.stderr };
 }
 
+test('the selector finds the shared table where it looks for it, so the node run reaches it', () => {
+	// density-select.sh reads ../../../hooks/lib/density-lookup.cjs from its own folder; if that
+	// file moves, both runs silently use the inline table and the parity test checks nothing.
+	const lookup = path.resolve(path.dirname(DENSITY_SCRIPT), '../../../hooks/lib/density-lookup.cjs');
+	assert.ok(fs.existsSync(lookup), `${lookup} is missing: the node run would use the inline table`);
+	assert.match(fs.readFileSync(DENSITY_SCRIPT, 'utf8'), /\.\.\/\.\.\/\.\.\/hooks\/lib\/density-lookup\.cjs/);
+});
+
 test('the no-node PATH really has no node, and the other one does', () => {
 	const probe = (p) => spawnSync(BASH, ['-c', 'command -v node'], { env: { PATH: p } }).status;
 	assert.notEqual(probe(NO_NODE_PATH), 0, `node is reachable on ${NO_NODE_PATH}`);
