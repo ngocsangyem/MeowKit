@@ -4534,6 +4534,11 @@
       "size": 2249
     },
     {
+      "path": ".codex/scripts/bin/density-lookup.cjs",
+      "sha256": "9362d76139871e30dfc3d58a41e7514dd6066effa298b5aa628e524d23a78afa",
+      "size": 3210
+    },
+    {
       "path": ".codex/scripts/bin/handler-registry.cjs",
       "sha256": "f571827c64bdb4bf9f583d246cff85efe7342015984e2ec39fa94031f1546c01",
       "size": 4818

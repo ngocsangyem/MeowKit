@@ -2,7 +2,8 @@
 //! when it runs from that install: alone, with every runtime installed into
 //! one project, and after installing over a release whose non-Claude bundles
 //! lacked the config reader. The intake skill's ticket check loads from each
-//! install too, since it needs a library the bundle has to carry.
+//! install too, since it needs a library the bundle has to carry, and the
+//! density selector gives one answer per model id with and without node.
 //!
 //! These run the installed files with bash and node; without either the test
 //! says so and returns rather than passing on nothing.
@@ -292,5 +293,91 @@ fn the_intake_ticket_check_loads_from_each_install() {
             "{}: injection flagged",
             runtime.name()
         );
+    }
+}
+
+/// Where `tool` is on this machine's PATH.
+fn which(tool: &str) -> String {
+    let out = Command::new("sh")
+        .args(["-c", &format!("command -v {tool}")])
+        .output()
+        .unwrap();
+    String::from_utf8_lossy(&out.stdout).trim().to_owned()
+}
+
+/// The density selector at `script`, run in `root` with only `path` inherited.
+/// Bash is named by its full path, since `path` may not hold it.
+fn density(root: &Path, script: &str, path: &std::ffi::OsStr, args: &[&str]) -> String {
+    let out = Command::new(which("bash"))
+        .arg(root.join(script))
+        .args(args)
+        .current_dir(root)
+        .env_clear()
+        .env("PATH", path)
+        .env("HOME", root.join(".test-home"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{script} {args:?}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8_lossy(&out.stdout).trim().to_owned()
+}
+
+/// A folder of links to the tools the selector needs, and no node.
+#[cfg(unix)]
+fn no_node_path(dir: &Path) -> std::ffi::OsString {
+    let bin = dir.join("no-node-bin");
+    std::fs::create_dir_all(&bin).unwrap();
+    for tool in ["dirname", "tr", "sed"] {
+        std::os::unix::fs::symlink(which(tool), bin.join(tool)).unwrap();
+    }
+    let probe = Command::new(which("bash"))
+        .args(["-c", "command -v node"])
+        .env_clear()
+        .env("PATH", &bin)
+        .status()
+        .unwrap();
+    assert!(!probe.success(), "node is reachable on {}", bin.display());
+    bin.into_os_string()
+}
+
+#[test]
+fn each_install_selects_one_density_per_model_id_with_and_without_node() {
+    if !tools_present() {
+        return;
+    }
+    let kit = kit();
+    let cases: [(&[&str], &str); 5] = [
+        (&["--tier", "Lean"], "LEAN"),
+        (&["--model", "Claude-Opus-5-5"], "LEAN"),
+        (&["--model", "CLAUDE-HAIKU-5-5"], "MINIMAL"),
+        (&["--model", "claude-opus-4-8"], "FULL"),
+        (&["--model", "gpt-6.2-astra"], "FULL"),
+    ];
+    for runtime in emitted() {
+        let name = runtime.name();
+        let dir = tempfile::tempdir().unwrap();
+        let scope = Scope::project(dir.path());
+        let plan = install(runtime, &kit, &scope, &mut index());
+        let scripts = installed(&plan, "autobuild/scripts/density-select.sh");
+        assert_eq!(scripts.len(), 1, "{name}: {scripts:?}");
+        assert!(
+            !installed(&plan, "/density-lookup.cjs").is_empty(),
+            "{name}: the shared density table is not installed"
+        );
+        let mut paths = vec![std::env::var_os("PATH").unwrap_or_default()];
+        #[cfg(unix)]
+        paths.push(no_node_path(dir.path()));
+        for path in &paths {
+            for (args, want) in cases {
+                assert_eq!(
+                    density(dir.path(), &scripts[0], path, args),
+                    want,
+                    "{name}: {args:?} on {path:?}"
+                );
+            }
+        }
     }
 }

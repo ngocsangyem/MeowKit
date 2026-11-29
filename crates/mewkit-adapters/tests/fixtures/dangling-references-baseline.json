@@ -739,57 +739,6 @@
       ]
     },
     {
-      "id": "density-table-not-shipped",
-      "kind": "helper-not-shipped",
-      "impact": "The autobuild density selector climbs to the shared density table, which the six non-Claude bundles do not carry, so it falls back to its inline table there. Script code, fail-soft: a density is still chosen, but mixed-case model ids can be answered differently than on Claude Code.",
-      "fix_test": "Ship density-lookup.cjs in the helper bundles (core-closure.json helpers plus the sync). This test then sees the entries resolve and fails until they are removed here; the installed-helper test should also run density-select.sh from each install.",
-      "count": 6,
-      "entries": [
-        {
-          "runtime": "codex",
-          "file": ".agents/skills/mk-autobuild/scripts/density-select.sh",
-          "reference": "../../../../.codex/scripts/bin/density-lookup.cjs",
-          "brief": null,
-          "combined": "missing"
-        },
-        {
-          "runtime": "cursor",
-          "file": ".cursor/skills/mk-autobuild/scripts/density-select.sh",
-          "reference": "../../../scripts/bin/density-lookup.cjs",
-          "brief": null,
-          "combined": "missing"
-        },
-        {
-          "runtime": "grok",
-          "file": ".grok/skills/mk-autobuild/scripts/density-select.sh",
-          "reference": "../../../meowkit/scripts/bin/density-lookup.cjs",
-          "brief": null,
-          "combined": "missing"
-        },
-        {
-          "runtime": "pi",
-          "file": ".agents/skills/mk-autobuild/scripts/density-select.sh",
-          "reference": "../../../meowkit/scripts/bin/density-lookup.cjs",
-          "brief": null,
-          "combined": "missing"
-        },
-        {
-          "runtime": "omp",
-          "file": ".agents/skills/mk-autobuild/scripts/density-select.sh",
-          "reference": "../../../meowkit/scripts/bin/density-lookup.cjs",
-          "brief": null,
-          "combined": "missing"
-        },
-        {
-          "runtime": "antigravity",
-          "file": ".agents/skills/mk-autobuild/scripts/density-select.sh",
-          "reference": "../../../meowkit/scripts/bin/density-lookup.cjs",
-          "brief": null,
-          "combined": "missing"
-        }
-      ]
-    },
-    {
       "id": "example-paths-in-text",
       "kind": "example-text",
       "impact": "Sample values in prose that read as relative paths: ../other-repo as a sample argument, and a plan template's ../research/researcher-01-topic.md, which projection also renames into a skill folder (../mk-research/). No link is meant to resolve and no script loads them.",
