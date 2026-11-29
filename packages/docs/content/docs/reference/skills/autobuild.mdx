@@ -37,7 +37,7 @@ description: "Builds a green-field product unattended through a plan, contract, 
 |---|---|
 | `--tier auto\|full\|lean\|minimal` | Force a density. `MEOWKIT_AUTOBUILD_MODE` does the same through the environment |
 | `--max-iter N` | Generator and evaluator rounds before escalating. Default 3 |
-| `--budget USD` | Spend cap. The run stops at this value |
+| `--budget USD` | Spend cap in USD, decimals allowed. The lower of this and `budget.cap` applies, and the run stops when confirmed spend passes it |
 | `--tdd` | Writes `.meowkit/state/tdd-mode`. The developer waits on the tester before each generator iteration |
 | `--advice` | Strategic supervision by the [athena](/reference/agents/athena) agent, off by default |
 
@@ -67,11 +67,11 @@ Density never skips the review of the diff or the verdict before shipping. The f
 
 | Limit | Value |
 |---|---|
-| Budget | `scripts/budget-tracker.sh` warns, then blocks, then honours your `--budget` cap; thresholds come from `.meowkit/config.yaml` |
+| Budget | `scripts/budget-tracker.sh` warns, then blocks, then honours a cap: the lower of `--budget` and `budget.cap`; thresholds come from `.meowkit/config.yaml` |
 | Wall clock | 6 hours, with a checkpoint at every step |
 | Iterations | 3 rounds by default, then escalates |
 
-If `budget-tracker.sh` says to stop, the run halts even mid-iteration.
+If `budget-tracker.sh` says to stop, the run halts even mid-iteration. It is a stop signal the run obeys, not a host spending limit: it sees only spend the run records, a step the host did not price is `unknown`, and with a cap set an unknown amount pauses the run before its next spending step to ask you. Host or provider spending limits are the hard bound.
 
 ## `--advice`
 

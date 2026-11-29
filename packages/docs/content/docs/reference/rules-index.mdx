@@ -73,7 +73,7 @@ Discipline for the autonomous build pipeline (`mk:autobuild`) and the generator 
 | 3 | Sprint contract by density | `FULL`: signed before source edits (no hook checks it). `LEAN`: optional. `MINIMAL`: skipped |
 | 4 | Iteration cap | After 3 generate and evaluate rounds, escalate to a human |
 | 5 | Adaptive density | `mk:scale-routing` and the model string select `MINIMAL`, `FULL` or `LEAN` |
-| 6 | Budget thresholds | $30 warns, $100 halts the run, and a user cap (`budget.cap` or `--budget`) overrides the halt |
+| 6 | Budget thresholds | $30 warns, $100 halts the run, and a cap (the lower of `budget.cap` and `--budget`) overrides the halt. A stop signal the run obeys on recorded spend, not a host spending limit |
 | 7 | Dead-weight audit | Re-run the audit playbook on each new model tier |
 | 8 | Active verification | The evaluator drives the build through a browser, curl or the CLI |
 | 9 | Skeptic persona | Reloaded per criterion to prevent leniency drift |

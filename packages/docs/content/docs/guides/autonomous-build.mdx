@@ -66,7 +66,8 @@ The developer reads the signed contract before editing source. No hook checks th
 ## Iteration, budget and the ship question
 
 - **Rounds.** The generator and evaluator loop at most 3 times by default (`--max-iter N`). After that, the harness stops and asks you what to do.
-- **Budget.** `budget-tracker.sh` warns at $30 and halts the run at $100, unless `--budget` or `budget.cap` sets a different cap. A halted run ends as TIMED_OUT. A run also stops after 6 hours.
+- **Budget.** `budget-tracker.sh` warns at $30 and halts the run at $100, unless a cap is set: the lower of `--budget` and `budget.cap` wins. A halted run ends as TIMED_OUT. A run also stops after 6 hours.
+- **What the budget helper is.** A stop signal the run must obey, not a host spending limit. It cannot stop a process that ignores its exit code, and it sees only the spend the run records, in a ledger beside `run.md`. When the host reports no cost for a step, the step is recorded as `unknown`, and spend from before an upgrade is kept apart as an unverified inherited figure; the exit code counts confirmed spend only. With a cap set, an unknown or unresolved amount pauses the run before its next spending step and asks you to stop, continue until the next gap, or continue this run on confirmed spend only. Your answer covers that run only and is recorded in its ledger; the helper's `@@BUDGET_INCOMPLETE@@` line ends `answer: needs-answer` while a question is open, and `stopped`, `next-gap` or `confirmed-only` once you answered. Exit codes keep their meaning, and "confirmed spend only" never lifts the cap's own stop. An unattended run that nobody can ask writes a waiting state to `run.md` and ends; resuming asks the same question. The helper answers for the project the shell is in, and from a shell outside every project it says the cap was not evaluated. For a hard bound, set a spending limit with your host or provider.
 - **Shipping.** A verdict is evidence, not a decision. On PASS, or on WARN at the round limit, the harness shows the verdict and evidence and asks whether to ship, iterate with your feedback, or abort. The shipper runs only after you say yes.
 
 | Status | Meaning |
@@ -108,6 +109,8 @@ The verdict holds a score per rubric, a weighted overall score and a pointer to 
 **Density is FULL but you are on Opus 4.6 or later.** Detection found no `model` field. Set `export MEOWKIT_MODEL_HINT=opus-4-6` and restart, or pass `--tier lean`. The run report shows `Source: auto-fallback` when the fallback fired.
 
 **The run passed the budget.** Lower the cap with `--budget 30`, or shrink the product spec. Total work follows the planner's output more than anything else.
+
+**The run keeps pausing on the budget.** Your host does not report cost per step, so the helper cannot compare the cap with real spend. Answer "confirmed spend only" for this run, or remove the cap and rely on your host's or provider's spending limit.
 
 **The evaluator says FAIL and the build looks fine.** Open the evidence directory, which holds output behind every graded criterion. `/mk:elicit` examines one rubric in more depth, and you can recalibrate anchors in `.claude/skills/rubric/rubrics/`.
 
