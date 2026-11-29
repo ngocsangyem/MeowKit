@@ -47,7 +47,7 @@ By default the skill checks what changed, so a post-change run stays fast: lint 
 
 On a machine where `mewkit host status` works (beta), run build and test steps through `mewkit host run -- <command>` and read exit 75 as not verified, per `references/heavy-commands.md`; elsewhere run them directly.
 
-The ship check mirrors this at commit, push and merge time: lint on changed files, related tests and a type-check. It is not a whole-project gate; use `--full` for one.
+The ship check mirrors this at commit, push and merge time: lint on changed files, related tests and a type-check, for Node, Swift and Python projects. It is not a whole-project gate; use `--full` for one. `PRE-SHIP NOT CHECKED` means no check applied and nothing was verified: report it as unverified, never as a pass.
 
 ## Process (Fail Fast)
 

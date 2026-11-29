@@ -131,6 +131,10 @@ impl<E: Emitter> Project<E> {
         std::fs::read_to_string(self.root().join(rel)).unwrap()
     }
 
+    pub fn emitter(&self) -> &E {
+        &self.emitter
+    }
+
     pub fn index(&self) -> OwnershipIndex {
         self.index.borrow().clone()
     }
@@ -153,7 +157,16 @@ impl<E: Emitter> Project<E> {
             .emitter
             .prepare(&request(kit, &self.scope, &[], &[]))
             .unwrap();
-        let hashes = written_hashes(&install);
+        self.execute_with(plan, &written_hashes(&install))
+    }
+
+    /// Run a plan prepared for a placement; its own writes are the kit's
+    /// hashes, as `mewkit init` hashes the plan it runs.
+    pub fn execute_as_planned(&self, plan: &Plan) -> EmitReport {
+        self.execute_with(plan, &written_hashes(plan))
+    }
+
+    fn execute_with(&self, plan: &Plan, hashes: &BTreeMap<String, String>) -> EmitReport {
         let kit_hash = |p: &RelPath| hashes.get(p.as_str()).cloned();
         let exec_scope = ExecScope {
             root: self.scope.root.clone(),
@@ -175,6 +188,31 @@ impl<E: Emitter> Project<E> {
         )
         .unwrap()
     }
+}
+
+/// Install `runtime` into the project at `scope` the way `mewkit init` does,
+/// install record included. Passing the same `index` again installs over the
+/// earlier files, as an upgrade does. Returns the plan that was run.
+pub fn install(
+    runtime: mewkit_adapters::contract::Runtime,
+    kit: &Kit,
+    scope: &Scope,
+    index: &mut OwnershipIndex,
+) -> Plan {
+    let emitter = mewkit_adapters::registry::emitter(runtime).unwrap();
+    let plan = emitter.prepare(&request(kit, scope, &[], &[])).unwrap();
+    let hashes = written_hashes(&plan);
+    let kit_hash = |p: &RelPath| hashes.get(p.as_str()).cloned();
+    let exec_scope = ExecScope {
+        root: scope.root.clone(),
+        mounts: scope.mounts.clone(),
+        roots: emitter.roots(scope),
+        index_file: rel(&format!(".meowkit/state/ownership/{}.json", runtime.name())),
+        lock_file: rel(".meowkit/state/mewkit.lock"),
+        backups_dir: rel(".meowkit/backups"),
+    };
+    execute(&plan, &exec_scope, index, &kit_hash, ExecOptions::default()).unwrap();
+    plan
 }
 
 pub fn rel(s: &str) -> RelPath {

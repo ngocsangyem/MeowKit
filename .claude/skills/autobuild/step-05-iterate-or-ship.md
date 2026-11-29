@@ -15,7 +15,7 @@
 | `FAIL` | yes | loop to step 3 with feedback |
 | `FAIL` | no | escalate (below) |
 
-Run `budget-tracker.sh check` first; exit 2 or 3 is the first row. `iterations` in `run.md` already holds this round.
+Run the budget check (`workflow.md`) first; exit 2 or 3 is the first row. An open budget question (`workflow.md`, Incomplete total) is answered before a shipper or another round starts, since both spend. `iterations` in `run.md` already holds this round.
 
 ## Ship question
 

@@ -26,7 +26,7 @@ default_enabled: false
 
 # mk:jira-jsm
 
-Forks to the `jira-jsm` agent. Service Management (JSM) operations — service desks, requests, SLAs, customers, organizations, queues, approvals, request types.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `jira-jsm` agent; otherwise the main session follows this body itself. Service Management (JSM) operations — service desks, requests, SLAs, customers, organizations, queues, approvals, request types.
 
 ## Triggers
 
@@ -53,7 +53,7 @@ JSM-licensed tenant + agent or admin role. Insufficient permission → exit code
 
 ## See also
 
-- Agent: `../../agents/jira-jsm.md`
+- Agent: `.claude/agents/jira-jsm.md`
 - Shared: `../jira/references/{install-and-auth,cli-idioms,safety-framework}.md`
 - Domain refs:
   - `references/decision-tree.md` — JSM vs core-Jira leaf, one table

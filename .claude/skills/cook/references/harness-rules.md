@@ -43,15 +43,17 @@ The harness iteration loop (generator ⇄ evaluator) is capped at 3 rounds by de
 
 The harness scaffolding density (`MINIMAL | FULL | LEAN`) is selected by `mk:scale-routing` based on the detected model tier and model id. The decision matrix is the single source of truth at `.claude/skills/autobuild/references/adaptive-density-matrix.md`.
 
-**WHY:** Dead-weight thesis — over-scaffolding degrades capable models.
+**WHY:** Each harness component encodes an assumption about what the model cannot do; one a model no longer needs costs time and money for no gain. The matrix marks which rows rest on a vendor observation and which are kit defaults.
 
 **Override:** `MEOWKIT_AUTOBUILD_MODE=MINIMAL|FULL|LEAN` overrides auto-detection and is logged.
 
 ## Rule 6: Budget Thresholds
 
-`.claude/skills/autobuild/scripts/budget-tracker.sh` enforces them and `.meowkit/config.yaml` (`budget.warn`, `budget.block`, `budget.cap`) holds the values: a warning, then a hard block that halts the run with `final_status=TIMED_OUT`, and an optional user cap (`budget.cap` or `--budget`) that overrides the block. Read the script rather than restating its numbers.
+`.claude/skills/autobuild/scripts/budget-tracker.sh` signals them and `.meowkit/config.yaml` (`budget.warn`, `budget.block`, `budget.cap`) holds the values: a warning, then a hard block that halts the run with `final_status=TIMED_OUT`, and an optional cap (the lower of `budget.cap` and `--budget`; 0 or unset adds none). The block stays in force with a cap, so the run stops at the lower of the two; a cap above the block needs `budget.block` raised too. Read the script rather than restating its numbers.
 
-**WHY:** multi-hour runs can spend quickly; thresholds catch a runaway.
+It is a stop signal the run must obey, not a host spending limit: it cannot stop a process that ignores its exit code, it sees only spend recorded with `add`, and its exit codes count confirmed spend only. A step whose cost the host did not report is recorded `unknown`, and spend from before a run's ledger existed is an inherited, unverified figure; neither is counted silently, and with a cap set either pauses the run before its next spending step (`.claude/skills/autobuild/workflow.md`). It answers for the project the shell is in and stays fail-open. Host or provider spending limits are the hard bound.
+
+**WHY:** multi-hour runs can spend quickly; thresholds catch a runaway the run itself reports.
 
 ## Rule 7: Re-check the Scaffolding When the Model Changes
 

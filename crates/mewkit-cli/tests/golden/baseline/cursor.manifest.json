@@ -504,6 +504,11 @@
       "size": 1668
     },
     {
+      "path": ".cursor/scripts/bin/config-get.cjs",
+      "sha256": "9f2ef3a115b69c0d244e3b8c9a725e5ba20cc4e86781ed032ceebf64945f638c",
+      "size": 2427
+    },
+    {
       "path": ".cursor/scripts/bin/config-keys.cjs",
       "sha256": "bd32db24a839cf2ace31408ecfe6b505559fd2e8bfffa482280d70b7d10169ff",
       "size": 3954
@@ -517,6 +522,11 @@
       "path": ".cursor/scripts/bin/core/hook-payload.cjs",
       "sha256": "6fe4af50785b60745aa0b0a9eb3ae27453000fa9287fd400f7374fc8ff95d81a",
       "size": 2249
+    },
+    {
+      "path": ".cursor/scripts/bin/density-lookup.cjs",
+      "sha256": "9362d76139871e30dfc3d58a41e7514dd6066effa298b5aa628e524d23a78afa",
+      "size": 3210
     },
     {
       "path": ".cursor/scripts/bin/handler-registry.cjs",

@@ -19,6 +19,7 @@ The ship check is the one control a hook enforces at ship time. On `git commit`,
 - Lint, tests and the type-check run from the project's own `node_modules/.bin`. Nothing is fetched: a project with a `tsconfig.json` but no local TypeScript gets `SKIP: typescript not installed locally`.
 - When the test runner cannot name the related tests, the check runs lint and type-check only and says that tests did not run.
 - When vitest or jest finds no test related to the changed files, the check says that no test relates to the change instead of printing a pass; when tests ran, the pass line shows how many.
+- The checks cover Node (`package.json`), Swift (`Package.swift`) and Python (`pyproject.toml`, `setup.py`, `pytest.ini`) projects. When no check reaches a verdict (a Rust, Go, Ruby or docs-only project, a Node project with no lint or test script and no `tsconfig.json`, a Python project with neither ruff nor flake8, or no changed files), the check prints `PRE-SHIP NOT CHECKED` with the reasons, lets the command through and records `not_checked`, never a pass. On Claude Code the reasons reach the model as hook context; on the other runtimes they are written to the hook's stderr.
 - `MEOWKIT_HOOK_PROFILE=fast` does not turn it off.
 - A ship command run inside `bash -c`, `eval`, `env -S`, backticks, a script or a Makefile target is not seen. Shell keywords (`if … then`, `{ }`, `!`), subshells and the `env`, `sudo`, `nice`, `time`, `nohup`, `exec` and `xargs` wrappers are seen through.
 - The check stops itself after 270 seconds and reports what did not finish.
@@ -67,7 +68,9 @@ With `hooks.pre-completion-check: true` in `.meowkit/config.yaml`, a turn that e
 
 On Pi and OMP the extension runs the same rule at `agent_end` and sends the reason as a follow-up message, which starts another turn; a bash result counts as a pass only when the runtime reports it as a success. The cap of two reminders is the only loop guard there, because neither host passes one. OMP was run live (19.2.1, 2026-11-28). `omp -p` exits before the follow-up is sent, so a print-mode run gets no reminder. Pi follows its documentation and has not been run live. Grok and Antigravity document a way to continue a turn, but not the shape of a shell result, so they record no pass and have no check yet.
 
-The check does not run on Codex. Codex hands a hook the output of a shell command but not its exit code, so a passing test run cannot be told from a failing one, and a check that could never see a pass would continue every turn that changed files.
+The check does not run on Codex. Codex hands a hook the output of a shell command but not its exit code, so a passing test run cannot be told from a failing one, and a check that could never see a pass would continue every turn that changed files. Codex's Stop hook runs plan-state sync only: it never blocks and never records a pass.
+
+A runtime's completion cell says ported only when all four of these hold: a field the host writes outside the command's output tells exit 0 from non-zero, and stays right for a command that prints a forged exit field and for two commands with identical empty output and opposite exits; it holds on every shell path the host has (for Codex, shell and unified exec, including a command finished by a later poll); it is in a released host version and in the host's documentation or schema; and a payload captured from that version is committed as a fixture. Output text never counts, because any command can print it. `completionUpgrade` in `hook-coverage.json` records each runtime's blocker, its last check with host version and date (or why none was run) and the probe to run next.
 
 ## When a check blocks you
 

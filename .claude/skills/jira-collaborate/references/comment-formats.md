@@ -158,5 +158,5 @@ bash $CLAUDE_PROJECT_DIR/.claude/skills/jira/scripts/jira-as.sh \
 ## See Also
 
 - `comment-templates.md` — copy-paste comment templates
-- `../jira/references/cli-idioms.md` — verified `--format` / `--body` patterns
+- `../../jira/references/cli-idioms.md` — verified `--format` / `--body` patterns
 - [ADF Specification](https://developer.atlassian.com/cloud/jira/platform/apis/document/structure/) - Official docs

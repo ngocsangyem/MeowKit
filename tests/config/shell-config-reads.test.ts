@@ -21,19 +21,26 @@ const REPO_ROOT = join(HERE, "..", "..");
 const TRACKER = join(REPO_ROOT, ".claude/skills/autobuild/scripts/budget-tracker.sh");
 const CANARY = join(REPO_ROOT, ".claude/skills/benchmark/scripts/run-canary.sh");
 
-/** A throwaway project, optionally carrying a config and a spend of `usd`. */
+/**
+ * A throwaway project, optionally carrying a config and a spend of `usd` in the
+ * budget helper's ledger for its default run. The install record marks it as a
+ * project, the way every install does, so the helper finds it with or without a
+ * config file.
+ */
 function scratch(config: string | null, usd?: number): string {
 	const dir = mkdtempSync(join(tmpdir(), "mewkit-shell-"));
-	mkdirSync(join(dir, ".meowkit", "telemetry"), { recursive: true });
+	mkdirSync(join(dir, ".meowkit", "state", "ownership"), { recursive: true });
 	// The observer names come from the project's own registry; without one every
 	// `hooks.<name>` key would read as unknown and reject the whole file.
 	mkdirSync(join(dir, ".claude", "hooks"), { recursive: true });
 	execFileSync("cp", [join(REPO_ROOT, ".claude/hooks/handlers.json"), join(dir, ".claude/hooks/handlers.json")]);
 	if (config !== null) writeFileSync(join(dir, ".meowkit", "config.yaml"), config, "utf8");
 	if (usd !== undefined) {
+		const runDir = join(dir, "tasks", "autobuild-runs", "current");
+		mkdirSync(runDir, { recursive: true });
 		writeFileSync(
-			join(dir, ".meowkit", "telemetry", "cost-log.json"),
-			`{"run_id": "current", "step": "s", "usd": ${usd}, "ts": "t"}\n`,
+			join(runDir, "budget-ledger.jsonl"),
+			`{"run_id": "current", "kind": "created", "origin": "init", "ts": "t"}\n{"run_id": "current", "step": "s", "usd": ${usd}, "ts": "t"}\n`,
 			"utf8",
 		);
 	}
@@ -83,6 +90,33 @@ describe("the budget tracker resolves its thresholds from the config", () => {
 		const dir = scratch("budget:\n\tcap: 1\n", 25);
 		const { status } = run(TRACKER, ["check"], dir);
 		expect(status).toBe(0);
+	});
+});
+
+describe("the config reader's two output modes", () => {
+	const READER = join(REPO_ROOT, ".claude/hooks/lib/config-get.cjs");
+	const read = (args: string[], dir: string, home: string): string =>
+		execFileSync("node", [READER, ...args], {
+			encoding: "utf8",
+			env: { PATH: process.env.PATH ?? "", HOME: home, CLAUDE_PROJECT_DIR: dir },
+		});
+
+	it("prints one value line by default, as callers in command substitution expect", () => {
+		const dir = scratch("budget:\n  cap: 20\n");
+		expect(read(["budget.cap", "0"], dir, join(dir, "no-home"))).toBe("20\n");
+	});
+
+	it("with --with-source, also names the level that answered and each rejected file", () => {
+		const dir = scratch("budget:\n  cap: 2.5\n");
+		const home = join(dir, "home");
+		mkdirSync(join(home, ".meowkit"), { recursive: true });
+		writeFileSync(join(home, ".meowkit", "config.yaml"), "budget:\n  cap: 80\n", "utf8");
+		const lines = read(["--with-source", "budget.cap", "0"], dir, home).trimEnd().split("\n");
+		expect(lines[0]).toBe("80");
+		expect(lines[1]).toBe("level user");
+		expect(lines[2]).toMatch(new RegExp(`^error ${dir}/\\.meowkit/config\\.yaml \\(project config\\): `));
+		expect(lines).toHaveLength(3);
+		expect(read(["budget.cap", "0"], dir, home)).toBe("80\n");
 	});
 });
 

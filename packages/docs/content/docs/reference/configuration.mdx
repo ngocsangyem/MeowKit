@@ -35,7 +35,7 @@ tdd: false
 
 budget:
   warn: 30     # USD, prints a warning
-  block: 100   # USD, prints an over-budget notice (advisory)
+  block: 100   # USD, prints an over-budget notice; halts an autobuild run
 
 hooks:
   build-verify: false   # switch one observer off
@@ -48,8 +48,8 @@ hooks:
 | `tdd` | `false` | Strict test-first mode. `MEOWKIT_TDD` in the environment outranks it |
 | `autobuild.mode` | auto-detected | Scaffolding density for `mk:autobuild`: `MINIMAL`, `FULL` or `LEAN`. It sets scaffolding only. `LEAN` makes the sprint contract optional, and the ship check runs in every mode. `MEOWKIT_AUTOBUILD_MODE` in the environment is also read |
 | `budget.warn` | `30` | USD at which the first cost notice prints |
-| `budget.block` | `100` | USD at which the over-budget notice prints. Advisory: nothing is stopped |
-| `budget.cap` | none | Overrides `budget.block`, lower or higher |
+| `budget.block` | `100` | USD at which the session hook prints an over-budget notice, which stops nothing, and at which `mk:autobuild`'s budget helper halts a run |
+| `budget.cap` | none | Cap for an `mk:autobuild` run; unset or `0` means no cap. `--budget` lowers it for one run, and `--budget 0` adds nothing. The block stays in force: the run stops when confirmed spend passes the lower of `budget.block` and the cap, so a cap above the block takes effect only when `budget.block` is raised too. The session hook's advisory notice uses a set cap in place of `budget.block`. The autobuild helper is a stop signal on spend the run recorded, not a host spending limit |
 | `buildVerify.timeoutMs` | per language | Timeout for each `build-verify` command, in milliseconds |
 | `projectContext.maxBytes` | `12288` | Size above which the project-context file warns; `0` disables the warning |
 | `host.enabled`, `host.auto_clean`, `host.max_heavy` | `true`, `true`, a quarter of the cores | Beta, user config only: refused in a project file. See [Host Admission](/guide/host-admission) |

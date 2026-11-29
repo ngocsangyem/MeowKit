@@ -10,7 +10,7 @@
 // interpreter installed. `get` and `has` resolve session state, then the
 // project config, then the user config, then the caller's default; `set` writes
 // session state and never the committed config. The reasoning behind each
-// answer lives in ../lib/workflow-config-core.cjs.
+// answer lives in workflow-config-core.cjs, beside this file.
 
 const C = require('./workflow-config-core.cjs');
 

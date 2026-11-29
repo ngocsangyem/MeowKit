@@ -1,11 +1,11 @@
 ---
 title: "Adaptive Density"
-description: "How /mk:autobuild scales its scaffolding to the model: the dead-weight thesis, the three density modes and how the mode is chosen."
+description: "How /mk:autobuild scales its scaffolding to the model: where the idea comes from, the three density modes and how the mode is chosen."
 ---
 
-Every harness component assumes something the model cannot do. A sprint contract assumes the model cannot derive testable criteria on its own. A context reset assumes working memory degrades over a long session. An iteration loop assumes one pass misses issues. The assumptions were right for the models of their day, and models improve.
+Every harness component assumes something the model cannot do. A sprint contract assumes the model cannot derive testable criteria on its own. A context reset assumes a long session loses track of its work. An iteration loop assumes one pass misses issues. The assumptions were right for the models of their day, and models improve.
 
-A capable model forced through scaffolding built for a weaker one gets friction instead of help. Anthropic's harness research found that the full harness on Opus 4.6 gave worse output than a leaner configuration. Adaptive density picks the amount of scaffolding that fits the model.
+The idea comes from one vendor's engineering post, Anthropic's "Harness design for long-running apps", about one app-building harness: across Sonnet 4.5, Opus 4.5 and Opus 4.6 it removed components the newer model no longer needed (context resets on Opus 4.5, the sprint structure on Opus 4.6) and kept the planner and a final evaluator. The post does not give a per-model table and does not report that the full harness made output worse. The table below is the kit's own default; the reference labels which statements the post observed and which are kit choices.
 
 ## The modes
 
@@ -15,18 +15,20 @@ A capable model forced through scaffolding built for a weaker one gets friction 
 |---|---|---|---|---|---|---|
 | MINIMAL | Haiku | Skipped, runs `mk:cook` | Skipped | Skipped | Skipped | Skipped |
 | FULL | Sonnet | Product-level | Required | 1 to 3 rounds | Optional | Full |
-| FULL | Opus 4.5 and older | Product-level | Required | 2 to 3 rounds | Required | Full |
-| LEAN | Opus 4.6, 4.7, Opus 5, Fable | Product-level | Optional (skip under 5 criteria) | 0 to 1 rounds | Skipped | Full |
+| FULL | Opus 4.5, older Opus, and Opus ids the LEAN row does not list (such as Opus 4.8) | Product-level | Required | 2 to 3 rounds | Required | Full |
+| LEAN | Opus 4.6, Opus 4.7, Opus 5, Fable | Product-level | Optional (skip under 5 criteria) | 0 to 1 rounds | Skipped | Full |
 
-MINIMAL hands the task to `mk:cook`, because Haiku cannot drive a multi-hour iteration loop usefully. FULL keeps the contract to stop silent feature substitution and keeps the loop to catch self-praise. LEAN builds in one session, because these models can draft their own criteria and auto-compaction handles long contexts. Forcing a context reset on them breaks their reasoning continuity. Rubric rigor is the same in every mode except MINIMAL.
+Every cell is a kit default. MINIMAL hands the task to `mk:cook`, on the view that a multi-hour iteration loop is more scaffolding than a Haiku-class build should drive. FULL keeps the contract to stop silent feature substitution and keeps the loop to catch self-praise. LEAN builds in one session and relies on auto-compaction instead of context resets. The reset defaults are the kit's: the post used resets on Sonnet 4.5 and dropped them on Opus 4.5. Rubric rigor is the same in every mode except MINIMAL.
 
-Opus 5 and Fable take LEAN by the same rule as Opus 4.6, but neither has been replayed against the calibration set. Set `MEOWKIT_AUTOBUILD_MODE=FULL` if a LEAN run under-delivers.
+Opus 4.7, Opus 5 and Fable take LEAN by extension of the Opus 4.6 row; none was run in the post, and none has been replayed against the kit's calibration set. Set `MEOWKIT_AUTOBUILD_MODE=FULL` or pass `--tier full` if a LEAN run under-delivers.
+
+The table names one vendor's model families. Any other model, including other vendors' and open-weight models, gets FULL by default, not by evidence.
 
 ## How the mode is chosen
 
 `mk:scale-routing` recommends a density from task complexity, and the autobuild step resolves the final one:
 
-1. `MEOWKIT_AUTOBUILD_MODE` (`MINIMAL`, `FULL` or `LEAN`) or the `--tier` flag on `/mk:autobuild` (`auto`, `minimal`, `full`, `lean`). Either one overrides detection.
+1. `MEOWKIT_AUTOBUILD_MODE` (`MINIMAL`, `FULL` or `LEAN`) or the `--tier` flag on `/mk:autobuild`. The environment variable wins over the flag. `--tier minimal|full|lean` (any letter case) sets the density; `--tier trivial|standard|complex` is combined with the model; `auto` detects.
 2. The `model-detector.cjs` SessionStart handler, which reads the `model` field of the SessionStart input and writes the tier and density to `.meowkit/state/detected-model.json`. The `autobuild.mode` setting, when set to a valid density, overrides what the handler detected.
 3. `MEOWKIT_MODEL_HINT`, used when the host sends no model.
 4. With no signal at all, STANDARD tier and FULL density. Detection never picks LEAN by accident.
@@ -36,9 +38,12 @@ The handler maps model ids with one shared table (`.claude/hooks/lib/density-loo
 | Model id contains | Tier | Density |
 |---|---|---|
 | `fable`, `opus-4-6`, `opus-4-7`, `opus-5` | COMPLEX | LEAN |
-| other `opus` ids, such as `opus-4-5` | COMPLEX | FULL |
+| other `opus` ids, such as `opus-4-5` and `opus-4-8` | COMPLEX | FULL |
 | `sonnet` | STANDARD | FULL |
 | `haiku` | TRIVIAL | MINIMAL |
+| anything else | STANDARD | FULL |
+
+Ids are compared in lower case, with or without Node.
 
 To set a tier by hand:
 

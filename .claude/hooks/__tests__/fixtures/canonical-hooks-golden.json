@@ -24,10 +24,10 @@
     "stdout": "",
     "stderr": ""
   },
-  "pre-ship: commit with nothing to check passes": {
+  "pre-ship: commit with nothing to check is not checked": {
     "exit": 0,
-    "stdout": "SKIP: mewkit CLI not found — team memory store not linted\n=== Pre-Ship Checks ===\n\nNo changed files: nothing to lint or test.\n",
-    "stderr": ""
+    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"PRE-SHIP NOT CHECKED: no check reached a verdict, so this change is unverified. The command is not blocked.\\n  No changed files: nothing to lint or test.\"}}\n",
+    "stderr": "SKIP: mewkit CLI not found — team memory store not linted\n=== Pre-Ship Checks ===\n\nPRE-SHIP NOT CHECKED: no check reached a verdict, so this change is unverified. The command is not blocked.\n  No changed files: nothing to lint or test.\n"
   },
   "pre-ship: garbage stdin blocks": {
     "exit": 2,

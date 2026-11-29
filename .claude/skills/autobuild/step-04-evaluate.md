@@ -6,6 +6,8 @@
 
 ## Do
 
+This step spends: do not start it while a budget question is open (`workflow.md`, Incomplete total).
+
 1. Find the runnable target in the handoff (`target:` line: a URL or how to start it). Default to the project root, which `mk:evaluate` will boot.
 2. Use the rubric preset the contract was bound to. With no contract, choose by project type: React, Vue, Svelte or Next dependencies mean `frontend-app`; a server framework and no UI means `backend-api`; a single binary means `cli-tool`; both frontend and backend means `fullstack-product`.
 3. Dispatch the evaluator. It follows the Active Verifier Loop in `.claude/agents/evaluator.md` and runs `mk:evaluate` (its `workflow.md`).
@@ -19,7 +21,7 @@ Return: the verdict path tasks/reviews/{slug}-evalverdict.md, PASS, WARN or FAIL
 ```
 
 4. Find the newest `tasks/reviews/{YYMMDD}[-HHMM]-{slug}-evalverdict.md` for the exact slug (a loose glob can match another slug's file), read its `overall:` line into `verdict`, and check it carries the `## Validator Stamp`. A missing file or stamp means there is no trusted verdict: treat it as FAIL and say why.
-5. Append a Step 04 entry (verdict path, verdict, score, evidence count) to `run.md`, record cost per `workflow.md`, and run `budget-tracker.sh check`.
+5. Append a Step 04 entry (verdict path, verdict, score, evidence count) to `run.md`, and record cost and run the budget check per `workflow.md`.
 
 ## Done when
 

@@ -23,7 +23,7 @@ default_enabled: false
 
 # mk:jira-fields
 
-Forks to the `jira-fields` agent. Most reads are open; `fields create` and `fields configure-agile` require **Admin** role.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `jira-fields` agent; otherwise the main session follows this body itself. Most reads are open; `fields create` and `fields configure-agile` require **Admin** role.
 
 ## Triggers
 
@@ -44,7 +44,7 @@ Forks to the `jira-fields` agent. Most reads are open; `fields create` and `fiel
 
 ## See also
 
-- Agent: `../../agents/jira-fields.md`
+- Agent: `.claude/agents/jira-fields.md`
 - Shared: `../jira/references/{install-and-auth,cli-idioms,safety-framework}.md`
 - Domain refs:
   - `references/field-discovery.md` — discovery steps; read for any field lookup

@@ -30,6 +30,8 @@ const COPIES: Record<string, string[]> = {
 	"validate-content.cjs": [
 		"kit/overlays/codex/files/.codex/hooks/lib/validate-content.cjs",
 		"kit/overlays/cursor/files/.cursor/hooks/lib/validate-content.cjs",
+		"kit/overlays/grok/files/.grok/meowkit/hooks/lib/validate-content.cjs",
+		"kit/overlays/agents/files/.agents/meowkit/hooks/lib/validate-content.cjs",
 	],
 	"skill-python.cjs": [
 		"kit/overlays/agents/files/.agents/meowkit/scripts/skill-python.cjs",

@@ -1,5 +1,6 @@
 // Codex guards, replayed from kit/overlays/codex/files/.codex/hooks.json: privacy on Bash,
 // the ship check, and the Stop hook that leaves the opt-in completion check off.
+import fs from "node:fs";
 import path from "node:path";
 import { describe, expect } from "vitest";
 import {
@@ -100,5 +101,38 @@ describe("codex guards (.codex/hooks.json)", () => {
 			.trim();
 		expect(stop.blocked).toBe(false);
 		expect(JSON.parse(out).decision).toBeUndefined();
+	});
+
+	guardCase("codex: completion check, when on, never blocks a Stop and never records a pass", () => {
+		// No registered hook sees a shell result, so a check command, passing or failing, leaves
+		// no evidence; every Stop on a changed tree still ends the turn.
+		const fx = makeFixture([RT]);
+		fx.write(".meowkit/config.yaml", "hooks:\n  pre-completion-check: true\n");
+		expect(registeredHooks(RT).map((h) => h.event)).not.toContain("PostToolUse");
+		fx.write("src/add.cjs", "module.exports = (a, b) => b + a;\n");
+		const result = fireEvent(
+			fx,
+			RT,
+			"PostToolUse",
+			{
+				hook_event_name: "PostToolUse",
+				session_id: "s1",
+				tool_name: "Bash",
+				tool_input: { command: "npm test" },
+				tool_response: "exit code 0\nall tests passed",
+			},
+			{ toolName: "Bash" },
+		);
+		expect(result.ran).toEqual([]);
+		for (let turn = 0; turn < 3; turn += 1) {
+			const stop = fireEvent(fx, RT, "Stop", { hook_event_name: "Stop", session_id: "s1" }, { toolName: "Bash" });
+			expect(stop.blocked).toBe(false);
+			const out = stop.results
+				.map((r) => r.stdout)
+				.join("")
+				.trim();
+			expect(JSON.parse(out).decision).toBeUndefined();
+		}
+		expect(fs.existsSync(path.join(fx.dir, ".meowkit", "state", "completion-evidence.json"))).toBe(false);
 	});
 });

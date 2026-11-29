@@ -24,7 +24,7 @@ default_enabled: false
 
 # mk:jira-search
 
-Forks to the `jira-search` agent. JQL is positional on `search query` and `search validate`; flags everywhere else. The agent enforces JQL sanitization for any user-derived term via `../jira/scripts/jql-sanitize.sh`.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `jira-search` agent; otherwise the main session follows this body itself. JQL is positional on `search query` and `search validate`; flags everywhere else. The agent enforces JQL sanitization for any user-derived term via `../jira/scripts/jql-sanitize.sh`.
 
 ## Triggers
 
@@ -42,7 +42,7 @@ Forks to the `jira-search` agent. JQL is positional on `search query` and `searc
 
 ## See also
 
-- Agent: `../../agents/jira-search.md`
+- Agent: `.claude/agents/jira-search.md`
 - Shared: `../jira/references/{install-and-auth,cli-idioms,safety-framework}.md`
 - Domain refs:
   - `references/jql-patterns.md` — read first: curated templates plus examples per scenario

@@ -25,7 +25,7 @@ default_enabled: false
 
 # mk:confluence-bulk
 
-Forks to the `confluence-bulk` agent. Every bulk command runs with `--dry-run` first; the user approves the `would_*` summary and its count with a plain "yes", then it runs again with `--yes`. A bulk change can touch hundreds of pages, so the agent refuses to skip the dry-run. The full protocol is in `references/dry-run-protocol.md`.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `confluence-bulk` agent; otherwise the main session follows this body itself. Every bulk command runs with `--dry-run` first; the user approves the `would_*` summary and its count with a plain "yes", then it runs again with `--yes`. A bulk change can touch hundreds of pages, so the agent refuses to skip the dry-run. The full protocol is in `references/dry-run-protocol.md`.
 
 ## Triggers
 
@@ -37,7 +37,7 @@ Forks to the `confluence-bulk` agent. Every bulk command runs with `--dry-run` f
 
 ## See also
 
-- Agent: `../../agents/confluence-bulk.md`
+- Agent: `.claude/agents/confluence-bulk.md`
 - Shared: `../confluence/references/{install-and-auth,cli-idioms,safety-framework}.md` (Tier 4 enforcement lives in safety-framework.md)
 - Domain refs:
   - `references/safety-checklist.md` — optional pre-flight checklist; use it when a Higher-Risk Trigger applies

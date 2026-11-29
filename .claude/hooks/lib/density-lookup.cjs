@@ -2,7 +2,8 @@
 // density-lookup.cjs — the one table from model id to model tier and autobuild density.
 //
 // Read by model-detector.cjs at session start and by the autobuild density-select.sh script
-// (through the command line below), so the two can no longer disagree about a model.
+// (through the command line below), so the two can no longer disagree about a model. Ids
+// are compared in lower case; the script's inline copy for runs without node does the same.
 //
 //   node density-lookup.cjs <model-id>   prints "TIER DENSITY"; an unknown id prints
 //                                        "STANDARD FULL" and exits 1
@@ -31,8 +32,10 @@ const MODEL_TIERS = {
 };
 
 /**
- * COMPLEX model ids (or id fragments) that get LEAN density: Opus 4.6 and every later
- * Opus or Fable, which hold a long build in one session with auto-compaction.
+ * COMPLEX model ids (or id fragments) that get LEAN density: Opus 4.6, Opus 4.7, every
+ * Opus 5 and every Fable. A kit default, not a measured result per model; any other
+ * COMPLEX id, such as claude-opus-4-8, falls back to FULL. density-select.sh repeats
+ * this list for runs without node.
  */
 const LEAN_MODELS = ['opus-4-6', 'opus-4.6', 'opus-4-7', 'opus-4.7', 'opus-5', 'fable'];
 

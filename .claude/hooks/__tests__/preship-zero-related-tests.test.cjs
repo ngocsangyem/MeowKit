@@ -44,7 +44,8 @@ const run = (dir) => runPreShipChecks(dir, { files: ['src/a.js'], rangeKnown: tr
 for (const [runner, name] of [['vitest', 'vitest related'], ['jest', 'jest --findRelatedTests']]) {
   test(`${runner}: zero related tests is named as not run, not printed as PASS`, { skip }, () => {
     const r = run(project(runner, 0));
-    assert.equal(r.outcome, 'passed');
+    // The only check reached no verdict, so nothing was verified.
+    assert.equal(r.outcome, 'not_checked');
     assert.ok(r.stdout.includes(`  ${ZERO_RELATED_TESTS}`), r.stdout.join('\n'));
     assert.ok(!r.stdout.some((l) => l.includes(`PASS: ${name}`)), r.stdout.join('\n'));
   });

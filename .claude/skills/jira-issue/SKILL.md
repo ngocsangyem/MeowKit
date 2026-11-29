@@ -25,7 +25,7 @@ default_enabled: false
 
 # mk:jira-issue
 
-Forks to the `jira-issue` agent (system prompt at `.claude/agents/jira-issue.md`). The skill body is the task brief — the host runtime injects this content into the forked agent.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `jira-issue` agent (system prompt at `.claude/agents/jira-issue.md`) and this body is its task brief; otherwise the main session follows this body itself.
 
 ## Triggers
 
@@ -47,7 +47,7 @@ Deleting an issue is destructive: show the issue key and summary and get the use
 
 ## See also
 
-- Agent: `../../agents/jira-issue.md`
+- Agent: `.claude/agents/jira-issue.md`
 - Shared: `../jira/references/{install-and-auth,cli-idioms,safety-framework}.md`
 - Domain refs:
   - `references/issue-templates.md` — read when creating: canonical templates (Bug/Story/Epic/Task) + body markdown

@@ -25,7 +25,7 @@ default_enabled: false
 
 # mk:confluence-page
 
-Forks to the `confluence-page` agent (system prompt at `.claude/agents/confluence-page.md`). The skill body is the task brief — the host runtime injects this content into the forked agent.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `confluence-page` agent (system prompt at `.claude/agents/confluence-page.md`) and this body is its task brief; otherwise the main session follows this body itself.
 
 ## Triggers
 
@@ -50,7 +50,7 @@ Deleting a page is destructive: confirm the page id and title with the user firs
 
 ## See also
 
-- Agent: `../../agents/confluence-page.md`
+- Agent: `.claude/agents/confluence-page.md`
 - Shared: `../confluence/references/{install-and-auth,cli-idioms,safety-framework}.md`
 - Domain refs:
   - `references/page-templates.md` — RFC / Runbook / Decision Record skeletons

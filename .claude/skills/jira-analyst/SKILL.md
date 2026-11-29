@@ -24,7 +24,7 @@ default_enabled: false
 
 # mk:jira-analyst
 
-Forks to the `jira-analyst` agent. Read-only. The agent has Write tool privilege ONLY for persisting the report to `tasks/reports/jira-analyze-*.md` — it never writes to Jira itself.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `jira-analyst` agent; otherwise the main session follows this body itself. Read-only. The agent has Write tool privilege ONLY for persisting the report to `tasks/reports/jira-analyze-*.md` — it never writes to Jira itself.
 
 ## Triggers
 
@@ -40,7 +40,7 @@ Forks to the `jira-analyst` agent. Read-only. The agent has Write tool privilege
 
 ## See also
 
-- Agent: `../../agents/jira-analyst.md`
+- Agent: `.claude/agents/jira-analyst.md`
 - Shared: `../jira/references/{install-and-auth,cli-idioms,safety-framework}.md`
 - Peer intelligence: `mk:jira-evaluator` (complexity signals), `mk:jira-estimator` (point estimate)
 - Peer execution: `mk:jira-issue` (read ticket fields incl. attachments), `mk:jira-collaborate` (post analysis as comment — see `.claude/skills/jira-collaborate/references/comment-templates.md`)
