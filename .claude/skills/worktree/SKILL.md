@@ -49,6 +49,8 @@ script writes `.worktrees/.gitignore` (`*`) itself, so the user's `.gitignore` i
 
 The orchestrated worktree is `.worktrees/{agent-name}` on branch
 `parallel/{agent-name}-{timestamp}` per `.claude/skills/cook/references/parallel-execution-rules.md` Rule 3.
+It starts from the branch you are on, so the agent has that branch's commits; `--base <branch>`
+overrides it, and a detached HEAD stops with `DETACHED_HEAD`.
 Give the returned `worktreePath` to the agent as its working directory.
 Also give it its own `TMPDIR`: the returned `tmpDir`, `<main checkout>/.worktrees/.tmp/{agent-name}`,
 which `create` makes and `remove` deletes. It is outside the worktree, so temp files never show

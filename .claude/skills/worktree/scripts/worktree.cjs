@@ -323,12 +323,35 @@ function markOwned(worktreePath, mode, warnings) {
   }
 }
 
+/** The branch checked out where the command runs; a detached HEAD has none, so stop. */
+function currentBranchOrStop(cwd) {
+  const current = git(['branch', '--show-current'], { silent: true, cwd });
+  if (!current.success || !current.output) {
+    outputError('DETACHED_HEAD', 'No current branch to base the agent worktree on (HEAD is detached)', {
+      suggestion: 'Check out the branch the agents should extend, or pass --base <branch>'
+    });
+  }
+  return current.output;
+}
+
 function cmdCreate() {
   const gitRoot = checkGitRepo(outputError);
   checkGitVersion(outputError);
 
   const warnings = [];
   if (branchPrefixWarning) warnings.push(branchPrefixWarning);
+
+  // A --base that failed validation is an error in both modes, never a silent fallback.
+  if (explicitBaseError) {
+    const errorMessages = {
+      LOOKS_LIKE_FLAG: `Base branch "${explicitBaseError.value}" looks like a flag`,
+      SHELL_CHARS: `Base branch "${explicitBaseError.value}" contains invalid shell characters`,
+      INVALID_CHARS: `Base branch "${explicitBaseError.value}" contains invalid characters`
+    };
+    outputError('INVALID_BASE_BRANCH', errorMessages[explicitBaseError.error] || 'Invalid base branch', {
+      suggestion: 'Provide a valid branch name (e.g., main, dev, feature/branch-name)'
+    });
+  }
 
   // ── Orchestrated mode (parallel agent isolation) ──────────────────────────
   if (orchestrated) {
@@ -353,7 +376,10 @@ function cmdCreate() {
     const worktreePath = path.join(worktreeRoot.dir, sanitizedAgent);
     // The agent's TMPDIR: beside the worktrees, so temp files never show in its tree.
     const tmpDir = path.join(worktreeRoot.dir, '.tmp', sanitizedAgent);
-    const baseBranch = explicitBase || detectBaseBranch(gitRoot);
+    // A parallel agent extends the branch its caller is on, so it starts from that
+    // branch's commits (plan, partial work) and merges back into it. An explicit
+    // --base still wins. Feature mode keeps the detected integration branch.
+    const baseBranch = explicitBase || currentBranchOrStop(gitRoot);
 
     if (isBranchCheckedOut(branchName, gitRoot)) {
       outputError('BRANCH_CHECKED_OUT', `Branch "${branchName}" is already checked out`, {
@@ -477,17 +503,6 @@ function cmdCreate() {
   if (sanitizedFeature !== expectedFeature) warnings.push(`Feature name sanitized: "${feature}" → "${sanitizedFeature}"`);
 
   const branchName = noPrefix ? sanitizedFeature : `${branchPrefix}/${sanitizedFeature}`;
-
-  if (explicitBaseError) {
-    const errorMessages = {
-      LOOKS_LIKE_FLAG: `Base branch "${explicitBaseError.value}" looks like a flag`,
-      SHELL_CHARS: `Base branch "${explicitBaseError.value}" contains invalid shell characters`,
-      INVALID_CHARS: `Base branch "${explicitBaseError.value}" contains invalid characters`
-    };
-    outputError('INVALID_BASE_BRANCH', errorMessages[explicitBaseError.error] || 'Invalid base branch', {
-      suggestion: 'Provide a valid branch name (e.g., main, dev, feature/branch-name)'
-    });
-  }
 
   const baseBranch = explicitBase || detectBaseBranch(workDir);
   const baseBranchSource = explicitBase ? 'explicit' : 'auto-detected';
