@@ -52,7 +52,9 @@ fn skill_links(root: &Path) -> Vec<(String, String)> {
         .flat_map(|f| {
             let text = std::fs::read_to_string(f).unwrap_or_default();
             let rel = f.strip_prefix(root).unwrap().display().to_string();
-            agent_links(&text).into_iter().map(move |l| (rel.clone(), l))
+            agent_links(&text)
+                .into_iter()
+                .map(move |l| (rel.clone(), l))
         })
         .collect()
 }
@@ -119,7 +121,10 @@ fn a_link_to_an_agent_the_install_lacks_is_reported() {
     std::fs::write(dir.path().join(".codex/agents/jira-issue.toml"), "").unwrap();
     let text = "- Agent: `.codex/agents/jira-issue.toml`\n- Agent: `.codex/agents/jira-nobody.toml`\n\
                 | `.claude/agents/<name>.md` | a placeholder, not a link |";
-    let links: Vec<_> = agent_links(text).into_iter().map(|l| ("f".into(), l)).collect();
+    let links: Vec<_> = agent_links(text)
+        .into_iter()
+        .map(|l| ("f".into(), l))
+        .collect();
     assert_eq!(links.len(), 2);
     assert_eq!(
         missing(dir.path(), &links),

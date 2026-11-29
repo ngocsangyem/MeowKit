@@ -279,7 +279,9 @@ mod tests {
         };
         assert_eq!(
             check(&plan, &[], &[".agents/", ".codex/"]),
-            ["dangling reference `.codex/agents/jira-nobody.toml` at .agents/skills/mk-jira-issue/SKILL.md:2"]
+            [
+                "dangling reference `.codex/agents/jira-nobody.toml` at .agents/skills/mk-jira-issue/SKILL.md:2"
+            ]
         );
     }
 
