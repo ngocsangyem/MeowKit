@@ -1,0 +1,29 @@
+{
+  "about": "Credential shapes both scrubbers are measured against. Samples are built from parts (`r` repeats a character) so no literal key sits in the repo. A shape is masked when its secret part (the repeated run, or the whole sample when it has none) is gone from the output. `mask` is what each scrubber does today: a characterization, not a target. A shared pattern list changes these values in one place.",
+  "shapes": [
+    { "id": "aws-access-key-id", "parts": ["AKIA", { "r": "Q", "n": 16 }], "mask": { "js": true, "py": true } },
+    { "id": "aws-secret-kv", "parts": ["aws_secret_access_key = ", { "r": "w", "n": 40 }], "mask": { "js": false, "py": true } },
+    { "id": "anthropic-key", "parts": ["sk-ant-api03-", { "r": "A", "n": 40 }], "mask": { "js": true, "py": false } },
+    { "id": "openai-plain-key", "parts": ["sk-", { "r": "B", "n": 40 }], "mask": { "js": true, "py": true } },
+    { "id": "openai-project-key", "parts": ["sk-proj-", { "r": "C", "n": 40 }], "mask": { "js": true, "py": false } },
+    { "id": "stripe-secret-key", "parts": ["sk_", "live_", { "r": "D", "n": 24 }], "mask": { "js": true, "py": false } },
+    { "id": "github-classic-token", "parts": ["ghp_", { "r": "E", "n": 36 }], "mask": { "js": true, "py": true } },
+    { "id": "github-fine-grained-token", "parts": ["github_pat_", { "r": "F", "n": 40 }], "mask": { "js": false, "py": false } },
+    { "id": "gitlab-pat", "parts": ["glpat-", { "r": "G", "n": 20 }], "mask": { "js": true, "py": false } },
+    { "id": "npm-token", "parts": ["npm_", { "r": "H", "n": 36 }], "mask": { "js": false, "py": true } },
+    { "id": "google-api-key", "parts": ["AIza", { "r": "I", "n": 35 }], "mask": { "js": false, "py": true } },
+    { "id": "slack-bot-token", "parts": ["xoxb-", "1234567890-", "1234567890-", "1234567890-", { "r": "J", "n": 24 }], "mask": { "js": true, "py": true } },
+    { "id": "slack-webhook", "parts": ["https://hooks.slack.com/services/", "T0000/B0000/", { "r": "K", "n": 24 }], "mask": { "js": true, "py": false } },
+    { "id": "jwt", "parts": ["eyJ", { "r": "L", "n": 24 }, ".eyJ", { "r": "M", "n": 24 }, ".", { "r": "N", "n": 24 }], "mask": { "js": true, "py": true } },
+    { "id": "bearer-long", "parts": ["Authorization: Bearer ", { "r": "O", "n": 32 }], "mask": { "js": true, "py": true } },
+    { "id": "bearer-short", "parts": ["Authorization: Bearer ", { "r": "P", "n": 12 }], "mask": { "js": false, "py": true } },
+    { "id": "password-kv-long", "parts": ["password=", { "r": "R", "n": 20 }], "mask": { "js": true, "py": false } },
+    { "id": "password-kv-short", "parts": ["password: hunter2"], "mask": { "js": false, "py": false } },
+    { "id": "password-kv-special-chars", "parts": ["password: p@ss!", { "r": "S", "n": 16 }], "mask": { "js": false, "py": false } },
+    { "id": "postgres-url-with-password", "parts": ["postgres://app:", { "r": "T", "n": 12 }, "@db.internal:5432/app"], "mask": { "js": true, "py": false } },
+    { "id": "https-basic-auth-url", "parts": ["https://user:", { "r": "U", "n": 12 }, "@example.com/x"], "mask": { "js": true, "py": true } },
+    { "id": "private-key-block", "parts": ["-----BEGIN RSA PRIVATE ", "KEY-----\n", { "r": "V", "n": 64 }, "\n-----END RSA PRIVATE ", "KEY-----"], "mask": { "js": true, "py": true } },
+    { "id": "email-address", "parts": ["ops-team@example.com"], "mask": { "js": true, "py": false } },
+    { "id": "internal-hostname", "parts": ["build-01.corp.internal"], "mask": { "js": false, "py": false } }
+  ]
+}
