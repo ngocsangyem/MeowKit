@@ -99,13 +99,17 @@ Stick to these meanings everywhere. Do not invent new color codes.
 
 ## Security: secret scrub and HTML encoding
 
-**MANDATORY:** when running `gh pr diff`, pipe through the secret-scrubber:
+**MANDATORY:** when running `gh pr diff`, pipe it through the secret scrubber. `secret-scrub.cjs` is a module that exports `scrubSecrets`; it reads no stdin, so call the export:
 
 ```bash
-gh pr diff $PR_NUMBER | node .claude/hooks/lib/secret-scrub.cjs > /tmp/diff-scrubbed.patch
+mkdir -p .meowkit/tmp
+gh pr diff "$PR_NUMBER" | node -e 'const { scrubSecrets } = require(process.argv[1]); let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => process.stdout.write(scrubSecrets(s)));' "$PWD/.claude/hooks/lib/secret-scrub.cjs" > .meowkit/tmp/diff-scrubbed.patch
+test -s .meowkit/tmp/diff-scrubbed.patch || echo "empty scrubbed diff: stop"
 ```
 
-The scrubber masks credential lines, env-key references, and internal hostnames. PR diffs frequently contain redacted-but-leaked credentials; without this step we'd interpolate them into the rendered HTML.
+An empty patch means the diff or the scrub failed: stop and say so; never render the unscrubbed diff instead. Delete the patch once the page is written.
+
+The scrubber masks known key and token shapes (AWS, Anthropic, OpenAI, GitHub, GitLab, Slack, Stripe, JWT, private-key blocks, long `password=`/`token=` values, database URLs, emails). It does not mask internal hostnames, short secrets or every credential format, so the rendered page can still carry them: say so when you hand the page over.
 
 **HTML encoding:** all interpolated diff content must be HTML-entity-encoded per `references/html-design-rules.md` → "Topic-string encoding". A diff line containing `</textarea>` or unbalanced HTML must NOT break out of the surrounding `<pre>` block.
 
