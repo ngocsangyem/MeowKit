@@ -25,7 +25,7 @@ default_enabled: false
 
 # mk:jira-admin
 
-Forks to the `jira-admin` agent. Highest-blast-radius leaf in the family.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `jira-admin` agent; otherwise the main session follows this body itself. Highest-blast-radius leaf in the family.
 
 ## Triggers
 
@@ -60,7 +60,7 @@ The agent confirms each one per `../jira/references/safety-framework.md` (typed 
 
 ## See also
 
-- Agent: `../../agents/jira-admin.md`
+- Agent: `.claude/agents/jira-admin.md`
 - Shared: `../jira/references/{install-and-auth,cli-idioms,safety-framework}.md`
 - Domain refs:
   - `references/voodoo-constants.md` — magic numbers (event IDs, scheme IDs, common custom field IDs) and how to discover yours

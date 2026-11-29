@@ -24,7 +24,7 @@ default_enabled: false
 
 # mk:jira-collaborate
 
-Forks to the `jira-collaborate` agent. This leaf owns the visibility rule: a core Jira comment is visible to everyone who can see the issue unless restricted with `--visibility-role` or `--visibility-group`; an agent-only comment on a JSM request uses `jsm request comment --internal`. The agent confirms visibility for any comment that could be customer-facing and restricts it when uncertain.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `jira-collaborate` agent; otherwise the main session follows this body itself. This leaf owns the visibility rule: a core Jira comment is visible to everyone who can see the issue unless restricted with `--visibility-role` or `--visibility-group`; an agent-only comment on a JSM request uses `jsm request comment --internal`. The agent confirms visibility for any comment that could be customer-facing and restricts it when uncertain.
 
 ## Triggers
 
@@ -42,7 +42,7 @@ Forks to the `jira-collaborate` agent. This leaf owns the visibility rule: a cor
 
 ## See also
 
-- Agent: `../../agents/jira-collaborate.md`
+- Agent: `.claude/agents/jira-collaborate.md`
 - Shared: `../jira/references/{install-and-auth,cli-idioms,safety-framework}.md`
 - Domain refs:
   - `references/comment-templates.md` — copy-paste comment templates (progress, blocker, handoff, evidence)

@@ -170,8 +170,8 @@ Source of truth for the file's key surface: `crates/mewkit-core/schemas/config-v
 |-----|--------|--------|
 | `autobuild.mode` | `MINIMAL` \| `FULL` \| `LEAN` | Overrides the auto-detected autobuild density. It does not bypass a guard |
 | `budget.warn` | e.g. `30` | USD threshold for the first spend notice. Advisory |
-| `budget.block` | e.g. `100` | USD threshold for the over-budget notice. Nothing is stopped |
-| `budget.cap` | e.g. `50` | Overrides `budget.block`, lower or higher |
+| `budget.block` | e.g. `100` | USD threshold for the session hook's over-budget notice, which stops nothing; an autobuild run halts there |
+| `budget.cap` | e.g. `50` | Cap for an autobuild run (unset or `0`: none); `--budget` lowers it per run. The run halts at the lower of this and `budget.block`, so raise `budget.block` for a higher cap. The session hook's notice uses it in place of `budget.block` |
 
 ### Core runtime
 

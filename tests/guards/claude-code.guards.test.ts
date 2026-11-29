@@ -164,6 +164,30 @@ describe("claude-code guards (.claude/settings.json)", () => {
 		expect(runCount(fx, "lint")).toBe(0);
 	});
 
+	guardCase("cc: completion check, a failing check that prints reassuring text records no pass", () => {
+		// Claude Code sends a failed tool call to PostToolUseFailure, which the evidence handler
+		// does not read, so output claiming success cannot stand in for the host's own result.
+		const fx = makeFixture([RT]);
+		fx.write(".meowkit/config.yaml", "hooks:\n  pre-completion-check: true\n");
+		const evidence = () =>
+			JSON.parse(fs.readFileSync(path.join(fx.dir, ".meowkit", "state", "completion-evidence.json"), "utf8"));
+		const shell = (event: string, extra: Record<string, unknown>) =>
+			fireEvent(
+				fx,
+				RT,
+				event,
+				{ hook_event_name: event, session_id: "s1", tool_name: "Bash", tool_input: { command: "npm test" }, ...extra },
+				{ toolName: "Bash" },
+			);
+		fireEvent(fx, RT, "SessionStart", { hook_event_name: "SessionStart", session_id: "s1", source: "startup" });
+		fx.write("src/add.cjs", "module.exports = (a, b) => b + a;\n");
+		shell("PostToolUseFailure", { error: "exit code 0\nTests: 12 passed" });
+		expect(evidence().lastPassAt).toBeUndefined();
+		// The same command reported as a success does record a pass, so the absence above is real.
+		shell("PostToolUse", { tool_response: { stdout: "Tests: 12 passed", stderr: "" } });
+		expect(evidence().lastPassCommandClass).toBe("test");
+	});
+
 	for (const command of SHIP_EVASIONS) {
 		guardCase(`cc: ship check sees: ${command}`, () => {
 			const fx = makeShipFixture([RT]);

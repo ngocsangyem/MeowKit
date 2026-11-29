@@ -24,7 +24,7 @@ default_enabled: false
 
 # mk:jira-time
 
-Forks to the `jira-time` agent. Duration format: `30m`, `2h`, `1d 4h`. The agent confirms before any worklog `update` / `delete` — those are effectively irreversible.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `jira-time` agent; otherwise the main session follows this body itself. Duration format: `30m`, `2h`, `1d 4h`. The agent confirms before any worklog `update` / `delete` — those are effectively irreversible.
 
 ## Triggers
 
@@ -42,7 +42,7 @@ Forks to the `jira-time` agent. Duration format: `30m`, `2h`, `1d 4h`. The agent
 
 ## See also
 
-- Agent: `../../agents/jira-time.md`
+- Agent: `.claude/agents/jira-time.md`
 - Shared: `../jira/references/{install-and-auth,cli-idioms,safety-framework}.md`
 - Domain refs:
   - `references/time-tracking.md` — wrapper-flow patterns

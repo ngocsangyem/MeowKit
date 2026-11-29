@@ -15,22 +15,48 @@
 // callers are cost brakes, and one that failed shut because of a typo in a
 // comment would be worse than one that kept its documented default. An invalid
 // config is reported by `mewkit doctor`, which is where a human can act on it.
+//
+//   node .claude/hooks/lib/config-get.cjs --with-source <dotted.key> [fallback]
+//
+// The same first line, then `level <user|project|flag|env|default>` naming who
+// answered, then one `error <file> (<scope>): <message>` line per config file
+// that was rejected. A rejected file drops every value in it, so another
+// scope's value may answer instead; a cost brake's caller says so rather than
+// quietly applying it.
 
-const { configValue } = require('./read-config.cjs');
+const { resolveConfig } = require('./read-config.cjs');
 
-const [key, fallback = ''] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const withSource = args[0] === '--with-source';
+const [key, fallback = ''] = withSource ? args.slice(1) : args;
 if (key === undefined || key === '') {
-  process.stderr.write('usage: config-get.cjs <dotted.key> [fallback]\n');
+  process.stderr.write('usage: config-get.cjs [--with-source] <dotted.key> [fallback]\n');
   process.exit(2);
 }
 
 let text = fallback;
+let level = 'default';
+let errors = [];
 try {
-  const { value } = configValue(key, fallback);
-  if (value === true) text = 'true';
-  else if (value === false) text = 'false';
-  else text = String(value);
+  const resolved = resolveConfig();
+  errors = resolved.errors;
+  if (Object.hasOwn(resolved.values, key)) {
+    const value = resolved.values[key];
+    level = resolved.levels[key];
+    if (value === true) text = 'true';
+    else if (value === false) text = 'false';
+    else text = String(value);
+  }
 } catch {
   text = fallback;
+  level = 'default';
 }
-process.stdout.write(`${text}\n`);
+let out = `${text}\n`;
+if (withSource) {
+  out += `level ${level}\n`;
+  for (const e of errors) {
+    const message = String(e.message ?? e.code ?? 'invalid').replace(/\s+/g, ' ');
+    out += `error ${e.file} (${e.scope}): ${message}\n`;
+  }
+}
+process.stdout.write(out);

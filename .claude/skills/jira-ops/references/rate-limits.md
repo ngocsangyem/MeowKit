@@ -4,7 +4,7 @@ Atlassian publishes the current limits and their enforcement: [Atlassian Rate Li
 
 ## On HTTP 429
 
-- `jira-as` retries with exponential backoff and honours `Retry-After`. If it still fails, the wrapper exits with code 5 (rate limited; see the exit-code table in `../jira/references/install-and-auth.md`): wait for the interval in `Retry-After`, then retry once.
+- `jira-as` retries with exponential backoff and honours `Retry-After`. If it still fails, the wrapper exits with code 5 (rate limited; see the exit-code table in `../../jira/references/install-and-auth.md`): wait for the interval in `Retry-After`, then retry once.
 - Do not loop faster. Narrow the work instead: one JQL search beats fetching issues one by one, and one update with several fields beats several updates.
 
 ## When the cache helps

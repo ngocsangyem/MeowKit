@@ -194,7 +194,7 @@ test('create with --no-prefix preserves feature name without prefix', () => {
 console.log('\n🤖 CREATE Orchestrated Mode Tests (dry-run)');
 
 test('create agent-x --orchestrated returns parallel/{name}-{ts} branch', () => {
-  const result = run('create agent-x --orchestrated --dry-run --json');
+  const result = run('create agent-x --orchestrated --base main --dry-run --json');
   assert(result.success, `Command should succeed. stderr: ${result.stderr}`);
   const json = assertJSON(result.output);
   assert(json.success === true, 'Should succeed');
@@ -204,19 +204,19 @@ test('create agent-x --orchestrated returns parallel/{name}-{ts} branch', () => 
 });
 
 test('create agent-x --orchestrated worktreePath contains .worktrees/agent-x', () => {
-  const json = assertJSON(run('create agent-x --orchestrated --dry-run --json').output);
+  const json = assertJSON(run('create agent-x --orchestrated --base main --dry-run --json').output);
   const p = json.wouldCreate.worktreePath;
   assert(p.includes('.worktrees') && p.endsWith('agent-x'), `.worktreePath should end with .worktrees/agent-x: ${p}`);
 });
 
 test('create agent-x --orchestrated names its TMPDIR under .worktrees/.tmp/agent-x', () => {
-  const json = assertJSON(run('create agent-x --orchestrated --dry-run --json').output);
+  const json = assertJSON(run('create agent-x --orchestrated --base main --dry-run --json').output);
   const p = json.wouldCreate.tmpDir;
   assert(typeof p === 'string' && p.endsWith(path.join('.worktrees', '.tmp', 'agent-x')), `tmpDir: ${p}`);
 });
 
 test('orchestrated branch timestamp portion is numeric', () => {
-  const json = assertJSON(run('create timer-agent --orchestrated --dry-run --json').output);
+  const json = assertJSON(run('create timer-agent --orchestrated --base main --dry-run --json').output);
   const branch = json.wouldCreate.branch; // parallel/timer-agent-{ts}
   const parts = branch.split('-');
   const ts = parts[parts.length - 1];
@@ -654,6 +654,77 @@ test('legacy (unmarked child of .worktrees) is removed with a warning', () => {
     const json = assertJSON(run('remove old-agent --json', { cwd: repo }).output);
     assert(json.success && json.owner === 'legacy' && !fs.existsSync(wt), `got: ${JSON.stringify(json)}`);
     assert((json.warnings || []).some(w => w.includes('unmarked')), 'legacy remove should warn');
+  });
+});
+
+// ─── Orchestrated base branch ─────────────────────────────────────────────────
+// The live checkout above is detached in CI, so those dry-runs pass --base; these
+// run in a throwaway repo with real branches.
+console.log('\n🌿 Orchestrated Base Branch Tests');
+
+function withFeatureRepo(fn) {
+  withTempRepo(({ fs, scratch, repo, gitIn }) => {
+    const commit = (file, msg) => {
+      fs.writeFileSync(path.join(repo, file), `${msg}\n`);
+      gitIn(['add', file]);
+      gitIn(['-c', 'user.email=t@t', '-c', 'user.name=t', '-c', 'core.hooksPath=/dev/null', 'commit', '-q', '-m', msg]);
+    };
+    gitIn(['branch', 'develop']);
+    gitIn(['checkout', '-q', '-b', 'feature/x']);
+    commit('plan.md', 'plan');
+    fn({ fs, scratch, repo, gitIn, commit });
+  });
+}
+
+test('orchestrated worktree starts from the current feature branch, with its own commits', () => {
+  withFeatureRepo(({ fs, repo }) => {
+    const json = assertJSON(run('create backend --orchestrated --json', { cwd: repo }).output);
+    assert(json.success && json.baseBranch === 'feature/x', `base: ${JSON.stringify(json)}`);
+    assert(fs.existsSync(path.join(json.worktreePath, 'plan.md')), 'the feature branch commit is in the agent worktree');
+  });
+});
+
+test('an explicit --base wins over the current branch', () => {
+  withFeatureRepo(({ fs, repo }) => {
+    const json = assertJSON(run('create api --orchestrated --base develop --json', { cwd: repo }).output);
+    assert(json.success && json.baseBranch === 'develop', `base: ${JSON.stringify(json)}`);
+    assert(!fs.existsSync(path.join(json.worktreePath, 'plan.md')), 'develop lacks the feature commit');
+  });
+});
+
+test('an invalid --base is an error in orchestrated mode, not a silent fallback', () => {
+  withFeatureRepo(({ repo }) => {
+    const result = run('create api --orchestrated --base "main;evil" --dry-run --json', { cwd: repo });
+    assert(!result.success, 'should fail');
+    assert(assertJSON(result.output).error?.code === 'INVALID_BASE_BRANCH', `got: ${result.output}`);
+  });
+});
+
+test('detached HEAD without --base stops with DETACHED_HEAD', () => {
+  withFeatureRepo(({ repo, gitIn }) => {
+    gitIn(['checkout', '-q', '--detach']);
+    const result = run('create api --orchestrated --dry-run --json', { cwd: repo });
+    assert(!result.success, 'should fail');
+    assert(assertJSON(result.output).error?.code === 'DETACHED_HEAD', `got: ${result.output}`);
+    const withBase = assertJSON(run('create api --orchestrated --base develop --dry-run --json', { cwd: repo }).output);
+    assert(withBase.wouldCreate.baseBranch === 'develop', 'an explicit --base still works when detached');
+  });
+});
+
+test('on main or develop the orchestrated base is that branch (no refusal)', () => {
+  withFeatureRepo(({ repo, gitIn }) => {
+    for (const branch of ['main', 'develop']) {
+      gitIn(['checkout', '-q', branch]);
+      const json = assertJSON(run('create agent-b --orchestrated --dry-run --json', { cwd: repo }).output);
+      assert(json.success && json.wouldCreate.baseBranch === branch, `${branch}: ${JSON.stringify(json)}`);
+    }
+  });
+});
+
+test('feature mode keeps the detected integration branch, not the current branch', () => {
+  withFeatureRepo(({ repo }) => {
+    const json = assertJSON(run('create login --dry-run --json', { cwd: repo }).output);
+    assert(json.wouldCreate.baseBranch === 'develop', `feature base: ${JSON.stringify(json.wouldCreate)}`);
   });
 });
 

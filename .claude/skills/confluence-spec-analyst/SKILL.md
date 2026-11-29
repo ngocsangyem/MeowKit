@@ -24,7 +24,7 @@ default_enabled: false
 
 # mk:confluence-spec-analyst
 
-Forks to the `confluence-spec-analyst` agent. Read-only on the Confluence side: the agent may write only the local Spec Research Report and never writes to Confluence.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `confluence-spec-analyst` agent; otherwise the main session follows this body itself. Read-only on the Confluence side: the agent may write only the local Spec Research Report and never writes to Confluence.
 
 ## Triggers
 
@@ -39,7 +39,7 @@ Forks to the `confluence-spec-analyst` agent. Read-only on the Confluence side: 
 
 ## See also
 
-- Agent: `../../agents/confluence-spec-analyst.md`
+- Agent: `.claude/agents/confluence-spec-analyst.md`
 - Shared: `../confluence/references/{install-and-auth,cli-idioms,safety-framework}.md`
 - Domain refs:
   - `references/spec-analysis-patterns.md` — gap-detection heuristics + weasel-word inventory

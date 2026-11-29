@@ -23,7 +23,7 @@ default_enabled: false
 
 # mk:jira-ops
 
-Forks to the `jira-ops` agent. Diagnostic surface only.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `jira-ops` agent; otherwise the main session follows this body itself. Diagnostic surface only.
 
 ## Triggers
 
@@ -47,7 +47,7 @@ bash $CLAUDE_PROJECT_DIR/.claude/skills/jira/scripts/jira-as.sh ops cache-warm -
 
 ## See also
 
-- Agent: `../../agents/jira-ops.md`
+- Agent: `.claude/agents/jira-ops.md`
 - Shared: `../jira/references/{install-and-auth,cli-idioms,safety-framework}.md`
 - Domain refs:
   - `references/rate-limits.md` — Atlassian rate-limit ceilings + back-off behaviour

@@ -166,7 +166,7 @@ Hooks, agents and the remaining skill scripts read the variables below from the 
 | --- | --- | --- |
 | `MEOWKIT_PROJECT_DIR` | none | Project root for hooks and skill scripts, checked before `CLAUDE_PROJECT_DIR` and `CURSOR_PROJECT_DIR`. The runtime normally sets one of those for you |
 | `MEOWKIT_CLI` | none | Path to the `mewkit` binary the hooks call, checked before `.meowkit/bin/mewkit`, `node_modules/.bin` and `PATH` |
-| `MEOWKIT_COST_LOG` | `.meowkit/telemetry/cost-log.json` | File the `mk:autobuild` budget tracker reads |
+| `MEOWKIT_COST_LOG` | `tasks/autobuild-runs/<run id>/budget-ledger.jsonl` | Ledger file the `mk:autobuild` budget tracker reads and writes; a relative path is taken from the project root |
 | `MEOWKIT_CONTEXT_WINDOW` | `200000` | Window size, in tokens, that `mk:context-audit` measures against |
 | `MEOWKIT_HOOK_DEBUG` | off | `1` makes `learning-observer` also log a churn record when a file is edited many times |
 

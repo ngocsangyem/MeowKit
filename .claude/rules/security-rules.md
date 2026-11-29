@@ -17,7 +17,7 @@ The agent MUST NOT write any of the following without explicit human override:
 | Row Level Security disabled or missing (Supabase/PostgreSQL) | RLS enabled with explicit policies |
 | Controllers without auth guards (unless explicitly public and documented) | An auth guard on every route |
 | `process.env` access without ConfigService wrapper (NestJS) | ConfigService |
-| Anon key used in server-side context | service_role key server-side |
+| Supabase secret key (legacy `service_role`) on a user or no-user request, or in client code | User request: publishable key (legacy `anon`) with the user's session, so RLS applies. No user: publishable key with `anon` policies. Secret key: server-side only, for work that must bypass RLS, after authenticating and authorizing its trigger as fits the operation |
 | Disabled certificate validation (Swift) | Default certificate validation |
 | `CASCADE DELETE` without explicit approval in plan | A planned, approved migration |
 

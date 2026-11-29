@@ -20,6 +20,12 @@
 // missing or failing to start, or a check stopped at the deadline. A failure anywhere wins over
 // could-not-run, since a known problem leaves nothing for a human to judge.
 //
+// `not_checked` does not block: no check reached a verdict because none applies — no project
+// marker this file knows, only optional tools that are absent, or no changed files. It exits 0
+// so such projects can still commit, and it never prints PASS: a ship that nothing verified must
+// not read, to the model or in the trace, like one that was verified. `passed` needs at least one
+// check that ran and exited clean; a runner that related zero tests is not one.
+//
 // Every spawn shares one deadline shorter than the host's hook timeout: a host that kills a
 // hook prints nothing, so a slow check is stopped here and reported as not finished.
 //
@@ -39,6 +45,7 @@ const SWIFT_FILE = /\.swift$/;
 const ESLINT_CONFIG = ['eslint.config.js', 'eslint.config.mjs', 'eslint.config.cjs', 'eslint.config.ts', '.eslintrc', '.eslintrc.js', '.eslintrc.cjs', '.eslintrc.json', '.eslintrc.yml', '.eslintrc.yaml'];
 const NO_RELATED_TESTS = 'Tests did not run: the test runner cannot name the tests related to the changed files (lint and type-check only).';
 const ZERO_RELATED_TESTS = 'Tests did not run: no test relates to the changed files (lint and type-check only).';
+const NO_PROJECT_MARKER = 'No project type the ship check knows: looked for package.json (Node), Package.swift (Swift), pyproject.toml, setup.py or pytest.ini (Python) at the project root.';
 
 function exists(root, rel) {
   try { return fs.statSync(path.join(root, rel)).isFile(); } catch { return false; }
@@ -106,7 +113,8 @@ function spawnPlan(command, args) {
 
 /** Collects output lines and the outcome tallies so the caller can render one summary. */
 function createRunner(root, out, deadline, deadlineMs) {
-  const state = { run: '', failed: '', failCount: 0, notRun: '', notRunCount: 0, timedOut: false, missing: [] };
+  // verdicts counts checks that ran to an exit status, pass or fail; it tells `passed` from `not_checked`.
+  const state = { run: '', failed: '', failCount: 0, notRun: '', notRunCount: 0, verdicts: 0, timedOut: false, missing: [] };
 
   const launch = (command, args) => {
     const remaining = deadline - Date.now();
@@ -120,6 +128,7 @@ function createRunner(root, out, deadline, deadlineMs) {
     out.push(`Running: ${name}`);
     state.run += ` ${name}`;
     if (!result.error && result.status === 0) {
+      state.verdicts += 1;
       out.push(`  PASS: ${passLabel}`);
       return;
     }
@@ -140,6 +149,7 @@ function createRunner(root, out, deadline, deadlineMs) {
       return;
     }
     out.push(`  FAIL: ${name}`);
+    state.verdicts += 1;
     state.failed += ` ${name}`;
     state.failCount += 1;
   };
@@ -246,8 +256,19 @@ function swiftChecks(root, scope, out, { runCheck, runIfInstalled }) {
 }
 
 /**
- * `{ exit, stdout, stderr, outcome, cause }` for the whole block; outcome is `passed`, `failed`
- * or `could_not_run`.
+ * The non-blocking result for a run where no check reached a verdict. The reasons are the SKIP
+ * and did-not-run lines the run printed (or the missing project marker), repeated on stderr so
+ * every runtime's shell and a replayed run-once result carry them.
+ */
+function notChecked(out, cause, reasons) {
+  const lines = ['PRE-SHIP NOT CHECKED: no check reached a verdict, so this change is unverified. The command is not blocked.', ...reasons.map((r) => `  ${r.trim()}`)];
+  out.push(...lines);
+  return { exit: 0, stdout: out, stderr: lines, outcome: 'not_checked', cause };
+}
+
+/**
+ * `{ exit, stdout, stderr, outcome, cause }` for the whole block; outcome is `passed`, `failed`,
+ * `could_not_run` or `not_checked`.
  * @param {string} root
  * @param {{ files: string[], rangeKnown: boolean }} scope
  * @param {{ deadlineMs?: number }} [opts]
@@ -255,16 +276,20 @@ function swiftChecks(root, scope, out, { runCheck, runIfInstalled }) {
 function runPreShipChecks(root, scope, { deadlineMs = DEFAULT_DEADLINE_MS } = {}) {
   const out = ['=== Pre-Ship Checks ===', ''];
   if (scope.rangeKnown && scope.files.length === 0) {
-    out.push('No changed files: nothing to lint or test.');
-    return { exit: 0, stdout: out, stderr: [], outcome: 'passed', cause: '' };
+    return notChecked(out, 'no_changed_files', ['No changed files: nothing to lint or test.']);
   }
   out.push(scope.rangeKnown ? `Changed files: ${scope.files.length}` : 'Changed files: unknown (lint and type-check run project-wide)', '');
   const runner = createRunner(root, out, Date.now() + deadlineMs, deadlineMs);
   const { state } = runner;
 
-  if (exists(root, 'package.json')) nodeChecks(root, scope, out, runner);
-  if (exists(root, 'Package.swift')) swiftChecks(root, scope, out, runner);
-  if (exists(root, 'pyproject.toml') || exists(root, 'setup.py') || exists(root, 'pytest.ini')) pythonChecks(root, scope, out, runner);
+  const node = exists(root, 'package.json');
+  const swift = exists(root, 'Package.swift');
+  const python = exists(root, 'pyproject.toml') || exists(root, 'setup.py') || exists(root, 'pytest.ini');
+  const firstReason = out.length;
+  if (node) nodeChecks(root, scope, out, runner);
+  if (swift) swiftChecks(root, scope, out, runner);
+  if (python) pythonChecks(root, scope, out, runner);
+  const reasons = out.slice(firstReason).filter((l) => /^\s*(?:SKIP:|Tests did not run)/.test(l));
 
   out.push('', '=== Summary ===', `Checks run:${state.run}`);
   if (state.failCount > 0) {
@@ -279,8 +304,11 @@ function runPreShipChecks(root, scope, { deadlineMs = DEFAULT_DEADLINE_MS } = {}
     if (state.missing.length) stderr.push(`Not found: ${[...new Set(state.missing)].join(', ')}.`);
     return { exit: 2, stdout: out, stderr, outcome: 'could_not_run', cause };
   }
+  if (state.verdicts === 0) {
+    return node || swift || python ? notChecked(out, 'no_applicable_check', reasons) : notChecked(out, 'no_project_marker', [NO_PROJECT_MARKER]);
+  }
   out.push('PRE-SHIP PASS: All checks passed. Ready to ship.');
   return { exit: 0, stdout: out, stderr: [], outcome: 'passed', cause: '' };
 }
 
-module.exports = { isMissingExecutable, localBin, runPreShipChecks, spawnPlan, NO_RELATED_TESTS, ZERO_RELATED_TESTS };
+module.exports = { isMissingExecutable, localBin, runPreShipChecks, spawnPlan, NO_PROJECT_MARKER, NO_RELATED_TESTS, ZERO_RELATED_TESTS };

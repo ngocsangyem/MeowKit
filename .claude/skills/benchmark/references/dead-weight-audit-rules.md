@@ -24,7 +24,7 @@ The dead-weight audit MUST be run on any of the following triggers:
 3. **When `mk:trace-analyze` surfaces a recurring no-value pattern** — a component flagged as "never catches anything" is a prune candidate
 4. **When a user reports the harness "feels heavy"** — empirical signal of over-scaffolding
 
-WHY: Model upgrades can turn useful scaffolding into dead weight. Without a forcing function, dead weight accumulates silently and degrades capable models.
+WHY: Model upgrades can turn useful scaffolding into dead weight. Without a forcing function, dead weight accumulates silently and adds cost to every run.
 
 ## Rule 2: The Audit Is Benchmark-Driven, Not Subjective
 

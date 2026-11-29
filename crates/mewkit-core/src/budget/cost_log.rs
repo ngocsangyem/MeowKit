@@ -57,14 +57,41 @@ impl std::fmt::Display for CostLogError {
 pub fn read_cost_log(log_path: &Path) -> Result<Vec<Value>, CostLogError> {
     let bytes = std::fs::read(log_path).map_err(|error| CostLogError(error.to_string()))?;
     let text = String::from_utf8_lossy(&bytes);
-    let parsed: Value =
-        serde_json::from_str(&text).map_err(|error| CostLogError(error.to_string()))?;
+    let parsed: Value = match serde_json::from_str(&text) {
+        Ok(parsed) => parsed,
+        Err(error) => {
+            return with_helper_lines(&text).ok_or_else(|| CostLogError(error.to_string()));
+        }
+    };
     match parsed {
         Value::Array(entries) => Ok(entries),
         _ => Err(CostLogError(
             "cost-log.json must contain an array".to_string(),
         )),
     }
+}
+
+/// The session history in a log an older autobuild budget helper also wrote
+/// to: it appended one JSON object per line, each with a `run_id`, after the
+/// history array, or after a `{"runs": …}` header when it created the file
+/// first. Those lines are that helper's ledger, not session history, so they
+/// are skipped. `None` unless the file is exactly that shape: any other
+/// trailing text keeps the parser's refusal.
+fn with_helper_lines(text: &str) -> Option<Vec<Value>> {
+    let mut values = serde_json::Deserializer::from_str(text).into_iter::<Value>();
+    let entries = match values.next()?.ok()? {
+        Value::Array(entries) => entries,
+        Value::Object(header) if header.len() == 1 && header.contains_key("runs") => Vec::new(),
+        _ => return None,
+    };
+    let mut helper_lines = 0;
+    for value in values {
+        match value.ok()? {
+            Value::Object(line) if line.contains_key("run_id") => helper_lines += 1,
+            _ => return None,
+        }
+    }
+    (helper_lines > 0).then_some(entries)
 }
 
 /// The session this run belongs to: the hook's variable, else the durable
@@ -104,4 +131,45 @@ pub fn read_live_budget_state(project_root: &Path) -> Option<Value> {
     let bytes = std::fs::read(&file).ok()?;
     let parsed: Value = serde_json::from_str(&String::from_utf8_lossy(&bytes)).ok()?;
     (parsed.is_object() || parsed.is_array()).then_some(parsed)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn read(text: &str) -> Result<Vec<Value>, CostLogError> {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("cost-log.json");
+        std::fs::write(&file, text).unwrap();
+        read_cost_log(&file)
+    }
+
+    #[test]
+    fn history_followed_by_an_older_helpers_lines_keeps_the_history() {
+        let entries = read(
+            "[{\"session_id\": \"s1\", \"cost_usd\": 1}]\n\
+             {\"run_id\": \"current\", \"step\": \"a\", \"usd\": 2, \"ts\": \"t\"}\n",
+        )
+        .unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0]["session_id"], "s1");
+    }
+
+    #[test]
+    fn a_log_an_older_helper_created_reads_as_no_history() {
+        let entries = read(
+            "{\"runs\": {}}\n{\"run_id\": \"current\", \"step\": \"a\", \"usd\": 2, \"ts\": \"t\"}\n",
+        )
+        .unwrap();
+        assert!(entries.is_empty());
+    }
+
+    #[test]
+    fn other_trailing_text_and_other_shapes_are_still_refused() {
+        assert!(read("[]\n{\"note\": 1}\n").is_err());
+        assert!(read("[]\nnot json\n").is_err());
+        assert!(read("{\"runs\": {}}\n").is_err());
+        assert!(read("{ \"entries\": [] }\n").is_err());
+        assert!(read("").is_err());
+    }
 }

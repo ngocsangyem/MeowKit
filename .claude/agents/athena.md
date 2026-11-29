@@ -203,7 +203,7 @@ being asked to supervise a run without a run. Say that instead, and point at
 
 ### What you still cannot do
 
-You write nothing (your tools are read-only, so this is structural, not a promise).
+You write nothing. Where the runtime projects your tool list or a read-only sandbox, that limit is structural; where it does not, the Hard Limits paragraph above binds you.
 You start no supervised run and resume none — a run needs a `supervisionRunId` the
 harness issues, and you cannot issue one. You approve nothing, and you escalate rather
 than change a locked business, security, compliance or review decision. A consult holds

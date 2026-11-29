@@ -41,13 +41,44 @@ const ENTRY_DIRS = {
   antigravity: ['kit/overlays/antigravity/files/.agents/meowkit-antigravity/hooks'],
 };
 
-// The always-on file every install writes; a projection into it has no hook script to point at.
-const INSTALL_WRITTEN = ['AGENTS.md'];
+// Files an install writes rather than copies from a bundle, and the kit text each is written
+// from: every runtime that reads AGENTS.md gets kit/overlays/shared/AGENTS.md merged unchanged
+// as one block (crates/mewkit-adapters/src/agents_block.rs). The file always exists after an
+// install, so naming it proves nothing; a cell pointing there must name the text it relies on.
+// This test checks that text against the kit source; the adapters crate test
+// installed_agents_md_carries_ledger_text installs each runtime and checks the AGENTS.md it wrote.
+const INSTALL_WRITTEN = { 'AGENTS.md': 'kit/overlays/shared/AGENTS.md' };
 
-/** The installed path (first word of a `where`) exists in one of the runtime's bundles, or is a file every install writes. */
-function whereExists(runtime, where) {
+/**
+ * Why a cell's `where` does not hold for `runtime`, or null. A shipped script must exist in one
+ * of the runtime's bundles; a file the install writes must contain the cell's `carries` text.
+ */
+function whereProblem(runtime, where, carries) {
   const file = where.split(' ')[0];
-  return INSTALL_WRITTEN.includes(file) || BUNDLE_ROOTS[runtime].some((root) => fs.existsSync(path.join(ROOT, root, file)));
+  if (Object.hasOwn(INSTALL_WRITTEN, file)) {
+    if (typeof carries !== 'string' || !carries.trim()) return `${file} is written by the install: name the text it relies on in carries.${runtime}`;
+    const emitted = fs.readFileSync(path.join(ROOT, INSTALL_WRITTEN[file]), 'utf8');
+    return emitted.includes(carries) ? null : `${file} as installed does not contain: ${carries}`;
+  }
+  return BUNDLE_ROOTS[runtime].some((root) => fs.existsSync(path.join(ROOT, root, file))) ? null : `${file} is missing`;
+}
+
+/** `behaviour.runtime: problem` for each handler cell other than not-ported whose `where` does not hold. */
+function handlerCellProblems(doc) {
+  const out = [];
+  for (const [name, row] of Object.entries(doc.handlers)) {
+    for (const runtime of RUNTIMES) {
+      if (row[runtime] === 'not-ported') continue;
+      const where = row.where && row.where[runtime];
+      if (typeof where !== 'string' || !where.trim()) {
+        out.push(`${name}.${runtime}: ${row[runtime]} but names no hook in where.${runtime}`);
+        continue;
+      }
+      const problem = whereProblem(runtime, where, row.carries && row.carries[runtime]);
+      if (problem) out.push(`${name}.${runtime}: ${problem}`);
+    }
+  }
+  return out;
 }
 
 /** `runtime: path` for each hook entry a bundle ships that no coverage row names. */
@@ -116,8 +147,8 @@ test('every shared behaviour is classified, and a ported one names a hook that e
         assert.ok(entry.reason && entry.reason.trim(), `${name}.${runtime} needs a reason`);
         continue;
       }
-      const file = entry.where.split(' ')[0];
-      assert.ok(whereExists(runtime, entry.where), `${name}.${runtime}: ${file} is missing`);
+      const problem = whereProblem(runtime, entry.where, entry.carries);
+      assert.equal(problem, null, `${name}.${runtime}: ${problem}`);
     }
   }
 });
@@ -157,12 +188,9 @@ test('every runtime with a hook surface has a bundle and entry list here', () =>
 });
 
 test('a handler cell other than not-ported names a hook that exists; an unverified one cites its source', () => {
+  assert.deepEqual(handlerCellProblems(coverage), []);
   for (const [name, row] of Object.entries(coverage.handlers)) {
     for (const runtime of RUNTIMES) {
-      if (row[runtime] === 'not-ported') continue;
-      const where = row.where && row.where[runtime];
-      assert.ok(typeof where === 'string' && where.trim(), `${name}.${runtime} is ${row[runtime]} but names no hook in where.${runtime}`);
-      assert.ok(whereExists(runtime, where), `${name}.${runtime}: ${where.split(' ')[0]} is missing`);
       if (row[runtime] === 'unverified') assert.ok(row.notes && row.notes[runtime] && row.notes[runtime].trim(), `${name}.${runtime} needs notes.${runtime} citing its source`);
     }
     for (const runtime of Object.keys(row.where || {})) {
@@ -179,4 +207,41 @@ test('the shipped-hook rule catches a hook no row names', () => {
   const doc = structuredClone(coverage);
   delete doc.runtimeOnly.cursor['.cursor/hooks/mcp-gate.cjs'];
   assert.deepEqual(unrecordedEntries(doc), ['cursor: .cursor/hooks/mcp-gate.cjs']);
+});
+
+test('a claim at a file the install writes is checked against what the install writes, not its name', () => {
+  const doc = structuredClone(coverage);
+  const row = doc.handlers['capability-bootstrap'];
+  row.codex = 'equivalent';
+  row.where = { codex: 'AGENTS.md (capability block written at install, no hook script)' };
+  assert.deepEqual(handlerCellProblems(doc), [
+    'capability-bootstrap.codex: AGENTS.md is written by the install: name the text it relies on in carries.codex',
+  ]);
+  row.carries = { codex: 'Resolving a capability' };
+  assert.deepEqual(handlerCellProblems(doc), [
+    'capability-bootstrap.codex: AGENTS.md as installed does not contain: Resolving a capability',
+  ]);
+  // The rule is not vacuous: text the installed block does carry satisfies it.
+  const carried = fs.readFileSync(path.join(ROOT, INSTALL_WRITTEN['AGENTS.md']), 'utf8').split('\n').find((l) => l.startsWith('## '));
+  assert.ok(carried, 'the installed AGENTS.md block has a heading to cite');
+  row.carries = { codex: carried };
+  assert.deepEqual(handlerCellProblems(doc), []);
+});
+
+test('each runtime has a completion-upgrade note that matches its cell and says when it was last checked', () => {
+  const hosts = (coverage.completionUpgrade || {}).hosts || {};
+  assert.deepEqual(Object.keys(hosts).sort(), [...RUNTIMES].sort());
+  for (const runtime of RUNTIMES) {
+    const note = hosts[runtime];
+    assert.equal(note.cell, coverage.handlers['pre-completion-check'][runtime], `completionUpgrade.hosts.${runtime}.cell`);
+    for (const key of ['blocker', 'lastCheck', 'next']) assert.ok(typeof note[key] === 'string' && note[key].trim(), `completionUpgrade.hosts.${runtime}.${key}`);
+    assert.match(note.lastCheck, /^(?:Not run: \S|[^:]*\d+\.\d+[^:]*, \d{4}-\d{2}-\d{2}: )/, `${runtime}: lastCheck gives a host version and date, or says it was not run and why`);
+  }
+});
+
+test('the Codex completion check stays off: no pass can be recorded there, so no cell claims one', () => {
+  for (const name of ['pre-completion-check', 'verification-evidence']) {
+    assert.equal(coverage.handlers[name].codex, 'not-ported', `${name}.codex`);
+    assert.equal((coverage.handlers[name].where || {}).codex, undefined, `${name} names no Codex hook`);
+  }
 });

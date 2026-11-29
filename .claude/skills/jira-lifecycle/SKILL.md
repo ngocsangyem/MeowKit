@@ -25,7 +25,7 @@ default_enabled: false
 
 # mk:jira-lifecycle
 
-Forks to the `jira-lifecycle` agent. `lifecycle transition` takes the issue key positional + a `--to "Status Name"` flag (or `--id <transition_id>`).
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `jira-lifecycle` agent; otherwise the main session follows this body itself. `lifecycle transition` takes the issue key positional + a `--to "Status Name"` flag (or `--id <transition_id>`).
 
 **Discover before suggesting transitions.** Read `tasks/jira-workflows/`; if it is empty for the project, run `bash $CLAUDE_PROJECT_DIR/.claude/skills/jira/scripts/fetch-workflow.sh <KEY>`. Details: `references/workflow-discovery.md`.
 
@@ -45,7 +45,7 @@ Forks to the `jira-lifecycle` agent. `lifecycle transition` takes the issue key 
 
 ## See also
 
-- Agent: `../../agents/jira-lifecycle.md`
+- Agent: `.claude/agents/jira-lifecycle.md`
 - Shared: `../jira/references/{install-and-auth,cli-idioms,safety-framework}.md`
 - `references/workflow-discovery.md` — discovery, cache layout and freshness (read first)
 - `references/workflow-transitions.md` — common transition idioms + resolution-required patterns

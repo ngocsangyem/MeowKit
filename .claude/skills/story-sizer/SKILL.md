@@ -28,7 +28,7 @@ requires_runtime: [python>=3.9]
 
 > Script paths in this skill's other files (references, steps) are relative to this skill's directory, `${CLAUDE_SKILL_DIR}`. Prefix them with `${CLAUDE_SKILL_DIR}/` before running them; do not run them from the project root.
 
-Forks to the `story-sizer` agent (system prompt at `.claude/agents/story-sizer.md`). Paste mode only: the user provides a markdown block of stories, the agent applies heuristics, and a Story Sizing Report is written to `tasks/reports/story-sizing-{YYMMDD}-{slug}.md`. No Jira side effects in default mode.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `story-sizer` agent (system prompt at `.claude/agents/story-sizer.md`) and this body is its task brief; otherwise the main session follows this body itself. Paste mode only: the user provides a markdown block of stories, the agent applies heuristics, and a Story Sizing Report is written to `tasks/reports/story-sizing-{YYMMDD}-{slug}.md`. No Jira side effects in default mode.
 
 ## Triggers
 
@@ -69,7 +69,7 @@ End-to-end default flow + `--scout` extract-or-prompt pattern + filtering rules:
 
 ## See also
 
-- Agent: `../../agents/story-sizer.md`
+- Agent: `.claude/agents/story-sizer.md`
 - Peer intelligence: `mk:jira-evaluator` (post-ticket complexity), `mk:jira-estimator` (post-ticket estimation), `mk:planning-engine` (sprint capacity)
 - Peer execution (delegated): `mk:jira-issue` (create), `mk:jira-collaborate` (audit comment, visibility-restricted)
 

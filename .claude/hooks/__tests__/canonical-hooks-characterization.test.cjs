@@ -55,7 +55,7 @@ const SCENARIOS = {
     run('privacy-block.cjs', project(), bash('python3 fetch_as_markdown.py http://127.0.0.1:8080/x')),
   'privacy: garbage stdin blocks': () => run('privacy-block.cjs', project(), ''),
   'pre-ship: non-ship command passes': () => run('pre-ship.cjs', project(), bash('ls -la')),
-  'pre-ship: commit with nothing to check passes': () => run('pre-ship.cjs', project(), bash('git commit -m x')),
+  'pre-ship: commit with nothing to check is not checked': () => run('pre-ship.cjs', project(), bash('git commit -m x')),
   'pre-ship: garbage stdin blocks': () => run('pre-ship.cjs', project(), '[]'),
 };
 

@@ -14,6 +14,8 @@
 
 ## Run
 
+This step spends: do not start it while a budget question is open (`workflow.md`, Incomplete total).
+
 Use `mk:sprint-contract` (propose, review, sign). The contract template is `.claude/skills/sprint-contract/assets/contract-template.md` and rubric presets come from `.claude/skills/rubric/scripts/load-rubric.sh`. Write as many acceptance criteria as the sprint needs, each in Given/When/Then form with a Verification line and a rubric tie-in. If the contract fits on one page, drafting and reviewing it yourself is fine; otherwise use two subagents.
 
 Proposer brief (`developer`):
@@ -41,7 +43,7 @@ At most 2 propose-review rounds; a third goes to the user.
 
 `grep -E '^(generator_signed|evaluator_signed|status):'` on the contract shows a real commit SHA in both signature fields and `status: signed`. A placeholder (`null`, `pending`, `todo`, empty) means that agent has not signed: stop and ask the user.
 
-Append the contract path, AC count and rounds to `run.md`, and run `budget-tracker.sh check`.
+Append the contract path, AC count and rounds to `run.md`, and record cost and run the budget check per `workflow.md`.
 
 ## `--advice` GUIDE checkpoint
 

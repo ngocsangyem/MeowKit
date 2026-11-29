@@ -1,0 +1,15 @@
+# Product-name occurrences on loaded surfaces that are not inside a protected identifier,
+# each with the reason it stays. surface: normalised path, * spans /; snippet: text on the
+# same line. A reason no install uses any more fails as stale.
+# surface	snippet	reason
+skills/cook/references/subagent-patterns.md	](#phase-2-test-red-phase-only-when---tdd-meowkittdd1)	a Markdown anchor slug: the heading it links to names a protected identifier
+skills/pack/references/gotchas.md	](#output-file-not-in-meowkitpacks)	a Markdown anchor slug: the heading it links to names a protected identifier
+skills/pack/references/gotchas.md	](#meowkitpacks-not-gitignored)	a Markdown anchor slug: the heading it links to names a protected identifier
+skills/scale-routing/references/product-area-config.md	](#creating-meowkitproduct-areasyaml)	a Markdown anchor slug: the heading it links to names a protected identifier
+skills/skill-creator/references/skill-authoring-rules.md	-without-agentsmeowkit)	a Markdown anchor slug: the heading it links to names a protected identifier
+skills/skill-creator/references/skill-authoring-rules.md	-without-grokmeowkit)	a Markdown anchor slug: the heading it links to names a protected identifier
+skills/help/references/cli.md	# mewkit CLI reference	diagnostic: the generated command-line manual names the tool it documents
+skills/help/references/cli.md	Remove mewkit's own stale host state	diagnostic: the generated command-line manual names the tool it documents
+rubrics/RUBRICS_INDEX.md	`meowkit/references/calibration-guide.md`	a maintainer reference to a path no install carries; kept unchanged and reported to the owner, since rewording a loaded file is out of scope here
+rubrics/RUBRICS_INDEX.md	260407-2331-meowkit-harness-gan-architecture	a maintainer reference to a path no install carries; kept unchanged and reported to the owner, since rewording a loaded file is out of scope here
+rubrics/RUBRICS_INDEX.md	`meowkit-rules.md`	a maintainer reference to a path no install carries; kept unchanged and reported to the owner, since rewording a loaded file is out of scope here

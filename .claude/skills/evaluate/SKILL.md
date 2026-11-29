@@ -109,7 +109,7 @@ See `step-04-grade-and-verdict.md` for the canonical schema. Frontmatter fields:
 | `scripts/recompute-score.py` | Recomputes the weighted score and overall from the per-rubric verdicts |
 | `scripts/validate-verdict.sh` | Verdict file validator (enforces the evidence requirement) |
 | `../rubric/` | Rubric library + load/compose |
-| `../../agents/evaluator.md` | The agent persona this skill orchestrates |
+| `.claude/agents/evaluator.md` | The agent persona this skill orchestrates |
 
 ## Start
 

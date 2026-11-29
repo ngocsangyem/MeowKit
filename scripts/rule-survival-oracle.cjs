@@ -29,7 +29,7 @@ const securityRows = [
 	"Row Level Security disabled or missing (Supabase/PostgreSQL)",
 	"Controllers without auth guards (unless explicitly public and documented)",
 	"`process.env` access without ConfigService wrapper (NestJS)",
-	"Anon key used in server-side context",
+	"Supabase secret key (legacy `service_role`) on a user or no-user request, or in client code",
 	"Disabled certificate validation (Swift)",
 	"`CASCADE DELETE` without explicit approval in plan",
 ].map((row) => ({ name: `security-rules blocked-pattern row "${row}"`, needle: row }));

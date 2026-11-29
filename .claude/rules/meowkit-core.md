@@ -15,7 +15,7 @@ Planning and review are practices, not stops. For a non-trivial task (>2 files o
 
 ## Ship Check
 
-On `git commit`, `git push`, `git merge` and `gh pr create|merge`, the `pre-ship` hook runs lint on the changed files, the tests related to them and a type-check, and refuses the command when one fails. When the test runner cannot name related tests it runs lint and type-check only and says so. It runs on Claude Code, Codex and Cursor.
+On `git commit`, `git push`, `git merge` and `gh pr create|merge`, the `pre-ship` hook runs lint on the changed files, the tests related to them and a type-check, and refuses the command when one fails. When the test runner cannot name related tests it runs lint and type-check only and says so.
 
 Push, merge and force-push are approved through the host's permission prompt when the host is set to ask.
 

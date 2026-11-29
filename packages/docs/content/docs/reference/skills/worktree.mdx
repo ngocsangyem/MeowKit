@@ -29,7 +29,7 @@ Run the commands as `node ${CLAUDE_SKILL_DIR}/scripts/worktree.cjs <action> ... 
 | Action | What it does |
 |---|---|
 | `info` | Reports repository state. Run it before `create`. |
-| `create "{agent-name}" --orchestrated` | Creates `.worktrees/{agent-name}` on branch `parallel/{agent-name}-{timestamp}`. Give the returned `worktreePath` to the agent as its working directory. |
+| `create "{agent-name}" --orchestrated` | Creates `.worktrees/{agent-name}` on branch `parallel/{agent-name}-{timestamp}`, starting from the current branch (`--base` overrides; a detached HEAD stops with `DETACHED_HEAD`). Give the returned `worktreePath` to the agent as its working directory. |
 | `merge` | `git merge --no-ff {branch}` into the feature branch. On conflict it stops and reports to the orchestrator, with no auto-resolve. After a clean merge, run the full test suite, then delegate a status report to `project-manager` in the background unless `MEOWKIT_PM_AUTO=off`. |
 | `remove "{agent-name}"` (cleanup) | Removes a worktree MeowKit created. Release the agent's `mk:task-queue` ownership first. Refuses uncommitted or untracked work unless `--discard-changes`. |
 | `list` | Lists worktrees, each with its `owner`. |

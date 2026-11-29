@@ -140,23 +140,38 @@ function ghShip(args) {
   return GH_SHIP.has(action) ? { kind: `pr-${action}`, args: args.slice(args.indexOf(action) + 1) } : null;
 }
 
+/** The words after `add` (or its synonym `stage`) when a git invocation stages files, else null. */
+function gitAddArgs(args) {
+  let i = 0;
+  while (i < args.length && args[i].startsWith('-')) i += GIT_OPTS_WITH_VALUE.has(args[i]) ? 2 : 1;
+  return args[i] === 'add' || args[i] === 'stage' ? args.slice(i + 1) : null;
+}
+
 /**
- * `{ kind, args, assignments }` for the first ship action in `command`, or null. `kind` is
+ * `{ kind, args, assignments, adds }` for the first ship action in `command`, or null. `kind` is
  * `commit`, `push`, `merge`, `pr-create` or `pr-merge`; `args` are the words after the
- * subcommand; `assignments` are the `NAME=value` words in front of that simple command.
+ * subcommand; `assignments` are the `NAME=value` words in front of that simple command; `adds`
+ * holds the arguments of each `git add` that runs before it in the same command line
+ * (`git add x && git commit`), whose files are not staged yet when a hook reads the index.
  * @param {string} command
  * @param {{ root?: string, depth?: number }} [opts]
  */
 function parseShipCommand(command, { root = '', depth = 0 } = {}) {
   if (typeof command !== 'string' || !command.trim()) return null;
+  const adds = [];
   for (const raw of simpleCommands(command)) {
     const words = stripPrefix(raw);
     if (!words.length) continue;
     const program = programName(words[0]);
+    const add = program === 'git' ? gitAddArgs(words.slice(1)) : null;
+    if (add) {
+      adds.push(add);
+      continue;
+    }
     const found = program === 'git' ? gitShip(words.slice(1), root, depth) : program === 'gh' ? ghShip(words.slice(1)) : null;
     if (found) {
       const assignments = raw.slice(0, raw.length - words.length).filter((w) => /^[A-Za-z_][A-Za-z0-9_]*=/.test(w));
-      return { ...found, assignments };
+      return { ...found, assignments, adds };
     }
   }
   return null;

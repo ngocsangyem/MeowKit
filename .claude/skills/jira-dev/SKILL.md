@@ -24,7 +24,7 @@ default_enabled: false
 
 # mk:jira-dev
 
-Forks to the `jira-dev` agent. Pure artifact generation — the user reviews and runs the resulting `git`/`gh` commands.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `jira-dev` agent; otherwise the main session follows this body itself. Pure artifact generation — the user reviews and runs the resulting `git`/`gh` commands.
 
 ## Triggers
 
@@ -46,7 +46,7 @@ Forks to the `jira-dev` agent. Pure artifact generation — the user reviews and
 
 ## See also
 
-- Agent: `../../agents/jira-dev.md`
+- Agent: `.claude/agents/jira-dev.md`
 - Shared: `../jira/references/{install-and-auth,cli-idioms,safety-framework}.md`
 - Domain refs:
   - `references/branch-naming.md` — what `dev branch-name` prints and how to override its prefix

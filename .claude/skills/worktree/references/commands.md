@@ -32,7 +32,7 @@ node scripts/worktree.cjs info --json
 | `info` | `true` | Marker indicating info response |
 | `repoType` | `"standalone" \| "monorepo"` | Detected via `.gitmodules` |
 | `gitRoot` | `string` | Absolute path to git root |
-| `baseBranch` | `string` | Auto-detected: `dev → develop → main → master` |
+| `baseBranch` | `string` | Feature mode: auto-detected `dev → develop → main → master`. `--orchestrated`: the current branch (detached HEAD → `DETACHED_HEAD`). `--base` overrides both |
 | `worktreeRoot` | `string` | Where worktrees will be created: `<main checkout>/.worktrees` unless `WORKTREE_ROOT` is set |
 | `worktreeRootSource` | `string` | `default (.worktrees/)` or `WORKTREE_ROOT env` |
 | `projects` | `array` | Monorepo submodule list (empty for standalone) |
@@ -138,7 +138,7 @@ node scripts/worktree.cjs create "{project}" "{feature}" --prefix feat --json
 |--------|---------|-------------|
 | `--orchestrated` | off | Parallel agent mode; `arg1` is agent name |
 | `--prefix <type>` | `feat` | Branch prefix: `feat\|fix\|refactor\|docs\|test\|chore\|perf` |
-| `--base <branch>` | auto | Override base branch detection |
+| `--base <branch>` | auto | Override the base: feature mode detects it, `--orchestrated` uses the current branch |
 | `--no-prefix` | off | Use feature name as-is (no prefix, preserves case/slashes) |
 | `--worktree-root <path>` | `<main>/.worktrees` | Explicit directory for worktrees (warns) |
 | `--checkout-submodules` | off | Run `git submodule update --init` after create |
@@ -266,6 +266,7 @@ All errors emit `{ success: false, error: { code, message, ...details } }` and e
 | `INVALID_AGENT_NAME` | create --orchestrated | Agent name collapsed to empty |
 | `INVALID_BASE_BRANCH` | create | `--base` value contains shell metacharacters |
 | `BASE_BRANCH_NOT_FOUND` | create | Explicit `--base` branch does not exist |
+| `DETACHED_HEAD` | create --orchestrated | No current branch and no `--base` |
 | `BRANCH_CHECKED_OUT` | create | Branch already checked out in another worktree |
 | `WORKTREE_EXISTS` | create | Target directory already exists |
 | `PROJECT_NOT_FOUND` | create (monorepo) | Project name not in `.gitmodules` |

@@ -1,0 +1,57 @@
+# Identifiers an agent needs to act, kept exact. homes: the loaded surfaces (runtime folders
+# normalised; skill-names = every listed skill name starts with it; @runtimes limits the
+# runtimes) where it must stay present; '-' = no fixed home. A product-name occurrence inside
+# one of these is an identifier, not prose.
+# identifier	homes	why
+<!-- mewkit:begin meowkit -->	AGENTS.md	block marker: init, upgrade and uninstall find the kit block by it
+<!-- mewkit:end meowkit -->	AGENTS.md	block marker: closes the kit block
+.meowkit/memory/decisions.md	AGENTS.md .claude/rules/meowkit-core.md .claude/rules/injection-rules.md	team memory file the agent reads and appends to
+.meowkit/memory/gotchas.md	.claude/rules/meowkit-core.md .claude/rules/agent-conduct.md .claude/rules/injection-rules.md	team memory file the agent reads and appends to
+gotchas.md	AGENTS.md	the second memory file, in the same folder as the first
+.meowkit/memory/	AGENTS.md .claude/rules/meowkit-core.md	the folder the memory search reads
+mewkit note	AGENTS.md .claude/rules/meowkit-core.md .claude/rules/agent-conduct.md	the supported way to write a memory entry
+.meowkit/telemetry/security-log	.claude/rules/meowkit-core.md	where a human override is recorded
+MEOWKIT_TDD	AGENTS.md .claude/rules/development-rules.md	environment switch for strict test-first mode
+.claude/rules/injection-rules.md	.claude/rules/meowkit-core.md	compaction keeps this safety file by exact path
+security-rules.md	.claude/rules/meowkit-core.md	pointer to the blocked write patterns
+injection-rules.md	.claude/rules/meowkit-core.md	pointer to the injection rules
+.meowkit/state/*.json	.cursor/rules/runtime-invariants.mdc	reconciler-owned ledgers the agent must not hand-edit
+mewkit advice	.cursor/rules/domain-advice-supervision.mdc	commands a supervised run executes
+mewkit task-state update	.cursor/rules/domain-advice-supervision.mdc	command a supervised run executes
+mk:	skill-names@claude-code	skill namespace as Claude Code lists it
+mk-	skill-names@codex,cursor,grok,pi,omp,antigravity	skill namespace as the other runtimes list it
+rule-advice-supervision	skill-names@codex,grok,pi,omp,antigravity	the one listed skill outside the namespace today; kept as named (no renames)
+.meowkit	-	the kit state directory: any path beneath it
+/meowkit/	-	the kit folder inside a runtime folder (.agents/meowkit/, .grok/meowkit/)
+MEOWKIT_	-	prefix of the kit environment variables
+MEWKIT_	-	prefix of the command-line tool's environment variables
+meowkit-core.md	-	rule file name
+mewkit init	-	command-line verb
+mewkit upgrade	-	command-line verb
+mewkit uninstall	-	command-line verb
+mewkit doctor	-	command-line verb
+mewkit providers	-	command-line verb
+mewkit versions	-	command-line verb
+mewkit self-update	-	command-line verb
+mewkit orient	-	command-line verb
+mewkit plan	-	command-line verb
+mewkit task	-	command-line verb
+mewkit validate	-	command-line verb
+mewkit review	-	command-line verb
+mewkit trace	-	command-line verb
+mewkit eval	-	command-line verb
+mewkit budget	-	command-line verb
+mewkit setup	-	command-line verb
+mewkit skill	-	command-line verb
+mewkit pack	-	command-line verb
+mewkit capabilities	-	command-line verb
+mewkit backups	-	command-line verb
+mewkit host	-	command-line verb
+`mewkit`	-	the command-line tool's name as a command
+`mewkit <command>	-	the command-line usage pattern
+meowkit-release.zip	-	release archive file name
+~/.cache/mewkit/	-	per-user cache path
+.mewkit-review.json	-	review worktree manifest file name
+meowkit-owner.json	-	worktree owner marker file name
+.agents/meowkit-antigravity/	-	Antigravity's kit folder
+mewkit-cli	-	package name in a generated header

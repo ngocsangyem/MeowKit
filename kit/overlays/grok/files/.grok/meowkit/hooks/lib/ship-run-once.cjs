@@ -43,10 +43,14 @@ function markerPath(root, command) {
 }
 
 function reused(marker) {
+  const notChecked = marker.outcome === 'not_checked';
+  const warning = marker.stderr || [];
   return {
     exit: marker.exit,
-    stdout: ['Ship check already ran for this command and tree state; reporting that result.'],
-    stderr: marker.exit === 0 ? [] : marker.stderr || [],
+    // On exit 0 most shells print only stdout, so a reused `not_checked` repeats its warning and
+    // reasons there too: a second hook or a retry must still say that nothing was verified.
+    stdout: ['Ship check already ran for this command and tree state; reporting that result.', ...(notChecked ? warning : [])],
+    stderr: warning,
     // A marker written before outcomes were recorded can only say pass or block.
     outcome: marker.outcome || (marker.exit === 0 ? 'passed' : 'failed'),
     cause: marker.cause || '',

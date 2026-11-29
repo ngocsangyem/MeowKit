@@ -6,12 +6,12 @@
 
 ## Do
 
-1. Unless `MEOWKIT_PM_AUTO=off` or density is `MINIMAL`, delegate one background `project-manager` status report per `.claude/skills/cook/references/post-phase-delegation.md` (Rule 2). Do not wait for it; cite its path in the report if it is ready.
-2. Update the frontmatter: `iterations`, `budget_spent`, `status` (the `final_status`: `PASS`, `WARN`, `FAIL`, `ESCALATED` or `TIMED_OUT`), `ended`, and `duration`. Keep `run_id`, `density`, `model`, `budget_cap` and `started`.
+1. Unless `MEOWKIT_PM_AUTO=off`, density is `MINIMAL`, or a budget question is open, delegate one background `project-manager` status report per `.claude/skills/cook/references/post-phase-delegation.md` (Rule 2). Do not wait for it; cite its path in the report if it is ready.
+2. Update the frontmatter: `iterations`, `budget_spent`, `budget_unreported`, `budget_inherited`, `status` (the `final_status`: `PASS`, `WARN`, `FAIL`, `ESCALATED` or `TIMED_OUT`), `ended`, and `duration`. Keep `run_id`, `density`, `model`, `budget_cap` and `started`.
 3. Append these sections to the body, which Step 0 and the earlier steps began:
    - **Final Verdict**: one paragraph: what was built, the verdict, the next action. Say plainly if the user shipped over a FAIL or accepted WARNs.
    - **Per-Step Artifacts**: step, artifact path, status (plan, contract or "skipped" with the reason, handoff, verdict, final action).
-   - **Budget Trail**: spend per step and the total. Steps with no host-reported cost show `0.00`.
+   - **Budget Trail**: spend per step, then three figures kept apart: confirmed spend, the count of steps whose cost the host did not report (shown as `unknown`, never `0.00`), and any inherited figure with the user's ruling. Call confirmed spend a lower bound only when unreported steps are the sole gap. Give the cap in force and its source, and any answer to the budget question (`workflow.md`, Incomplete total), which covered this run only.
    - **Iteration History**: round, verdict, action.
    - **Resumability**: the `next_step` a restart would open.
    The Density Decision section already exists from step 0; do not rewrite earlier entries, since the report is append-only.

@@ -1,0 +1,98 @@
+{
+  "about": "Relative references in installed text that land on nothing the install writes, verified on single installs (the plan of each runtime) and on one combined install of every runtime. The list is exact: installed_references_resolve fails on any broken reference not listed here and on any listed one that resolves. Fix an entry by fixing the source or projection, then delete the entry.",
+  "groups": [
+    {
+      "id": "example-paths-in-text",
+      "kind": "example-text",
+      "impact": "Sample values in prose that read as relative paths: ../other-repo as a sample argument, and a plan template's ../research/researcher-01-topic.md, which projection also renames into a skill folder (../mk-research/). No link is meant to resolve and no script loads them.",
+      "fix_test": "Reword the samples so they do not read as paths relative to the skill, or keep projection from renaming ../research/. This test then sees the entries resolve and fails until they are removed here.",
+      "count": 12,
+      "entries": [
+        {
+          "runtime": "codex",
+          "file": ".agents/skills/mk-pack/references/options.md",
+          "reference": "../other-repo",
+          "brief": null,
+          "combined": "missing"
+        },
+        {
+          "runtime": "codex",
+          "file": ".agents/skills/mk-plan-creator/references/phase-template.md",
+          "reference": "../mk-research/researcher-01-topic.md",
+          "brief": null,
+          "combined": "missing"
+        },
+        {
+          "runtime": "cursor",
+          "file": ".cursor/skills/mk-pack/references/options.md",
+          "reference": "../other-repo",
+          "brief": null,
+          "combined": "missing"
+        },
+        {
+          "runtime": "cursor",
+          "file": ".cursor/skills/mk-plan-creator/references/phase-template.md",
+          "reference": "../mk-research/researcher-01-topic.md",
+          "brief": null,
+          "combined": "missing"
+        },
+        {
+          "runtime": "grok",
+          "file": ".grok/skills/mk-pack/references/options.md",
+          "reference": "../other-repo",
+          "brief": null,
+          "combined": "missing"
+        },
+        {
+          "runtime": "grok",
+          "file": ".grok/skills/mk-plan-creator/references/phase-template.md",
+          "reference": "../mk-research/researcher-01-topic.md",
+          "brief": null,
+          "combined": "missing"
+        },
+        {
+          "runtime": "pi",
+          "file": ".agents/skills/mk-pack/references/options.md",
+          "reference": "../other-repo",
+          "brief": null,
+          "combined": "missing"
+        },
+        {
+          "runtime": "pi",
+          "file": ".agents/skills/mk-plan-creator/references/phase-template.md",
+          "reference": "../mk-research/researcher-01-topic.md",
+          "brief": null,
+          "combined": "missing"
+        },
+        {
+          "runtime": "omp",
+          "file": ".agents/skills/mk-pack/references/options.md",
+          "reference": "../other-repo",
+          "brief": null,
+          "combined": "missing"
+        },
+        {
+          "runtime": "omp",
+          "file": ".agents/skills/mk-plan-creator/references/phase-template.md",
+          "reference": "../mk-research/researcher-01-topic.md",
+          "brief": null,
+          "combined": "missing"
+        },
+        {
+          "runtime": "antigravity",
+          "file": ".agents/skills/mk-pack/references/options.md",
+          "reference": "../other-repo",
+          "brief": null,
+          "combined": "missing"
+        },
+        {
+          "runtime": "antigravity",
+          "file": ".agents/skills/mk-plan-creator/references/phase-template.md",
+          "reference": "../mk-research/researcher-01-topic.md",
+          "brief": null,
+          "combined": "missing"
+        }
+      ]
+    }
+  ]
+}
