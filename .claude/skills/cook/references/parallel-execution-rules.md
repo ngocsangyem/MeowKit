@@ -38,7 +38,7 @@ On a shared machine the host can lower this cap, never raise it: when `mewkit ho
 ## Rule 3: Worktree Isolation
 
 Each parallel agent MUST work in its own git worktree, created through `mk:worktree`.
-Create: `node <mk:worktree skill dir>/scripts/worktree.cjs create {agent-name} --orchestrated --json`. The worktree lands under `<main checkout>/.worktrees/` on every runtime.
+Create: `node <mk:worktree skill dir>/scripts/worktree.cjs create {agent-name} --orchestrated --json`. The worktree lands under `<main checkout>/.worktrees/` on every runtime and starts from the current branch (run it on the feature branch; `--base` overrides).
 Hand off: give the returned `worktreePath` to the agent as its working directory.
 Merge: After all parallel agents complete, merge worktree branches to feature branch.
 Cleanup: `node <mk:worktree skill dir>/scripts/worktree.cjs remove {agent-name} --json`

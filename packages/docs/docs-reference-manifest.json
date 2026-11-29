@@ -2855,7 +2855,7 @@
       "title": "mk:worktree",
       "description": "Git worktree lifecycle for agents. NOT for mk:team-config.",
       "sourcePath": "skills/worktree/SKILL.md",
-      "sourceHash": "49e8569e88d7ea3a73b942b52d69431e7b7014745ad3e70efcf2d545ade42b75",
+      "sourceHash": "eba36fd515a22282daf5cb877442dea2a5ad0978cfaa9366031e24c2901ced26",
       "aliases": [],
       "owner": "git",
       "phase": null,
