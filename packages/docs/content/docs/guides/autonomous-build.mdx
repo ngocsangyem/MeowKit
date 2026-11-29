@@ -45,7 +45,7 @@ The evaluator drives the running build through a browser, `curl` or the CLI, and
 | Mode | Model | Planner | Contract | Iteration | Context reset |
 |---|---|---|---|---|---|
 | MINIMAL | Haiku | Skipped, runs `/mk:cook` | Skipped | Skipped | Skipped |
-| FULL | Sonnet, Opus 4.5 and older, unlisted Opus ids | Product-level | Required | 1 to 3 rounds | Optional (required on Opus 4.5) |
+| FULL | Sonnet, Opus 4.5 and older, unlisted Opus ids | Product-level | Required | 1 to 3 rounds | Optional on Sonnet; required on Opus 4.5, older and unlisted Opus ids |
 | LEAN | Opus 4.6, Opus 4.7, Opus 5, Fable | Product-level | Optional | 0 to 1 rounds | Skipped (auto-compaction) |
 
 Override the detected density with `--tier` or an environment variable:

@@ -20,7 +20,7 @@ The idea comes from one vendor's engineering post, Anthropic's "Harness design f
 
 Every cell is a kit default. MINIMAL hands the task to `mk:cook`, on the view that a multi-hour iteration loop is more scaffolding than a Haiku-class build should drive. FULL keeps the contract to stop silent feature substitution and keeps the loop to catch self-praise. LEAN builds in one session and relies on auto-compaction instead of context resets. The reset defaults are the kit's: the post used resets on Sonnet 4.5 and dropped them on Opus 4.5. Rubric rigor is the same in every mode except MINIMAL.
 
-Opus 4.7, Opus 5 and Fable take LEAN by extension of the Opus 4.6 row; none was run in the post, and Opus 5 and Fable have not been replayed against the calibration set. Set `MEOWKIT_AUTOBUILD_MODE=FULL` or pass `--tier full` if a LEAN run under-delivers.
+Opus 4.7, Opus 5 and Fable take LEAN by extension of the Opus 4.6 row; none was run in the post, and none has been replayed against the kit's calibration set. Set `MEOWKIT_AUTOBUILD_MODE=FULL` or pass `--tier full` if a LEAN run under-delivers.
 
 The table names one vendor's model families. Any other model, including other vendors' and open-weight models, gets FULL by default, not by evidence.
 
