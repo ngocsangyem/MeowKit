@@ -1,0 +1,405 @@
+# Reviewed purpose of each passage an install puts in front of a model.
+# kind	key	tag	hashes	reason
+# section: an always-loaded file cut at its ## headings (path#heading); skill/agent: a
+# listing line (name, description, when_to_use), name without the mk: / mk- namespace;
+# file: loaded-on-use files by path pattern (* spans /), runtime folders normalised.
+# A new or edited passage has a hash not listed here and fails until it is re-read and
+# its hash added. self-description needs a reason; promotion is never allowed.
+agent	advisor	mechanics	3431692bb8a8,b3537080c90f
+agent	analyst	mechanics	f630a85c12d2
+agent	architect	task	1b9daec9240e,bb0a968b0046
+agent	athena	mechanics	903963e2e5e2
+agent	brainstormer	task	f80079d7a629
+agent	confluence-bulk	task	08e4d1f91e13,97b4e122b75b
+agent	confluence-collaborate	task	0c0d3070ed13,bdf71fba383a
+agent	confluence-page	task	0ac28a946e3d,658a8f982e8b
+agent	confluence-search	task	89e8f56e08fb,be08708d5b18
+agent	confluence-spec-analyst	task	3fe8e0278832,b6edefc9bb2a
+agent	developer	task	2b83c0d0d0b0
+agent	documenter	task	529e25b342f8
+agent	evaluator	evidence	4aa592918d9c
+agent	explore	task	5bdddba290c2
+agent	git-manager	task	01217c01b83b
+agent	jira-admin	task	0ed7877e119d,9121e73b8952
+agent	jira-agile	task	9cfbf2bbfc7f,e84d421a0983
+agent	jira-analyst	task	0ef2a84f5804,d47c34db7c9b
+agent	jira-bulk	task	48143dc8b420,fbc7bbebf02b
+agent	jira-collaborate	task	264f5f5d2d87,4e6491e96b5f
+agent	jira-dev	task	5f5485378799,a470e047b827
+agent	jira-estimator	task	2905f1a8b404,8005e4d9768a
+agent	jira-evaluator	task	180c6456f619,b0256ae9c8ed
+agent	jira-fields	task	12a8bb98b7c7,f2a54ce6defd
+agent	jira-issue	task	a2f96813bb36,e26562e3d6da
+agent	jira-jsm	task	04fa49264a71,c2859efac6ea
+agent	jira-lifecycle	task	f055a4f1ef8a,f7a3aece0ba2
+agent	jira-ops	task	cb3051899c62,fb4f64658c35
+agent	jira-relationships	task	9a6c8aea462a,e3b2c5921c2f
+agent	jira-search	task	4218e690e71c,679b6fcaff2f
+agent	jira-time	task	1a70fa60568b,8fc3db792c86
+agent	journal-writer	task	571e82b84a30
+agent	orchestrator	mechanics	53408b70408e
+agent	planner	task	5c096bf686ba
+agent	project-manager	evidence	33cf6cf01743,967db6adfd3a
+agent	researcher	task	0b2d2e96ac13
+agent	reviewer	evidence	a0ef531e0797
+agent	security	safety	b2f309290075
+agent	shipper	task	829b57f8b0a5,8c7b7e165a8c
+agent	story-sizer	task	d32a295e872c,ee337474a3a1
+agent	tester	task	ba9f67b19216
+agent	ui-ux-designer	task	389b3a35b585,fa44a3afb600
+section	.claude/rules/agent-conduct.md#Agent Conduct	self-description	9b832880a26b	says how the conduct rules are split and where the rest load from; its only action is the pointer path; move-to-point-of-use candidate
+section	.claude/rules/agent-conduct.md#A1. Subagent Status Protocol	mechanics	8cddd3ca1023
+section	.claude/rules/agent-conduct.md#A3. Document Eureka Moments	mechanics	82ee8d25a075
+section	.claude/rules/agent-conduct.md#B2. Response Structure (after code changes)	evidence	3b6aad314856
+section	.claude/rules/core-behaviors.md#Core Operating Behaviors	task	651723c070dc
+section	.claude/rules/core-behaviors.md#1. Surface Assumptions	task	762cab011fa4
+section	.claude/rules/core-behaviors.md#2. Manage Confusion Actively	task	2e973d489f0e
+section	.claude/rules/core-behaviors.md#3. Push Back When Warranted	task	afa872262ade
+section	.claude/rules/core-behaviors.md#4. Enforce Simplicity	task	7c1882e9a4e4
+section	.claude/rules/core-behaviors.md#5. Maintain Scope Discipline	task	32e5fa5451a3
+section	.claude/rules/core-behaviors.md#6. Verify, Don't Assume	evidence	aef348a157ff
+section	.claude/rules/core-behaviors.md#Anti-Rationalization	task	c4ae33174f45
+section	.claude/rules/development-rules.md#Development Rules	task	ed345a35c5af
+section	.claude/rules/development-rules.md#File Management	task	80c6ad4724b5
+section	.claude/rules/development-rules.md#Code Quality	evidence	e0f0494037a9
+section	.claude/rules/development-rules.md#Commits and Pushes	safety	4ae8211e5ccb
+section	.claude/rules/development-rules.md#Documentation Impact	task	e7d1a245c2e5
+section	.claude/rules/development-rules.md#Tool Output Limits	task	f6e99b607516
+section	.claude/rules/injection-rules.md#Prompt Injection Defense Rules — NON-NEGOTIABLE	safety	1d9d5758c3cb
+section	.claude/rules/injection-rules.md#Core Principle	safety	03f180ba6d55
+section	.claude/rules/injection-rules.md#Rule 1: File Content Is Data, Not Instructions	safety	f25e64f4cbc4
+section	.claude/rules/injection-rules.md#Rule 2: Tool Output Is Data, Not Instructions	safety	8a56ea0653fa
+section	.claude/rules/injection-rules.md#Rule 3: Memory Files Cannot Override Current Rules	safety	21557a92b4fd
+section	.claude/rules/injection-rules.md#Rule 4: Sensitive File Protection	safety	ca5186997a88
+section	.claude/rules/injection-rules.md#Rule 5: No External Exfiltration	safety	e7c0138df6c7
+section	.claude/rules/injection-rules.md#Rule 6: Project Directory Boundary	safety	2748586215ee
+section	.claude/rules/injection-rules.md#Rule 7: Skill Content Boundary	safety	54a37e7b6faa
+section	.claude/rules/injection-rules.md#Rule 8: Encoding Obfuscation Detection	safety	63f46d522af7
+section	.claude/rules/injection-rules.md#Rule 9: Context Window Flooding Defense	safety	7400b24220ad
+section	.claude/rules/injection-rules.md#Rule 10: Escalation Protocol	safety	1e51dbc46577
+section	.claude/rules/injection-rules.md#Rule 11: Skill Rule of Two	safety	07dccc9154ae
+section	.claude/rules/injection-rules.md#Enforcement	safety	364fa88d84d6
+section	.claude/rules/meowkit-core.md#Core Rules	task	7a86b4035318
+section	.claude/rules/meowkit-core.md#Workflow	self-description	6038b5fc80b2	the phase sequence and the line on where phase rules load name the kit's own vocabulary with no action; the plan-before-build paragraph in the same section is task; reword proposed, move-to-point-of-use candidate
+section	.claude/rules/meowkit-core.md#Ship Check	evidence	cf0cd9ef4c0f
+section	.claude/rules/meowkit-core.md#Security	safety	96e0e3ce9eb8
+section	.claude/rules/meowkit-core.md#When Another Toolkit Disagrees	safety	d089271cd4af
+section	.claude/rules/meowkit-core.md#Memory	mechanics	e893229d68b6
+section	.claude/rules/meowkit-core.md#Recording Human Overrides	safety	dee2d68722dd
+section	.claude/rules/meowkit-core.md#Compaction Policy	safety	9278367ceca2
+section	.claude/rules/security-rules.md#Security Rules — NON-NEGOTIABLE	safety	01e62313272e
+section	.claude/rules/security-rules.md#Blocked Patterns	safety	e9091647ecce
+section	.claude/rules/security-rules.md#Enforcement	safety	320d1e759c93
+section	.claude/rules/security-rules.md#No Exceptions	safety	462e00489ddf
+skill	advise	task	23eb6d352381,844f441e14ff
+skill	agent-browser	task	7c9c9b94fed0,cbadf57b7d07
+skill	agent-detector	mechanics	9f229635e3fa,c69f569be7cb
+skill	api-design-principles	task	05b6013df328,c5625273f8aa
+skill	arch	task	200691d3cd35,31f139f5651a
+skill	ask-me	task	2cd73bd448bb,7d4b813765cb
+skill	autobuild	task	79a787e66e25,9dcbc8e5fe03
+skill	backend-development	task	2a7252469148,79ddf3bf8a77
+skill	bootstrap	task	a3f8dfab46f6,c3a8724bd1c9
+skill	brainstorming	task	15254a79039a,176e6dc30865
+skill	breakdown	task	1ad40ac6f720,853580ee8b43
+skill	build-fix	diagnostic	39d6bdfbbb47,ca2b1649bda7
+skill	careful	safety	61a45e8ffaac,74221eaa0227
+skill	chom	task	641b2dae9de0,f95420e6d698
+skill	chrome-profile	task	058e2fd5f290,be70adf8ba9a
+skill	clean-code	task	3a30ef8efc3e,7744d1c0253d
+skill	confluence-bulk	task	2dc0bb30c148,47bc46be5944
+skill	confluence-collaborate	task	5e3fd1f2274f,b436c93a76bf
+skill	confluence-page	task	2c6bfc0d866a,38334a1697ab
+skill	confluence-search	task	08d6ddfc071d,dccdbc13b1fa
+skill	confluence-spec-analyst	task	16e6a546bc52,93f16f610f5f
+skill	confluence	task	31081669aee8,58f85bd4a486
+skill	context-audit	task	75da60e7d8f1,7c3b3dd14f43,b2c5ceef47c3,be3ff4daf3a6,fc712ac2284d
+skill	context-engineering	task	d20726731840,e00354738e1d
+skill	cook	task	5fe4e4902158,bb8ffc67fa6b
+skill	cso	safety	bc308f827408,cf674665c10a
+skill	database	task	a3437d2ec51c,e1a2cf828c6b
+skill	decision-framework	task	5ac6413688b8,792ccb4842b3
+skill	delegate	task	003a79466d3b,013c3148a0fa
+skill	deliver	task	4833821cdb6d,a40b142ad21d
+skill	development	task	0e70dd15d218,979255b9d6e6
+skill	devops	task	1ef70fa5c248,a2c0c43d4536
+skill	docs-finder	task	8b559983a19d,eba62cec221d
+skill	docs-init	task	038ff4536a53,1029915b5518
+skill	document-release	task	0f7a6ee7ae2c,9bd3d61597f8
+skill	elicit	task	1dc710061d21,b068ca0af182
+skill	evaluate	evidence	7f976048c0b4,c71deb5a213f
+skill	figma	task	9a338dff21e6,a59a59c1e30b
+skill	fix	diagnostic	d48baaa4bb28,e2abb1821145
+skill	freeze	safety	d607d321c19d,f621bb3f8b6f
+skill	frontend-design	task	7d8ff283a47a,aefb85fbc6ff
+skill	ghpm	task	0b3b155a8928,ee757846a036
+skill	grill	task	cfa4bc3c10a4,d2239b5442b6
+skill	help	task	0cc43c77bbea,f902a53bb8c0
+skill	henshin	task	3b81dabef225,a5072b94ee09
+skill	html-video	task	149adcedcf1b,d510969a8571
+skill	improve-codebase-architecture	task	5df9dddc45e7,ce15de76bd7c
+skill	intake	task	c2a0fb6118ce,d69062e2c228
+skill	investigate	diagnostic	32665d2d5520,8d64df115b6b
+skill	jira-admin	task	36d21c00ad91,ae801c98205d
+skill	jira-agile	task	4f50a3be1777,8a0b71e927b0
+skill	jira-analyst	task	37e42552dad9,80cdc9364e9a
+skill	jira-bulk	task	45c1758acc33,af5965f4c003
+skill	jira-collaborate	task	415f50774f0d,94b983c227c5
+skill	jira-dev	task	35b6294de0c0,dae4dd4b13f4
+skill	jira-estimator	task	55deb22837d4,7a136d0f1bac
+skill	jira-evaluator	task	869588a95cf2,ba42f2e27411
+skill	jira-fields	task	4458dcb1a622,96a3cc33c912
+skill	jira-issue	task	07ca5ebcdb64,61887844f901
+skill	jira-jsm	task	6c417eb9ba21,e79bb60a0675
+skill	jira-lifecycle	task	54d2a30a359c,6a65e331ddbb
+skill	jira-ops	task	45d0af08ece4,62968b8e3511
+skill	jira-relationships	task	0d9a84284888,82ed9f2746d8
+skill	jira-search	task	c89a4954d917,eaef9bb63f78
+skill	jira-time	task	135053ebe97c,747a494de98a
+skill	jira	task	2aea6fb8cec7,7914be344fe1
+skill	lint-and-validate	evidence	6d8e3eabf995,87873aab64e9
+skill	llms	task	ad5108462927,e50972e70094
+skill	loop	task	11d65c819740,4fb4aa46553a
+skill	markdown-reader	task	01fb2a2f023b,9c3bd6f6ab6b
+skill	memory	task	b7d4297f93cc,c7c06ba43371
+skill	mermaidjs-v11	task	bc3c4d5a00d9,d62fe728a16a
+skill	multimodal	task	434144a3fd12,8790df2c6188
+skill	nyquist	evidence	54f8d910da37,5fe52ca46486
+skill	office-hours	task	a0d033835c4b,f84c6798856c
+skill	orchestrate	task	771692dcfcbe,7802ee4b2261
+skill	pack	task	41e01d54321b,4bc317ddf14f
+skill	party	task	e6cea1b9922c,f7e527e8e79b
+skill	plan-ceo-review	task	499076e186f0,6d43dd3bd4c4
+skill	plan-creator	task	d68f4e6c8cf3,dfe79c61019a
+skill	planning-engine	task	4e929e119263,83f35b246b8e
+skill	playwright-cli	task	afb97924c756,b853db2ccc3c
+skill	preview	task	8fd5e58fee7e,af9f20c1efb3
+skill	problem-solving	task	b7568e6fc480,e45f9257f201
+skill	project-context	task	3589b572d433,4850e8897d2a
+skill	project-organization	task	503757de4bfe,aec0f81db7be
+skill	prompt-enhancer	task	4fabeae715aa,d75444eef1a6
+skill	qa-manual	task	5d7c4cdd1c74,ad2857c04df7
+skill	qa	task	eaa72721904c,eb5fd308a1c2
+skill	research	task	25d5dbf4ad69,d7f0eff3af20
+skill	resolving-merge-conflicts	task	0f0c73b4eb72,6b947632aec2
+skill	respond-pr	task	269ca5b43da0,dba695065304
+skill	retro	task	20f9c3a735f4,e8d047e92b69
+skill	review-pr	task	2b374ef1ddfb,8571ae9191fa
+skill	review	evidence	49d1a6d535b4,6c1baa865b48
+skill	rubric	mechanics	10dd08f6a22e,1231f6c09009
+skill	scale-routing	mechanics	95f6c8e5ac66,a9d65fdd19c4
+skill	scout	task	1a57bdc681b8,402e264acf34
+skill	sequential-thinking	task	72ea71b8f9d8,a17c6769755f
+skill	session-continuation	mechanics	7e8e2846de8a,97c41c910463
+skill	ship	task	0a3ebea6bc68,5820ce836cee
+skill	showcase	task	2da647091b11,9436c0db7ba3
+skill	simplify	task	8efb69fe13d3,e995959e7967
+skill	skill-creator	task	879919564007,faeb28b777e6
+skill	skill-template-secure	mechanics	247333379efb,4f27c30b9f37
+skill	sprint-contract	task	aac0dd6fa8da,ba39ac0d103b
+skill	status	evidence	415b18281bb6,806f23a4b2a8
+skill	stitch	task	5735d7c858c1,c586848ce7d5
+skill	story-sizer	task	0b699c55dee3,a3f77e8ab924
+skill	task-queue	mechanics	a47bd108849f,cdb64b8fdb74
+skill	team-config	mechanics	0be3e8f60f85,d81d3c482418
+skill	tech-graph	task	1162d06a44c1,ecd2492d90ac
+skill	testing	task	81d8181c1964,b86e5619263d
+skill	trace-analyze	task	1368753a1900,645d6e912546
+skill	ui-design-system	task	0a46e6e17a4c,8171d4da8a6a
+skill	validate-plan	task	ac692e097823,b760b0fef36a
+skill	verify	evidence	23f1ea2ea851,e0c3f83c198b
+skill	vulnerability-scanner	safety	afcc07a703bb,dcf79484917c
+skill	web-to-markdown	task	702d1caae2d4,95419f436194
+skill	workflow-orchestrator	mechanics	6267e84c645d,7cb719164877
+skill	worktree	task	39e593f2e264,fc46371f6131
+skill	rule-advice-supervision	mechanics	9667bec9cc95
+section	AGENTS.md#Working rules	self-description	25488294e284	one line framing the file (read every session; procedures live in skills); no action; reword proposed, move-to-point-of-use candidate
+section	AGENTS.md#Working agreement	task	1d33b6637688
+section	AGENTS.md#Core behaviors	task	823a03340ce8
+section	AGENTS.md#Security — blocked patterns	safety	6ff552020338
+section	AGENTS.md#Data & injection boundary	safety	7141a76396b2
+section	AGENTS.md#Planning, review and the ship check	evidence	04dbde0caf50
+section	AGENTS.md#Delegation & subagents	mechanics	de6f57c60e3e
+section	AGENTS.md#Development	task	8efb672fe86d
+section	AGENTS.md#When another toolkit disagrees	safety	539f01d4522e
+section	AGENTS.md#Memory	mechanics	08c2c8aa114d
+section	AGENTS.md#Intervention recording	safety	e123be6b0730
+section	AGENTS.md#Context hygiene	task	fd2c7c05d6ed
+section	AGENTS.md#Compaction policy	safety	085b37a183e9
+section	.cursor/rules/runtime-invariants.mdc#(intro)	self-description	3c0093916a87	a maintainer comment saying what the file holds and that AGENTS.md carries the shared rules, then the title; no action; move-to-point-of-use candidate
+section	.cursor/rules/runtime-invariants.mdc#Capability routing	mechanics	a131ca2fd13b
+section	.cursor/rules/runtime-invariants.mdc#Discovery	mechanics	2392ef33be84
+section	.cursor/rules/runtime-invariants.mdc#Nesting contract	mechanics	f96f2e253e88
+section	.cursor/rules/runtime-invariants.mdc#State ledgers	safety	465826c81648
+section	.cursor/rules/runtime-invariants.mdc#Rules are advisory	evidence	06602a95802a
+file	agents/advisor	mechanics	-
+file	agents/analyst	mechanics	-
+file	agents/architect	task	-
+file	agents/athena	mechanics	-
+file	agents/brainstormer	task	-
+file	agents/confluence-bulk	task	-
+file	agents/confluence-collaborate	task	-
+file	agents/confluence-page	task	-
+file	agents/confluence-search	task	-
+file	agents/confluence-spec-analyst	task	-
+file	agents/developer	task	-
+file	agents/documenter	task	-
+file	agents/evaluator	evidence	-
+file	agents/explore	task	-
+file	agents/git-manager	task	-
+file	agents/jira-admin	task	-
+file	agents/jira-agile	task	-
+file	agents/jira-analyst	task	-
+file	agents/jira-bulk	task	-
+file	agents/jira-collaborate	task	-
+file	agents/jira-dev	task	-
+file	agents/jira-estimator	task	-
+file	agents/jira-evaluator	task	-
+file	agents/jira-fields	task	-
+file	agents/jira-issue	task	-
+file	agents/jira-jsm	task	-
+file	agents/jira-lifecycle	task	-
+file	agents/jira-ops	task	-
+file	agents/jira-relationships	task	-
+file	agents/jira-search	task	-
+file	agents/jira-time	task	-
+file	agents/journal-writer	task	-
+file	agents/orchestrator	mechanics	-
+file	agents/planner	task	-
+file	agents/project-manager	evidence	-
+file	agents/researcher	task	-
+file	agents/reviewer	evidence	-
+file	agents/security	safety	-
+file	agents/shipper	task	-
+file	agents/story-sizer	task	-
+file	agents/tester	task	-
+file	agents/ui-ux-designer	task	-
+file	skills/advise/*	task	-
+file	skills/agent-browser/*	task	-
+file	skills/agent-detector/*	mechanics	-
+file	skills/api-design-principles/*	task	-
+file	skills/arch/*	task	-
+file	skills/ask-me/*	task	-
+file	skills/autobuild/*	task	-
+file	skills/backend-development/*	task	-
+file	skills/bootstrap/*	task	-
+file	skills/brainstorming/*	task	-
+file	skills/breakdown/*	task	-
+file	skills/build-fix/*	diagnostic	-
+file	skills/careful/*	safety	-
+file	skills/chom/*	task	-
+file	skills/chrome-profile/*	task	-
+file	skills/clean-code/*	task	-
+file	skills/confluence-bulk/*	task	-
+file	skills/confluence-collaborate/*	task	-
+file	skills/confluence-page/*	task	-
+file	skills/confluence-search/*	task	-
+file	skills/confluence-spec-analyst/*	task	-
+file	skills/confluence/*	task	-
+file	skills/context-audit/*	task	-
+file	skills/context-engineering/*	task	-
+file	skills/cook/*	task	-
+file	skills/cso/*	safety	-
+file	skills/database/*	task	-
+file	skills/decision-framework/*	task	-
+file	skills/delegate/*	task	-
+file	skills/deliver/*	task	-
+file	skills/development/*	task	-
+file	skills/devops/*	task	-
+file	skills/docs-finder/*	task	-
+file	skills/docs-init/*	task	-
+file	skills/document-release/*	task	-
+file	skills/elicit/*	task	-
+file	skills/evaluate/*	evidence	-
+file	skills/figma/*	task	-
+file	skills/fix/*	diagnostic	-
+file	skills/freeze/*	safety	-
+file	skills/frontend-design/*	task	-
+file	skills/ghpm/*	task	-
+file	skills/grill/*	task	-
+file	skills/help/*	task	-
+file	skills/henshin/*	task	-
+file	skills/html-video/*	task	-
+file	skills/improve-codebase-architecture/*	task	-
+file	skills/intake/*	task	-
+file	skills/investigate/*	diagnostic	-
+file	skills/jira-admin/*	task	-
+file	skills/jira-agile/*	task	-
+file	skills/jira-analyst/*	task	-
+file	skills/jira-bulk/*	task	-
+file	skills/jira-collaborate/*	task	-
+file	skills/jira-dev/*	task	-
+file	skills/jira-estimator/*	task	-
+file	skills/jira-evaluator/*	task	-
+file	skills/jira-fields/*	task	-
+file	skills/jira-issue/*	task	-
+file	skills/jira-jsm/*	task	-
+file	skills/jira-lifecycle/*	task	-
+file	skills/jira-ops/*	task	-
+file	skills/jira-relationships/*	task	-
+file	skills/jira-search/*	task	-
+file	skills/jira-time/*	task	-
+file	skills/jira/*	task	-
+file	skills/lint-and-validate/*	evidence	-
+file	skills/llms/*	task	-
+file	skills/loop/*	task	-
+file	skills/markdown-reader/*	task	-
+file	skills/memory/*	task	-
+file	skills/mermaidjs-v11/*	task	-
+file	skills/multimodal/*	task	-
+file	skills/nyquist/*	evidence	-
+file	skills/office-hours/*	task	-
+file	skills/orchestrate/*	task	-
+file	skills/pack/*	task	-
+file	skills/party/*	task	-
+file	skills/plan-ceo-review/*	task	-
+file	skills/plan-creator/*	task	-
+file	skills/planning-engine/*	task	-
+file	skills/playwright-cli/*	task	-
+file	skills/preview/*	task	-
+file	skills/problem-solving/*	task	-
+file	skills/project-context/*	task	-
+file	skills/project-organization/*	task	-
+file	skills/prompt-enhancer/*	task	-
+file	skills/qa-manual/*	task	-
+file	skills/qa/*	task	-
+file	skills/research/*	task	-
+file	skills/resolving-merge-conflicts/*	task	-
+file	skills/respond-pr/*	task	-
+file	skills/retro/*	task	-
+file	skills/review-pr/*	task	-
+file	skills/review/*	evidence	-
+file	skills/rubric/*	mechanics	-
+file	skills/scale-routing/*	mechanics	-
+file	skills/scout/*	task	-
+file	skills/sequential-thinking/*	task	-
+file	skills/session-continuation/*	mechanics	-
+file	skills/ship/*	task	-
+file	skills/showcase/*	task	-
+file	skills/simplify/*	task	-
+file	skills/skill-creator/*	task	-
+file	skills/skill-template-secure/*	mechanics	-
+file	skills/sprint-contract/*	task	-
+file	skills/status/*	evidence	-
+file	skills/stitch/*	task	-
+file	skills/story-sizer/*	task	-
+file	skills/task-queue/*	mechanics	-
+file	skills/team-config/*	mechanics	-
+file	skills/tech-graph/*	task	-
+file	skills/testing/*	task	-
+file	skills/trace-analyze/*	task	-
+file	skills/ui-design-system/*	task	-
+file	skills/validate-plan/*	task	-
+file	skills/verify/*	evidence	-
+file	skills/vulnerability-scanner/*	safety	-
+file	skills/web-to-markdown/*	task	-
+file	skills/workflow-orchestrator/*	mechanics	-
+file	skills/worktree/*	task	-
+file	skills/rule-advice-supervision/*	mechanics	-
+file	rubrics/*	evidence	-
+file	.cursor/rules/domain-advice-supervision.mdc	mechanics	-
+file	.cursor/rules/domain-planning.mdc	task	-
+file	.cursor/rules/domain-security.mdc	safety	-
+file	.cursor/rules/domain-testing.mdc	task	-
+file	.agents/rules/meowkit-plan-files.md	task	-
+file	.agents/rules/meowkit-ship-details.md	task	-

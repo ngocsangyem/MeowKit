@@ -131,6 +131,10 @@ impl<E: Emitter> Project<E> {
         std::fs::read_to_string(self.root().join(rel)).unwrap()
     }
 
+    pub fn emitter(&self) -> &E {
+        &self.emitter
+    }
+
     pub fn index(&self) -> OwnershipIndex {
         self.index.borrow().clone()
     }
@@ -153,7 +157,16 @@ impl<E: Emitter> Project<E> {
             .emitter
             .prepare(&request(kit, &self.scope, &[], &[]))
             .unwrap();
-        let hashes = written_hashes(&install);
+        self.execute_with(plan, &written_hashes(&install))
+    }
+
+    /// Run a plan prepared for a placement; its own writes are the kit's
+    /// hashes, as `mewkit init` hashes the plan it runs.
+    pub fn execute_as_planned(&self, plan: &Plan) -> EmitReport {
+        self.execute_with(plan, &written_hashes(plan))
+    }
+
+    fn execute_with(&self, plan: &Plan, hashes: &BTreeMap<String, String>) -> EmitReport {
         let kit_hash = |p: &RelPath| hashes.get(p.as_str()).cloned();
         let exec_scope = ExecScope {
             root: self.scope.root.clone(),
