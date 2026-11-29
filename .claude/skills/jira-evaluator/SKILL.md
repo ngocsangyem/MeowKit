@@ -23,7 +23,7 @@ default_enabled: false
 
 # mk:jira-evaluator
 
-Forks to the `jira-evaluator` agent. Read-only ticket evaluation.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `jira-evaluator` agent; otherwise the main session follows this body itself. Read-only ticket evaluation.
 
 ## Triggers
 
@@ -38,7 +38,7 @@ Forks to the `jira-evaluator` agent. Read-only ticket evaluation.
 
 ## See also
 
-- Agent: `../../agents/jira-evaluator.md`
+- Agent: `.claude/agents/jira-evaluator.md`
 - Shared: `../jira/references/{install-and-auth,cli-idioms,safety-framework,evaluation-rubric}.md`
 - Peer intelligence: `mk:jira-estimator` (point estimate — consumes evaluator output), `mk:jira-analyst` (full RCA — consumes evaluator complexity signals when present)
 - Peer execution: `mk:jira-issue` (read the ticket), `mk:jira-search` (historical comparison via JQL), `mk:planning-engine` (tech review consumes evaluator output)

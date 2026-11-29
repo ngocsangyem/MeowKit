@@ -25,7 +25,7 @@ default_enabled: false
 
 # mk:jira-bulk
 
-Forks to the `jira-bulk` agent. The agent enforces a hard dry-run-first rule at runtime.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `jira-bulk` agent; otherwise the main session follows this body itself. The agent enforces a hard dry-run-first rule at runtime.
 
 ## Dry-Run Rule
 
@@ -47,7 +47,7 @@ Every bulk command runs with `--dry-run` first; the user approves the would_* su
 
 ## See also
 
-- Agent: `../../agents/jira-bulk.md`
+- Agent: `.claude/agents/jira-bulk.md`
 - Shared: `../jira/references/{install-and-auth,cli-idioms,safety-framework}.md` (Tier 4 enforcement lives in safety-framework.md)
 - Domain refs:
   - `references/safety-checklist.md` — optional pre-flight checklist; use it above 50 issues

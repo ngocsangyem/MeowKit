@@ -266,6 +266,24 @@ mod tests {
     }
 
     #[test]
+    fn a_link_to_an_agent_file_the_plan_does_not_write_is_dangling() {
+        let plan = Plan {
+            ops: vec![
+                write(".codex/agents/jira-issue.toml", ""),
+                write(
+                    ".agents/skills/mk-jira-issue/SKILL.md",
+                    "- Agent: `.codex/agents/jira-issue.toml`\n- Agent: `.codex/agents/jira-nobody.toml`",
+                ),
+            ],
+            ..Plan::default()
+        };
+        assert_eq!(
+            check(&plan, &[], &[".agents/", ".codex/"]),
+            ["dangling reference `.codex/agents/jira-nobody.toml` at .agents/skills/mk-jira-issue/SKILL.md:2"]
+        );
+    }
+
+    #[test]
     fn a_file_the_plan_merges_into_counts_as_installed() {
         let plan = Plan {
             ops: vec![

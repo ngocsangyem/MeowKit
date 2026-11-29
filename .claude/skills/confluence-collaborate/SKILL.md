@@ -25,7 +25,7 @@ default_enabled: false
 
 # mk:confluence-collaborate
 
-Forks to the `confluence-collaborate` agent. The agent prefers footer comments over inline; asks before posting an inline comment.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `confluence-collaborate` agent; otherwise the main session follows this body itself. The agent prefers footer comments over inline; asks before posting an inline comment.
 
 ## Triggers
 
@@ -46,7 +46,7 @@ Forks to the `confluence-collaborate` agent. The agent prefers footer comments o
 
 ## See also
 
-- Agent: `../../agents/confluence-collaborate.md`
+- Agent: `.claude/agents/confluence-collaborate.md`
 - Shared: `../confluence/references/{install-and-auth,cli-idioms,safety-framework}.md`
 - Domain refs:
   - `references/comment-formats.md` — inline vs footer, markdown vs storage format

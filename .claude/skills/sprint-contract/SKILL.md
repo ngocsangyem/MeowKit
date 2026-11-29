@@ -136,8 +136,8 @@ When `MEOWKIT_AUTOBUILD_MODE=LEAN`:
 | `assets/contract-template.md` | Canonical per-story sprint-contract schema with placeholder ACs |
 | `assets/sprint-state-template.md` | Sprint-LEVEL state contract template (used by `sprint-goal set`; tracks goal + committed_tickets + amendments + closure summary) |
 | `references/bdd-to-ac-mapping.md` | How Gherkin scenarios map to acceptance criteria |
-| `../../agents/developer.md` | Generator agent — owns `propose` and `amend` actions |
-| `../../agents/evaluator.md` | Evaluator agent — owns `review` action; also the active-verification consumer |
+| `.claude/agents/developer.md` | Generator agent — owns `propose` and `amend` actions |
+| `.claude/agents/evaluator.md` | Evaluator agent — owns `review` action; also the active-verification consumer |
 | `../rubric/` | Rubric library — provides composed presets the contract binds to |
 | `../evaluate/` | Evaluator skill — reads the signed contract via `evaluate/step-01-load-rubrics.md` |
 

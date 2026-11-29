@@ -23,7 +23,7 @@ default_enabled: false
 
 # mk:jira-estimator
 
-Forks to the `jira-estimator` agent. Read-only heuristic estimation. If a prior `mk:jira-evaluator` report exists at `tasks/reports/jira-evaluate-*-{KEY}.md`, the agent reads it and incorporates the complexity signals. Write an estimate report only when the user asks for one or a planning run will consume it; otherwise answer inline.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `jira-estimator` agent; otherwise the main session follows this body itself. Read-only heuristic estimation. If a prior `mk:jira-evaluator` report exists at `tasks/reports/jira-evaluate-*-{KEY}.md`, the agent reads it and incorporates the complexity signals. Write an estimate report only when the user asks for one or a planning run will consume it; otherwise answer inline.
 
 ## Triggers
 
@@ -38,7 +38,7 @@ Forks to the `jira-estimator` agent. Read-only heuristic estimation. If a prior 
 
 ## See also
 
-- Agent: `../../agents/jira-estimator.md`
+- Agent: `.claude/agents/jira-estimator.md`
 - Shared: `../jira/references/{install-and-auth,cli-idioms,safety-framework}.md`
 - Guide: heuristic signals and escalation triggers are in `../jira/references/estimation-guide.md` (the only estimation guide for story points)
 - Peer intelligence: `mk:jira-evaluator` (run first for complexity signals), `mk:jira-analyst` (full ticket synthesis)

@@ -82,7 +82,7 @@ pub fn host_paths(text: &str, target: &Target) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::projection::target::CODEX;
+    use crate::projection::target::{CODEX, CURSOR, GROK, SHARED};
 
     fn skills() -> BTreeSet<String> {
         ["cook".to_owned(), "jira".to_owned()].into()
@@ -113,6 +113,19 @@ mod tests {
             agent_files("see .claude/agents/advisor.md and .claude/agents/", &CODEX),
             "see .codex/agents/advisor.toml and .claude/agents/"
         );
+    }
+
+    #[test]
+    fn an_agent_link_names_the_file_each_runtime_installs() {
+        let link = "- Agent: `.claude/agents/jira-issue.md`";
+        for (target, want) in [
+            (&CODEX, ".codex/agents/jira-issue.toml"),
+            (&CURSOR, ".cursor/agents/jira-issue.md"),
+            (&GROK, ".grok/meowkit/agents/jira-issue.md"),
+            (&SHARED, ".agents/meowkit/agents/jira-issue.md"),
+        ] {
+            assert_eq!(agent_files(link, target), format!("- Agent: `{want}`"));
+        }
     }
 
     #[test]

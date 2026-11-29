@@ -24,7 +24,7 @@ default_enabled: false
 
 # mk:confluence-search
 
-Forks to the `confluence-search` agent. CQL is positional: `search cql "<CQL>"`, `search validate "<CQL>"`, `search export "<CQL>" --output <file>`. The agent enforces CQL sanitization for any user-derived term via `../confluence/scripts/cql-sanitize.sh`.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `confluence-search` agent; otherwise the main session follows this body itself. CQL is positional: `search cql "<CQL>"`, `search validate "<CQL>"`, `search export "<CQL>" --output <file>`. The agent enforces CQL sanitization for any user-derived term via `../confluence/scripts/cql-sanitize.sh`.
 
 ## Triggers
 
@@ -41,7 +41,7 @@ Forks to the `confluence-search` agent. CQL is positional: `search cql "<CQL>"`,
 
 ## See also
 
-- Agent: `../../agents/confluence-search.md`
+- Agent: `.claude/agents/confluence-search.md`
 - Shared: `../confluence/references/{install-and-auth,cli-idioms,safety-framework}.md`
 - Domain refs:
   - `references/cql-patterns.md` — canonical CQL templates (curated)

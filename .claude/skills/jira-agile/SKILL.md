@@ -25,7 +25,7 @@ default_enabled: false
 
 # mk:jira-agile
 
-Forks to the `jira-agile` agent. Sprint operations require a numeric `--board-id`, not the project key. The agent resolves project name → board ID via `agile board list --name "..."` first.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `jira-agile` agent; otherwise the main session follows this body itself. Sprint operations require a numeric `--board-id`, not the project key. The agent resolves project name → board ID via `agile board list --name "..."` first.
 
 ## Triggers
 
@@ -48,7 +48,7 @@ When `tasks/contracts/sprint-state-*.md` has `status: active`, follow `.claude/s
 
 ## See also
 
-- Agent: `../../agents/jira-agile.md`
+- Agent: `.claude/agents/jira-agile.md`
 - Shared: `../jira/references/{install-and-auth,cli-idioms,safety-framework}.md`
 - Domain refs:
   - `references/sprint-operations.md` — board/sprint/velocity wrapper patterns

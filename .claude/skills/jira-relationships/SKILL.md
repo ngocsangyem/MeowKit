@@ -24,7 +24,7 @@ default_enabled: false
 
 # mk:jira-relationships
 
-Forks to the `jira-relationships` agent. Link direction matters — `A blocks B` ≠ `B blocks A`. The agent confirms direction when ambiguous.
+Where the host forks a skill into a subagent (`context: fork`, `agent:` frontmatter), this skill runs as the `jira-relationships` agent; otherwise the main session follows this body itself. Link direction matters — `A blocks B` ≠ `B blocks A`. The agent confirms direction when ambiguous.
 
 ## Triggers
 
@@ -42,7 +42,7 @@ Forks to the `jira-relationships` agent. Link direction matters — `A blocks B`
 
 ## See also
 
-- Agent: `../../agents/jira-relationships.md`
+- Agent: `.claude/agents/jira-relationships.md`
 - Shared: `../jira/references/{install-and-auth,cli-idioms,safety-framework}.md`
 - Before drawing a dependency graph, read `../preview/references/mermaid-essentials.md`
 - Domain refs:

@@ -134,7 +134,7 @@ Few-shot anchor examples MUST be added per the rules in `references/calibration-
 | `references/calibration-guide.md` | How to add few-shot examples (balanced + randomized), and the drift check by hand |
 | `references/rubric-rules.md` | The ten rule statements; each points to the file that owns the detail |
 | `rubrics/schema.md` | Canonical rubric format specification |
-| `../../agents/evaluator.md` | The agent that consumes composed rubrics during behavioral active verification |
+| `.claude/agents/evaluator.md` | The agent that consumes composed rubrics during behavioral active verification |
 | `../evaluate/SKILL.md` | The orchestration shell that drives the evaluator + invokes this skill via `compose <preset>` |
 
 ## Start
