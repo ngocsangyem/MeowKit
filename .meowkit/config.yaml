@@ -18,12 +18,16 @@ tdd: false
 #  mode: MINIMAL   # one of: MINIMAL, FULL, LEAN
 
 #budget:
-#  # estimated session cost in USD; both notices are advisory and stop nothing.
+#  # whole USD. The session hook only prints notices on estimated cost and
+#  # stops nothing. mk:autobuild's budget helper reads the same keys as a stop
+#  # signal the run must obey, on spend the run recorded; it is not a host
+#  # spending limit and cannot see unreported cost. Host or provider spending
+#  # limits are the hard bound.
 #  # cost at which the first warning is printed (default 30).
 #  warn: 30
-#  # cost at which the over-budget notice is printed (default 100).
+#  # cost at which the over-budget notice is printed and an autobuild run halts (default 100).
 #  block: 100
-#  # overrides block when set.
+#  # an autobuild run's cap, overriding block when set; --budget lowers it per run.
 #  cap: 100
 
 #buildVerify:

@@ -6,7 +6,7 @@
 
 ## Do
 
-1. Confirm the contract is signed (or null with a reason logged), `plan_dir` exists, and `budget_spent` is below the cap.
+1. Confirm the contract is signed (or null with a reason logged), `plan_dir` exists, the last budget check did not halt the run, and no budget question is open (`workflow.md`, Incomplete total); on a resume, run `check` first.
 2. Increment `iterations` in the `run.md` frontmatter. The counter lives there, not in session memory, so a restarted run knows which round it is in.
 3. Dispatch the generator. It follows the Implementation Sub-Phases in `.claude/agents/developer.md` (understand, design direction, implement, verify against its self-eval checklist, handoff). For parallel generation read `.claude/skills/cook/references/parallel-execution-rules.md` first.
 
@@ -19,7 +19,7 @@ Return: the handoff path and a status (DONE | DONE_WITH_CONCERNS | BLOCKED | NEE
 ```
 
 4. If the developer returned `BLOCKED` or no handoff exists, set `final_status=FAIL` and `next_step: step-06-run-report.md`, and go there.
-5. Append a Step 03 entry (iteration, handoff path, self-eval outcome, files changed) to `run.md`, record cost per `workflow.md`, and run `budget-tracker.sh check`. On a block, `final_status=TIMED_OUT` and go to step 6.
+5. Append a Step 03 entry (iteration, handoff path, self-eval outcome, files changed) to `run.md`, and record cost and run the budget check per `workflow.md`. On a block, `final_status=TIMED_OUT` and go to step 6.
 
 ## Done when
 
