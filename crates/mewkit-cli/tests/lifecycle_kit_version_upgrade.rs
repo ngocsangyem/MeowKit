@@ -1,8 +1,12 @@
 //! Upgrading each runtime from an older kit to this checkout's kit. The older kit
 //! is this kit with three release-to-release differences: a skill it does not have
 //! yet, a skill it still has that the current kit retired, and older text in the
-//! always-on instructions. After `upgrade` the project must hold exactly what a
-//! fresh install of the current kit writes.
+//! always-on instructions. After `upgrade` the project must hold what a fresh
+//! install of the current kit writes, with one exception: the older kit is not in
+//! the cache here (it was installed from a folder), so `upgrade` cannot prove it
+//! owned the retired skill and keeps it, names it, and exits 6. With the older
+//! kit in the cache, `upgrade` says it removes a dropped file; that path is not
+//! exercised here.
 //!
 //! `lifecycle_matrix.rs` upgrades with the same kit it installed; this file covers
 //! a content change between kits, which is what a real release brings.
@@ -89,7 +93,19 @@ fn upgrade_from_older_kit(runtime: &str) {
     );
 
     let out = env.with_kit(&["upgrade", "--target", runtime]);
-    assert_eq!(code(&out), 0, "{runtime} upgrade: {}", text(&out));
+    assert_eq!(
+        code(&out),
+        6,
+        "{runtime} upgrade keeps what it cannot prove it owns: {}",
+        text(&out)
+    );
+    assert!(
+        text(&out)
+            .lines()
+            .any(|l| l.contains("kept") && l.contains(RETIRED)),
+        "{runtime}: the kept retired skill is named: {}",
+        text(&out)
+    );
 
     let fresh = TempHome::new();
     let out = fresh.with_kit(&["init", "--target", runtime]);
@@ -99,6 +115,7 @@ fn upgrade_from_older_kit(runtime: &str) {
     let extra: Vec<_> = upgraded
         .keys()
         .filter(|k| !expected.contains_key(*k))
+        .filter(|k| !k.to_string_lossy().contains(RETIRED))
         .collect();
     let missing: Vec<_> = expected
         .keys()

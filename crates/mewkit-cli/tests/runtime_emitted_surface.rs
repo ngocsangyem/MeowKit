@@ -132,8 +132,15 @@ fn names_in(dir: &Path, only_dirs: bool) -> BTreeSet<String> {
         .collect()
 }
 
+/// `text` with CRLF line ends read as LF: a Windows checkout gives the kit CRLF
+/// files, and a line ending is not what these checks are about.
+fn lf(text: &str) -> String {
+    text.replace("\r\n", "\n")
+}
+
 /// The value of one top-level frontmatter key, unquoted.
 fn front(text: &str, key: &str) -> Option<String> {
+    let text = lf(text);
     let body = text.strip_prefix("---\n")?;
     let block = &body[..body.find("\n---")?];
     let line = block
@@ -264,7 +271,7 @@ fn instructions_are_emitted(s: &Surface) {
         }
         return;
     }
-    let file = std::fs::read_to_string(project.join("AGENTS.md")).expect("AGENTS.md");
+    let file = lf(&std::fs::read_to_string(project.join("AGENTS.md")).expect("AGENTS.md"));
     assert_eq!(
         file.matches(BEGIN).count(),
         1,
@@ -275,7 +282,8 @@ fn instructions_are_emitted(s: &Surface) {
     let block = &file[file.find(BEGIN).unwrap() + BEGIN.len()..file.find(END).unwrap()];
     let shared = std::fs::read_to_string(kit().dir.join("kit/overlays/shared/AGENTS.md")).unwrap();
     assert_eq!(
-        block, shared,
+        block,
+        lf(&shared),
         "{}: the one always-on text, unedited",
         s.runtime
     );
@@ -292,6 +300,15 @@ fn script_names(registration: &str) -> BTreeSet<String> {
         out.insert(path.rsplit('/').next().unwrap().to_owned());
     }
     out
+}
+
+/// What one hook entry runs: its `command` and, where the host splits them, its `args`.
+fn runs(entry: &Value) -> String {
+    let mut words = vec![entry["command"].as_str().unwrap_or_default().to_owned()];
+    if let Some(args) = entry["args"].as_array() {
+        words.extend(args.iter().filter_map(Value::as_str).map(str::to_owned));
+    }
+    words.join(" ")
 }
 
 /// Every hook entry under `v` (an object carrying `command`), at any depth.
@@ -315,7 +332,7 @@ fn guards_are_bound_to_their_events(s: &Surface, registration: &str) {
         commands(event, &mut entries);
         let bound: Vec<_> = entries
             .iter()
-            .filter(|e| e["command"].as_str().is_some_and(|c| c.contains(script)))
+            .filter(|e| runs(e).contains(script))
             .collect();
         assert!(
             !bound.is_empty(),
