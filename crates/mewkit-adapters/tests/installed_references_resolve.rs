@@ -7,6 +7,8 @@
 //! what it costs and how a fix is proven. The list must match exactly: a new
 //! broken reference fails, and so does a listed one that no longer breaks, so
 //! it leaves the list when it is fixed and fails again if it ever comes back.
+//! An entry stands for one occurrence in its file unless it says
+//! `occurrences`, so a second copy of a listed reference also fails.
 mod support;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -53,13 +55,37 @@ fn baseline() -> (Value, BTreeMap<Key, Value>) {
     (doc, entries)
 }
 
+/// How many times an entry says its reference occurs in its file.
+fn occurrences(entry: &Value) -> usize {
+    entry["occurrences"].as_u64().map_or(1, |n| n as usize)
+}
+
+/// Keys found but not listed, keys listed but not found, and keys whose count
+/// differs from the listed occurrences, as `(key, found, listed)`.
+fn compare<'a, T>(
+    found: &'a BTreeMap<Key, (T, usize)>,
+    listed: &'a BTreeMap<Key, Value>,
+) -> (Vec<&'a Key>, Vec<&'a Key>, Vec<(&'a Key, usize, usize)>) {
+    let new = found.keys().filter(|k| !listed.contains_key(*k)).collect();
+    let fixed = listed.keys().filter(|k| !found.contains_key(*k)).collect();
+    let recounted = found
+        .iter()
+        .filter_map(|(k, (_, n))| {
+            let want = occurrences(listed.get(k)?);
+            (*n != want).then_some((k, *n, want))
+        })
+        .collect();
+    (new, fixed, recounted)
+}
+
 /// Where a reference lands: from the file's folder, or for Markdown inside a
-/// skill also from the skill's folder.
+/// skill (`.md`, or Cursor's `.mdc`) also from the skill's folder, the same two
+/// readings the emitters' own check gives a climbing path.
 fn landings(file: &str, reference: &str) -> Vec<String> {
     let mut folder: Vec<&str> = file.split('/').collect();
     folder.pop();
     let mut bases = vec![folder.clone()];
-    if file.ends_with(".md")
+    if (file.ends_with(".md") || file.ends_with(".mdc"))
         && let Some(i) = folder.iter().position(|p| *p == "skills")
         && i + 2 < folder.len()
     {
@@ -110,7 +136,7 @@ fn no_installed_text_names_a_path_the_install_lacks_beyond_the_baseline() {
     let scope = Scope::project(dir.path());
     let kit = kit();
     let (_, listed) = baseline();
-    let mut found: BTreeMap<Key, Value> = BTreeMap::new();
+    let mut found: BTreeMap<Key, (Value, usize)> = BTreeMap::new();
     for runtime in emitted() {
         let plan = emitter(runtime)
             .unwrap()
@@ -118,16 +144,16 @@ fn no_installed_text_names_a_path_the_install_lacks_beyond_the_baseline() {
             .unwrap();
         for notice in &plan.notices {
             if let Some(key) = key_of(runtime.name(), notice) {
-                found.insert(key.clone(), brief_elsewhere(&plan, &key.2));
+                let brief = brief_elsewhere(&plan, &key.2);
+                found.entry(key).or_insert((brief, 0)).1 += 1;
             }
         }
     }
-    let new: Vec<_> = found.keys().filter(|k| !listed.contains_key(*k)).collect();
-    let fixed: Vec<_> = listed.keys().filter(|k| !found.contains_key(*k)).collect();
+    let (new, fixed, recounted) = compare(&found, &listed);
     let printed = |keys: &[&Key]| {
         keys.iter()
             .map(|(r, f, x)| {
-                json!({"runtime": r, "file": f, "reference": x, "brief": found.get(&(r.clone(), f.clone(), x.clone()))})
+                json!({"runtime": r, "file": f, "reference": x, "brief": found.get(&(r.clone(), f.clone(), x.clone())).map(|(b, _)| b)})
                     .to_string()
             })
             .collect::<Vec<_>>()
@@ -142,8 +168,13 @@ fn no_installed_text_names_a_path_the_install_lacks_beyond_the_baseline() {
         fixed.is_empty(),
         "these listed references resolve now: remove them from {BASELINE}, so a new break fails:\n{fixed:?}"
     );
+    assert!(
+        recounted.is_empty(),
+        "these listed references occur a different number of times than listed (key, found, listed); \
+         fix the new copy, or set `occurrences` on the entry:\n{recounted:?}"
+    );
     // Where the brief an agent link means actually lives, as recorded.
-    for (key, brief) in &found {
+    for (key, (brief, _)) in &found {
         assert_eq!(
             &listed[key]["brief"], brief,
             "{key:?}: the installed brief moved; update the entry"
@@ -235,4 +266,31 @@ fn every_baseline_group_says_what_it_costs_and_how_a_fix_is_proven() {
             group["id"]
         );
     }
+}
+
+#[test]
+fn a_second_copy_of_a_listed_reference_in_the_same_file_is_reported() {
+    let key: Key = ("codex".into(), "a/SKILL.md".into(), "../x.md".into());
+    let listed = BTreeMap::from([(key.clone(), json!({}))]);
+    let once = BTreeMap::from([(key.clone(), ((), 1))]);
+    let twice = BTreeMap::from([(key.clone(), ((), 2))]);
+    assert!(compare(&once, &listed).2.is_empty());
+    assert_eq!(compare(&twice, &listed).2, vec![(&key, 2, 1)]);
+    let listed_twice = BTreeMap::from([(key.clone(), json!({"occurrences": 2}))]);
+    assert!(compare(&twice, &listed_twice).2.is_empty());
+}
+
+#[test]
+fn a_path_in_cursor_markdown_in_a_skill_also_lands_from_the_skill_folder() {
+    let wanted = ".cursor/skills/mk-x/scripts/s.sh".to_owned();
+    for file in [
+        ".cursor/skills/mk-x/references/r.mdc",
+        ".cursor/skills/mk-x/references/r.md",
+    ] {
+        assert!(landings(file, "scripts/s.sh").contains(&wanted), "{file}");
+    }
+    assert_eq!(
+        landings(".cursor/skills/mk-x/references/a.sh", "scripts/s.sh"),
+        vec![".cursor/skills/mk-x/references/scripts/s.sh".to_owned()]
+    );
 }
