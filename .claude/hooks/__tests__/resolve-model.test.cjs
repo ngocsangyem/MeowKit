@@ -167,3 +167,145 @@ test('the cost estimate prices a tool result at the input rate', () => {
 	assert.equal(store['budget-state'].estimated_output_tokens, 0);
 	assert.equal(store['budget-state'].estimated_cost_usd, 3);
 });
+
+// ---------------------------------------------------------------------------
+// The density selector's command line. Every case runs with an environment
+// built here, so an exported MEOWKIT_AUTOBUILD_MODE or model variable in the
+// shell running the tests cannot decide one.
+
+const { spawnSync, execFileSync } = require('node:child_process');
+const DENSITY_SCRIPT = path.join(__dirname, '../../skills/autobuild/scripts/density-select.sh');
+const BASH = execFileSync('/bin/sh', ['-c', 'command -v bash'], { encoding: 'utf8' }).trim();
+
+/** A PATH holding only the tools the selector needs, and shown to hold no node. */
+const NO_NODE_PATH = (() => {
+	const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'density-no-node-'));
+	for (const tool of ['dirname', 'tr', 'sed']) {
+		const at = execFileSync('/bin/sh', ['-c', `command -v ${tool}`], { encoding: 'utf8' }).trim();
+		fs.symlinkSync(at, path.join(bin, tool));
+	}
+	return bin;
+})();
+const WITH_NODE_PATH = `${path.dirname(process.execPath)}${path.delimiter}${process.env.PATH}`;
+
+function select(args, { env = {}, node = true } = {}) {
+	const out = spawnSync(BASH, [DENSITY_SCRIPT, ...args], {
+		env: { PATH: node ? WITH_NODE_PATH : NO_NODE_PATH, HOME: os.tmpdir(), ...env },
+		encoding: 'utf8',
+	});
+	return { code: out.status, stdout: out.stdout.trim(), stderr: out.stderr };
+}
+
+test('the no-node PATH really has no node, and the other one does', () => {
+	const probe = (p) => spawnSync(BASH, ['-c', 'command -v node'], { env: { PATH: p } }).status;
+	assert.notEqual(probe(NO_NODE_PATH), 0, `node is reachable on ${NO_NODE_PATH}`);
+	assert.equal(probe(WITH_NODE_PATH), 0);
+});
+
+test('a density word under --tier prints that density in any letter case, whatever the model', () => {
+	for (const node of [true, false]) {
+		for (const [word, density] of [['minimal', 'MINIMAL'], ['full', 'FULL'], ['lean', 'LEAN']]) {
+			const cased = [word, word.toUpperCase(), word[0].toUpperCase() + word.slice(1)];
+			for (const w of cased) {
+				assert.deepEqual([select(['--tier', w], { node }).code, select(['--tier', w], { node }).stdout], [0, density], `${w}, node=${node}`);
+				assert.equal(select(['--tier', w, '--model', 'claude-haiku-4-5'], { node }).stdout, density, `${w} beats haiku`);
+			}
+		}
+	}
+});
+
+test('complexity words and auto answer as before, with and without a model', () => {
+	const cases = [
+		[['--tier', 'trivial'], 'MINIMAL'],
+		[['--tier', 'TRIVIAL', '--model', 'claude-opus-5-5'], 'MINIMAL'],
+		[['--tier', 'standard'], 'FULL'],
+		[['--tier', 'standard', '--model', 'claude-opus-5-5'], 'FULL'],
+		[['--tier', 'complex'], 'FULL'],
+		[['--tier', 'complex', '--model', 'claude-opus-5-5'], 'LEAN'],
+		[['--tier', 'COMPLEX', '--model', 'claude-sonnet-5'], 'FULL'],
+		[['--tier', 'auto', '--model', 'claude-haiku-4-5'], 'MINIMAL'],
+		[['--tier', 'auto'], 'FULL'],
+		[[], 'FULL'],
+	];
+	for (const node of [true, false]) {
+		for (const [args, density] of cases) {
+			const out = select(args, { node });
+			assert.deepEqual([out.code, out.stdout], [0, density], `${args.join(' ')}, node=${node}`);
+		}
+	}
+});
+
+test('the environment override beats --tier, and a bad override or flag is a usage error', () => {
+	assert.equal(select(['--tier', 'lean'], { env: { MEOWKIT_AUTOBUILD_MODE: 'FULL' } }).stdout, 'FULL');
+	assert.equal(select(['--tier', 'lean'], { env: { MEOWKIT_AUTOBUILD_MODE: 'fast' } }).code, 2);
+	const bogus = select(['--tier', 'bogus']);
+	assert.equal(bogus.code, 2);
+	assert.match(bogus.stderr, /minimal\|full\|lean/);
+	assert.match(bogus.stderr, /trivial\|standard\|complex/);
+	assert.equal(select(['--tier']).code, 2);
+});
+
+test('the model variables are read hint, then host, then vendor', () => {
+	const env = { MEOWKIT_MODEL_HINT: 'claude-haiku-4-5', CLAUDE_MODEL: 'claude-opus-5-5', ANTHROPIC_MODEL: 'claude-sonnet-5' };
+	for (const node of [true, false]) {
+		assert.equal(select([], { env, node }).stdout, 'MINIMAL');
+		assert.equal(select([], { env: { CLAUDE_MODEL: 'claude-opus-5-5', ANTHROPIC_MODEL: 'claude-haiku-4-5' }, node }).stdout, 'LEAN');
+		assert.equal(select([], { env: { ANTHROPIC_MODEL: 'claude-haiku-4-5' }, node }).stdout, 'MINIMAL');
+	}
+});
+
+// Today's answers at the version boundaries and for other vendors' ids. A change
+// to any of them is a change to the table and should be made on purpose.
+const PINNED = {
+	'claude-opus-4-5': 'FULL',
+	'claude-opus-4-5-20251101': 'FULL',
+	'claude-opus-4-6': 'LEAN',
+	'claude-opus-4-7': 'LEAN',
+	// Unlisted Opus ids fall back to FULL: a default, not a measured result.
+	'claude-opus-4-8': 'FULL',
+	'claude-opus-5': 'LEAN',
+	'claude-opus-5-5': 'LEAN',
+	'claude-fable-5-2': 'LEAN',
+	'claude-sonnet-4-5': 'FULL',
+	'claude-sonnet-5-5': 'FULL',
+	'claude-haiku-4-5': 'MINIMAL',
+	'claude-haiku-5-5': 'MINIMAL',
+	'anthropic/claude-opus-5-5': 'LEAN',
+	'us.anthropic.claude-opus-4-6-v1:0': 'LEAN',
+	'claude-opus-4-6@20250805': 'LEAN',
+	'openrouter/anthropic/claude-haiku-4-5': 'MINIMAL',
+	'gpt-6.2-astra': 'FULL',
+	'gemini-3.8-flash': 'FULL',
+	'glm-5.2': 'FULL',
+	'deepseek-v4-pro': 'FULL',
+	'qwen3-coder-480b': 'FULL',
+	'claude-unknown-1': 'FULL',
+};
+
+/** The id in lower, mixed (each segment capitalised) and upper case. */
+function cases(id) {
+	const mixed = id.replace(/(^|[-/.])([a-z])/g, (_m, sep, c) => sep + c.toUpperCase());
+	return [id, mixed, id.toUpperCase()];
+}
+
+test('an id gets the same density with and without node, in any letter case', () => {
+	const { lookup, MODEL_TIERS } = require('../lib/density-lookup.cjs');
+	const ids = [...new Set([...Object.keys(MODEL_TIERS), ...Object.keys(PINNED)])];
+	for (const id of ids) {
+		const expected = PINNED[id] ?? (lookup(id) || { density: 'FULL' }).density;
+		for (const cased of cases(id)) {
+			const withNode = select(['--model', cased]).stdout;
+			const withoutNode = select(['--model', cased], { node: false }).stdout;
+			assert.equal(withNode, expected, `with node, ${cased}`);
+			assert.equal(withoutNode, expected, `without node, ${cased}`);
+		}
+	}
+});
+
+test('other vendors stay FULL under --tier complex: only a listed id gets LEAN', () => {
+	for (const id of ['gpt-6.2-astra', 'gemini-3.8-flash', 'glm-5.2', 'deepseek-v4-pro', 'claude-opus-4-8']) {
+		for (const node of [true, false]) {
+			assert.equal(select(['--tier', 'complex', '--model', id], { node }).stdout, 'FULL', `${id}, node=${node}`);
+		}
+	}
+});
