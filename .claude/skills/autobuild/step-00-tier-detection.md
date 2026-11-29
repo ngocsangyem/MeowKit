@@ -6,7 +6,7 @@
 
 ## Do
 
-1. Resolve density. The override order and the model table are in `references/adaptive-density-matrix.md`; `scripts/density-select.sh` implements them (pass `--tier` through; `auto` means detect). An unknown model gets `FULL`. Record which source decided.
+1. Resolve density. The override order and the model table are in `references/adaptive-density-matrix.md`; `scripts/density-select.sh` implements them (pass `--tier` through: `minimal|full|lean` sets the density, `trivial|standard|complex` combines with the model, `auto` means detect). An unknown model gets `FULL` by default, not by evidence. Record which source decided: the env var, the flag, the model table, or `auto-fallback`.
 2. Capture the model id for the run report.
 
 For the run report. Use the same env var fallback chain as `density-select.sh` (POSIX parameter expansion, not echo trick):

@@ -59,7 +59,7 @@ It coexists with `mk:cook`: both plan with the user first and review the result 
 
 ## Constraints
 
-1. **Density adapts to the model.** the density matrix (`references/adaptive-density-matrix.md`) owns the table and the override order; `scripts/density-select.sh` implements it. An unknown model gets FULL. `MEOWKIT_AUTOBUILD_MODE` overrides detection.
+1. **Density adapts to the model.** the density matrix (`references/adaptive-density-matrix.md`) owns the table and the override order; `scripts/density-select.sh` implements it. A model the table does not list gets FULL by default. `MEOWKIT_AUTOBUILD_MODE` overrides detection.
 2. **Budget.** `scripts/budget-tracker.sh` warns, then blocks, then honours a cap: the lower of `--budget` and `budget.cap` from `.meowkit/config.yaml`. When it says block, the run halts even mid-iteration, because a runaway build costs more than an unfinished one. It is a stop signal the run must obey, not a host spending limit: it sees only spend recorded with `add`, a step whose cost the host did not report is `unknown`, and with a cap set an unknown amount pauses the run before its next spending step (`workflow.md`). Host or provider spending limits are the hard bound.
 3. **Wall-clock stop at 6 hours.** Past that, long runs drift; write the report and ask the user. Each step ends with a commit so a run can restart from where it stopped.
 4. **Iteration cap of 3 rounds** between generator and evaluator (`--max-iter`). A build that has not converged by then needs a person.

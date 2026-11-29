@@ -35,7 +35,7 @@ description: "Builds a green-field product unattended through a plan, contract, 
 
 | Flag | Meaning |
 |---|---|
-| `--tier auto\|full\|lean\|minimal` | Force a density. `MEOWKIT_AUTOBUILD_MODE` does the same through the environment |
+| `--tier auto\|full\|lean\|minimal` | Force a density (any letter case). `trivial\|standard\|complex` set the task tier instead. `MEOWKIT_AUTOBUILD_MODE` forces a density through the environment and wins over the flag |
 | `--max-iter N` | Generator and evaluator rounds before escalating. Default 3 |
 | `--budget USD` | Spend cap in USD, decimals allowed. The lower of this and `budget.cap` applies, and the run stops when confirmed spend passes it |
 | `--tdd` | Writes `.meowkit/state/tdd-mode`. The developer waits on the tester before each generator iteration |
@@ -58,8 +58,8 @@ description: "Builds a green-field product unattended through a plan, contract, 
 | Mode | Tier | Planner | Contract | Iterations |
 |---|---|---|---|---|
 | MINIMAL | TRIVIAL (Haiku) | Skipped (`--fast`) | Skipped | Skipped |
-| FULL | STANDARD (Sonnet), COMPLEX (Opus 4.5) | Required | Required | 1 to 3 rounds |
-| LEAN | COMPLEX (Opus 4.6 and later, Fable) | Required | Optional | 0 to 1 rounds |
+| FULL | STANDARD (Sonnet), COMPLEX (Opus 4.5, older and unlisted Opus ids such as 4.8) | Required | Required | 1 to 3 rounds |
+| LEAN | COMPLEX (Opus 4.6, Opus 4.7, Opus 5, Fable) | Required | Optional | 0 to 1 rounds |
 
 Density never skips the review of the diff or the verdict before shipping. The full matrix is `references/adaptive-density-matrix.md`.
 

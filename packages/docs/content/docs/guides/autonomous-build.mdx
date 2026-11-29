@@ -13,7 +13,7 @@ The run detects your model, picks how much scaffolding to use, writes a product-
 
 ## Before you start
 
-- Sonnet runs at FULL density, Opus 4.6 and later and Fable at LEAN. Haiku hands the task to `/mk:cook`.
+- Sonnet runs at FULL density; Opus 4.6, Opus 4.7, Opus 5 and Fable at LEAN; other Opus ids, such as Opus 4.8, at FULL. Haiku hands the task to `/mk:cook`. Any other model gets FULL by default. These are kit defaults, see [Adaptive density](/guide/adaptive-density).
 - Density is detected from the `model` field the host sends at session start. If your host does not send it, set `MEOWKIT_MODEL_HINT` (for example `opus-4-6`) or pass `--tier`.
 - Set a budget for long runs with `--budget 50`, or `budget.cap: 50` in `.meowkit/config.yaml`.
 - Run `mewkit doctor` first to check the install.
@@ -45,8 +45,8 @@ The evaluator drives the running build through a browser, `curl` or the CLI, and
 | Mode | Model | Planner | Contract | Iteration | Context reset |
 |---|---|---|---|---|---|
 | MINIMAL | Haiku | Skipped, runs `/mk:cook` | Skipped | Skipped | Skipped |
-| FULL | Sonnet, Opus 4.5 and older | Product-level | Required | 1 to 3 rounds | Optional (required on Opus 4.5) |
-| LEAN | Opus 4.6 and later, Fable | Product-level | Optional | 0 to 1 rounds | Skipped (auto-compaction) |
+| FULL | Sonnet, Opus 4.5 and older, unlisted Opus ids | Product-level | Required | 1 to 3 rounds | Optional (required on Opus 4.5) |
+| LEAN | Opus 4.6, Opus 4.7, Opus 5, Fable | Product-level | Optional | 0 to 1 rounds | Skipped (auto-compaction) |
 
 Override the detected density with `--tier` or an environment variable:
 
@@ -106,7 +106,7 @@ The verdict holds a score per rubric, a weighted overall score and a pointer to 
 
 ## When it goes wrong
 
-**Density is FULL but you are on Opus 4.6 or later.** Detection found no `model` field. Set `export MEOWKIT_MODEL_HINT=opus-4-6` and restart, or pass `--tier lean`. The run report shows `Source: auto-fallback` when the fallback fired.
+**Density is FULL but you are on a LEAN-row model (Opus 4.6, 4.7, Opus 5, Fable).** Detection found no `model` field. Set `export MEOWKIT_MODEL_HINT=opus-4-6` and restart, or pass `--tier lean`. The run report shows `Source: auto-fallback` when the fallback fired.
 
 **The run passed the budget.** Lower the cap with `--budget 30`, or shrink the product spec. Total work follows the planner's output more than anything else.
 

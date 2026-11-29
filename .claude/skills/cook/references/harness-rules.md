@@ -43,7 +43,7 @@ The harness iteration loop (generator ⇄ evaluator) is capped at 3 rounds by de
 
 The harness scaffolding density (`MINIMAL | FULL | LEAN`) is selected by `mk:scale-routing` based on the detected model tier and model id. The decision matrix is the single source of truth at `.claude/skills/autobuild/references/adaptive-density-matrix.md`.
 
-**WHY:** Dead-weight thesis — over-scaffolding degrades capable models.
+**WHY:** Each harness component encodes an assumption about what the model cannot do; one a model no longer needs costs time and money for no gain. The matrix marks which rows rest on a vendor observation and which are kit defaults.
 
 **Override:** `MEOWKIT_AUTOBUILD_MODE=MINIMAL|FULL|LEAN` overrides auto-detection and is logged.
 
