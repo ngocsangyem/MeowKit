@@ -76,7 +76,8 @@ test('ship check: a tsconfig.json with no local typescript is a named SKIP, and 
   const { project, env, calls } = setup();
   const r = withPath(env, () => runPreShipChecks(project, { files: ['src/a.ts'], rangeKnown: true }, { deadlineMs: 20000 }));
   assert.ok(r.stdout.includes('SKIP: typescript not installed locally'), r.stdout.join('\n'));
-  assert.equal(r.outcome, 'passed');
+  // Every check was skipped, so the run verified nothing.
+  assert.equal(r.outcome, 'not_checked');
   assert.deepEqual(calls(), []);
 });
 

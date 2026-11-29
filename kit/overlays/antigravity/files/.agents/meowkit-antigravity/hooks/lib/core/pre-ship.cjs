@@ -9,7 +9,8 @@
 // When one project carries the kit for more than one runtime, a host can reach two ship-check
 // hooks with one command; lib/ship-run-once.cjs makes the second report the first one's result.
 //
-// Outcomes: `passed`; `failed` (a check ran and reported a problem); `could_not_run` (a check
+// Outcomes: `passed`; `not_checked` (no check applied, so nothing was verified; exit 0, never
+// rendered as a pass); `failed` (a check ran and reported a problem); `could_not_run` (a check
 // gave no verdict, or this decision itself threw). Both blocking outcomes exit 2, and each shell
 // renders them in its host's form. The only way past a block is the host's own permission
 // prompt answered by a person: no command token and no environment variable skips a check, and

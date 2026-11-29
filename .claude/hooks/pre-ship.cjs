@@ -4,6 +4,10 @@
 // and `gh pr create|merge` trigger it (lib/ship-command.cjs), and everything else
 // passes through untouched. The decision lives in lib/core/pre-ship.cjs.
 //
+// A `not_checked` result (no check applied) is not a block: exit 0 with the reason as
+// PreToolUse `additionalContext`, because Claude Code shows a model neither stdout nor stderr
+// from a hook that exits 0, and the model must not take the silence for a verified ship.
+//
 // Two blocking answers, one per outcome:
 //   failed         a check ran and reported a problem: exit 2, the reason on stderr.
 //   could_not_run  no verdict (a crash, a missing tool, the deadline): the PreToolUse
@@ -84,6 +88,11 @@ async function main() {
   if (result.outcome === 'could_not_run') {
     write(process.stderr, result.stdout);
     askHuman(result.stderr);
+  }
+  if (result.outcome === 'not_checked') {
+    write(process.stderr, result.stdout);
+    process.stdout.write(`${JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: result.stderr.join('\n') } })}\n`);
+    process.exit(0);
   }
   write(process.stdout, result.stdout);
   write(process.stderr, result.stderr);
