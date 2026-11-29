@@ -40,6 +40,6 @@ For `minor` or `major`, update the affected docs in the same PR: `docs/project-c
 
 Tool output stays in context, so cap it at the source: `head_limit=50` for Glob; `head_limit=20` per Grep query; `offset` + `limit` on Read for files over 500 lines. Raise a limit only when the task needs more.
 
-For a check you report (build, test, lint, type-check), write its output to a temp file outside the repo and save its exit status at once; then show a bounded excerpt, delete the file, and report the saved status even if either step fails. A pipeline ending in `head` returns `head`'s status.
+For a check you report (build, test, lint, type-check), write its output to a file in `.meowkit/tmp/` (create it) and save its exit status at once; then show a bounded excerpt, delete the file, and report the saved status even if either step fails. A pipeline ending in `head` returns `head`'s status.
 
 Output also accumulates across turns: after a tool returns, keep the finding, not the raw output; re-running the tool retrieves it.
