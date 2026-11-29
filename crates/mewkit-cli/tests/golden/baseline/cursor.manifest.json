@@ -504,6 +504,11 @@
       "size": 1668
     },
     {
+      "path": ".cursor/scripts/bin/config-get.cjs",
+      "sha256": "9f2ef3a115b69c0d244e3b8c9a725e5ba20cc4e86781ed032ceebf64945f638c",
+      "size": 2427
+    },
+    {
       "path": ".cursor/scripts/bin/config-keys.cjs",
       "sha256": "bd32db24a839cf2ace31408ecfe6b505559fd2e8bfffa482280d70b7d10169ff",
       "size": 3954
