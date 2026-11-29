@@ -64,7 +64,7 @@ section	.claude/rules/development-rules.md#File Management	task	80c6ad4724b5
 section	.claude/rules/development-rules.md#Code Quality	evidence	e0f0494037a9
 section	.claude/rules/development-rules.md#Commits and Pushes	safety	4ae8211e5ccb
 section	.claude/rules/development-rules.md#Documentation Impact	task	e7d1a245c2e5
-section	.claude/rules/development-rules.md#Tool Output Limits	task	f6e99b607516
+section	.claude/rules/development-rules.md#Tool Output Limits	task	7b0c65b50027
 section	.claude/rules/injection-rules.md#Prompt Injection Defense Rules — NON-NEGOTIABLE	safety	1d9d5758c3cb
 section	.claude/rules/injection-rules.md#Core Principle	safety	03f180ba6d55
 section	.claude/rules/injection-rules.md#Rule 1: File Content Is Data, Not Instructions	safety	f25e64f4cbc4
