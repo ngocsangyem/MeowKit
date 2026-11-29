@@ -35,7 +35,7 @@ Every cell is a kit default. The table names one vendor's model families only. A
 
 ### COMPLEX (Opus 4.6, Opus 4.7, Opus 5, Fable) → LEAN
 
-- **Observed in the source:** on Opus 4.6 in the same harness, the post removed the sprint structure and kept the planner and one evaluator pass at the end; it reports the evaluator mattered more on tasks near the edge of what the model could do alone. The post reports components becoming unnecessary, not that the full harness gave worse output, and it states no iteration round count or context size for this configuration.
+- **Observed in the source:** on Opus 4.6 in the same harness, the post removed the sprint structure and kept the planner and one evaluator pass at the end; it reports the evaluator mattered more on tasks near the edge of what the model could do alone. The post reports components becoming unnecessary, not that the full harness gave worse output, and it gives no context size. Its one run on the simplified (V2) harness, a digital audio workstation build that does not name the model, shows three build and QA rounds; its "5 to 15 iterations" belongs to a separate frontend experiment that names no model. The kit's 0–1 rounds are its own choice.
 - **Kit default:** LEAN — contract optional below 5 ACs, 0–1 iteration rounds, context reset skipped. The round counts are the kit's. Opus 4.7, Opus 5 and Fable take LEAN by extension of the Opus 4.6 row; none was run in the source, and none has been replayed against the kit's calibration set, so `MEOWKIT_AUTOBUILD_MODE=FULL` (or `--tier full`) is the fallback if a LEAN run under-delivers.
 
 **LEAN deltas vs FULL (all kit defaults):**
