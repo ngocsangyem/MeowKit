@@ -143,15 +143,10 @@ describe("the per-run ledger", () => {
 			const { base, home } = sandbox();
 			const root = project(base, "P");
 			runMd(root, RUN, "7");
-			const results = await runTogether(
-				[
-					["add", "1", "a"],
-					["add", "2", "b"],
-					["check"],
-				],
-				root,
-				{ home, env: { MEOWKIT_RUN_ID: RUN } },
-			);
+			const results = await runTogether([["add", "1", "a"], ["add", "2", "b"], ["check"]], root, {
+				home,
+				env: { MEOWKIT_RUN_ID: RUN },
+			});
 			expect(results.map((r) => r.status)).toEqual([0, 0, 0]);
 			const lines = ledgerLines(root, RUN);
 			expect(lines.filter((l) => l.kind === "created")).toHaveLength(1);

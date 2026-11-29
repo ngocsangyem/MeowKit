@@ -367,6 +367,8 @@ fn each_install_selects_one_density_per_model_id_with_and_without_node() {
             !installed(&plan, "/density-lookup.cjs").is_empty(),
             "{name}: the shared density table is not installed"
         );
+        // Only unix adds the no-node PATH, so the list stays as built elsewhere.
+        #[cfg_attr(not(unix), allow(unused_mut))]
         let mut paths = vec![std::env::var_os("PATH").unwrap_or_default()];
         #[cfg(unix)]
         paths.push(no_node_path(dir.path()));

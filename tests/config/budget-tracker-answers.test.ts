@@ -106,7 +106,13 @@ describe("the recorded answer", () => {
 		run(["check", "--inherited", "set-aside", "--gaps", "next-gap"], root, { home, env });
 		const answers = ledgerLines(root, RUN).filter((l) => l.kind === "answer");
 		expect(answers).toHaveLength(2);
-		expect(answers[0]).toMatchObject({ inherited: "set-aside", applies_to_usd: 40, confirmed_usd: 2.5, unreported: 1, inherited_open: 1 });
+		expect(answers[0]).toMatchObject({
+			inherited: "set-aside",
+			applies_to_usd: 40,
+			confirmed_usd: 2.5,
+			unreported: 1,
+			inherited_open: 1,
+		});
 		expect(answers[1]).toMatchObject({ gaps: "next-gap", confirmed_usd: 2.5, unreported: 1, inherited_open: 1 });
 		for (const a of answers) expect(String(a.ts)).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
 	});

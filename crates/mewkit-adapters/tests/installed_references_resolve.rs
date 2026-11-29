@@ -62,10 +62,12 @@ fn occurrences(entry: &Value) -> usize {
 
 /// Keys found but not listed, keys listed but not found, and keys whose count
 /// differs from the listed occurrences, as `(key, found, listed)`.
+type Drift<'a> = (Vec<&'a Key>, Vec<&'a Key>, Vec<(&'a Key, usize, usize)>);
+
 fn compare<'a, T>(
     found: &'a BTreeMap<Key, (T, usize)>,
     listed: &'a BTreeMap<Key, Value>,
-) -> (Vec<&'a Key>, Vec<&'a Key>, Vec<(&'a Key, usize, usize)>) {
+) -> Drift<'a> {
     let new = found.keys().filter(|k| !listed.contains_key(*k)).collect();
     let fixed = listed.keys().filter(|k| !found.contains_key(*k)).collect();
     let recounted = found
