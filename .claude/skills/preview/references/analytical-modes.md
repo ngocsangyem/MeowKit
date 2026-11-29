@@ -109,7 +109,7 @@ test -s .meowkit/tmp/diff-scrubbed.patch || echo "empty scrubbed diff: stop"
 
 An empty patch means the diff or the scrub failed: stop and say so; never render the unscrubbed diff instead. Delete the patch once the page is written.
 
-The scrubber masks known key and token shapes (AWS, Anthropic, OpenAI, GitHub, GitLab, Slack, Stripe, JWT, private-key blocks, long `password=`/`token=` values, database URLs, emails). It does not mask internal hostnames, short secrets or every credential format, so the rendered page can still carry them: say so when you hand the page over.
+The scrubber masks known key and token shapes (AWS `AKIA…`, `sk-…` API keys, GitHub, GitLab, Slack, Stripe, JWT, private-key blocks, long `password=`/`token=` values, database URLs, emails). It does not mask internal hostnames, short secrets or every credential format, so the rendered page can still carry them: say so when you hand the page over.
 
 **HTML encoding:** all interpolated diff content must be HTML-entity-encoded per `references/html-design-rules.md` → "Topic-string encoding". A diff line containing `</textarea>` or unbalanced HTML must NOT break out of the surrounding `<pre>` block.
 
