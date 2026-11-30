@@ -5,6 +5,7 @@ mod support;
 
 use std::path::{Path, PathBuf};
 
+use mewkit_core::fsx::sha256_hex;
 use serde_json::{Value, json};
 use support::temp_home::TempHome;
 use support::{code, copy_tree, read, text, write, zip_tree};
@@ -46,6 +47,8 @@ struct Setup {
     env: TempHome,
     next: (PathBuf, String),
     path: &'static str,
+    /// The kit's model line the hand edit replaced.
+    kit_line: String,
     _scratch: tempfile::TempDir,
 }
 
@@ -87,6 +90,7 @@ fn setup(target: &str, extra: &str) -> Setup {
         env,
         next,
         path,
+        kit_line: line,
         _scratch: scratch,
     }
 }
@@ -141,4 +145,70 @@ fn force_takes_the_kit_file_and_uninstall_keeps_a_hand_edited_one() {
         s.env.project().join(s.path).is_file(),
         "uninstall removed a hand-edited agent file"
     );
+}
+
+#[test]
+fn with_no_previous_kit_in_the_cache_a_hand_edited_file_is_kept_whole() {
+    let s = setup("claude-code", "");
+    let cache = s.env.project().join(".meowkit/cache/kits");
+    assert!(
+        cache.is_dir(),
+        "the previous kit was not cached at {}",
+        cache.display()
+    );
+    std::fs::remove_dir_all(&cache).unwrap();
+    let before = read(&s.env.project(), s.path);
+    let out = with_archive(&s.env, &s.next, &["upgrade", "--target", "claude-code"]);
+    assert_eq!(code(&out), 6, "{}", text(&out));
+    assert_eq!(read(&s.env.project(), s.path), before);
+}
+
+#[test]
+fn after_adopt_upgrade_treats_the_file_as_clean() {
+    let s = setup("claude-code", "");
+    let out = s.env.mewkit(&[
+        "agents",
+        "model",
+        "adopt",
+        "tester",
+        "--target",
+        "claude-code",
+    ]);
+    assert_eq!(code(&out), 0, "adopt: {}", text(&out));
+    let out = with_archive(&s.env, &s.next, &["upgrade", "--target", "claude-code"]);
+    // Exit 6 is the kit's own config.yaml, which adopt edited; the agent file
+    // is upgraded as an ordinary clean file.
+    assert!(matches!(code(&out), 0 | 6), "{}", text(&out));
+    let report = text(&out);
+    assert!(!report.contains(&format!("kept {}", s.path)), "{report}");
+    assert!(!report.contains("model `hand-model` kept"), "{report}");
+    let file = read(&s.env.project(), s.path);
+    assert!(file.contains(NEW_PROMPT), "{file}");
+    assert!(file.lines().any(|l| l == "model: hand-model"), "{file}");
+    // The model now comes from the config, so the index records the disk bytes.
+    assert_eq!(recorded(&s), sha256_hex(file.as_bytes()));
+}
+
+#[test]
+fn after_a_merge_the_index_records_the_kit_bytes_not_the_hand_model() {
+    let s = setup("claude-code", "");
+    let out = with_archive(&s.env, &s.next, &["upgrade", "--target", "claude-code"]);
+    assert_eq!(code(&out), 0, "{}", text(&out));
+    let disk = read(&s.env.project(), s.path);
+    let kit = disk.replacen("model: hand-model", &s.kit_line, 1);
+    assert_ne!(disk, kit);
+    assert_eq!(recorded(&s), sha256_hex(kit.as_bytes()));
+}
+
+/// The hash the claude-code ownership index records for the tester file.
+fn recorded(s: &Setup) -> String {
+    let index = s
+        .env
+        .project()
+        .join(".meowkit/state/ownership/claude-code.json");
+    let doc: Value = serde_json::from_str(&std::fs::read_to_string(index).unwrap()).unwrap();
+    doc["paths"][s.path]
+        .as_str()
+        .unwrap_or_else(|| panic!("no index entry for {}: {doc}", s.path))
+        .to_owned()
 }

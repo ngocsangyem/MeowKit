@@ -91,14 +91,20 @@ pub fn masked(runtime: Runtime, text: &str) -> String {
 }
 
 /// `into` with its model field replaced by `from`'s, line for line: how an
-/// upgrade carries a hand-edited model into the new kit's file. `None` when
-/// `into` has no place for the field (a markdown file with no frontmatter).
+/// upgrade carries a hand-edited model into the new kit's file. The carried
+/// lines take `into`'s line ending, so a CRLF disk file never leaves mixed
+/// endings in an LF kit file (or the reverse). `None` when `into` has no
+/// place for the field (a markdown file with no frontmatter).
 pub fn carry_model(runtime: Runtime, from: &str, into: &str) -> Option<String> {
-    let carried: Vec<&str> = {
+    let eol = if into.contains("\r\n") { "\r\n" } else { "\n" };
+    let carried: Vec<String> = {
         let lines: Vec<&str> = from.split_inclusive('\n').collect();
         model_lines(runtime, from)
             .into_iter()
-            .map(|i| lines[i])
+            .map(|i| {
+                let bare = lines[i].trim_end_matches('\n').trim_end_matches('\r');
+                format!("{bare}{eol}")
+            })
             .collect()
     };
     let mut lines: Vec<&str> = into.split_inclusive('\n').collect();
@@ -121,7 +127,7 @@ pub fn carry_model(runtime: Runtime, from: &str, into: &str) -> Option<String> {
         lines.remove(i);
     }
     let at = at.min(lines.len());
-    for (k, line) in carried.into_iter().enumerate() {
+    for (k, line) in carried.iter().enumerate() {
         lines.insert(at + k, line);
     }
     Some(lines.concat())
@@ -191,6 +197,18 @@ mod tests {
             carry_model(Runtime::Omp, &md_mine, "no frontmatter\n"),
             None
         );
+    }
+
+    #[test]
+    fn a_carried_model_line_takes_the_target_files_line_ending() {
+        let mine_crlf = MD.replace("\"@smol\"", "opus").replace('\n', "\r\n");
+        let new_lf = MD.replace("name: t", "name: t2");
+        let out = carry_model(Runtime::Cursor, &mine_crlf, &new_lf).unwrap();
+        assert_eq!(out, new_lf.replace("\"@smol\"", "opus"));
+        let mine_lf = TOML.replace("gpt-6-luna", "gpt-mine");
+        let new_crlf = TOML.replace('\n', "\r\n");
+        let out = carry_model(Runtime::Codex, &mine_lf, &new_crlf).unwrap();
+        assert_eq!(out, new_crlf.replace("gpt-6-luna", "gpt-mine"));
     }
 
     #[test]

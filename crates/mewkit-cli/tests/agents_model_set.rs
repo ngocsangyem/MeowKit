@@ -241,3 +241,91 @@ fn a_retry_with_yes_writes_the_files_a_stopped_apply_left() {
         "model: opus"
     ));
 }
+
+const USER_SET: [&str; 9] = [
+    "agents", "model", "set", "tester", "--target", "codex", "--model", "gpt-mine", "--scope",
+];
+
+#[cfg(unix)]
+fn mode(path: &std::path::Path) -> u32 {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::metadata(path).unwrap().permissions().mode() & 0o777
+}
+
+#[cfg(unix)]
+#[test]
+fn a_project_config_keeps_its_mode_and_a_new_user_dir_is_private() {
+    use std::os::unix::fs::PermissionsExt;
+    let env = installed("codex");
+    let project = env.project().join(".meowkit/config.yaml");
+    write(&env.project(), ".meowkit/config.yaml", "# mine\n");
+    std::fs::set_permissions(&project, std::fs::Permissions::from_mode(0o640)).unwrap();
+    let mut args = USER_SET.to_vec();
+    args.push("project");
+    let out = env.with_kit(&args);
+    assert_eq!(code(&out), 0, "{}", text(&out));
+    assert!(
+        config(&env).contains("tester: gpt-mine"),
+        "{}",
+        config(&env)
+    );
+    assert_eq!(mode(&project), 0o640);
+
+    let dir = env.home().join(".meowkit");
+    assert!(
+        !dir.exists(),
+        "the test needs a home with no ~/.meowkit yet"
+    );
+    let mut args = USER_SET.to_vec();
+    args.push("user");
+    let out = env.with_kit(&args);
+    assert_eq!(code(&out), 0, "{}", text(&out));
+    assert_eq!(mode(&dir), 0o700);
+    assert_eq!(mode(&dir.join("config.yaml")), 0o600);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_symlinked_user_config_is_written_through_to_its_target() {
+    let env = installed("codex");
+    let dotfiles = env.home().join("dotfiles");
+    std::fs::create_dir_all(&dotfiles).unwrap();
+    std::fs::write(dotfiles.join("meowkit.yaml"), "# managed\n").unwrap();
+    std::fs::create_dir_all(env.home().join(".meowkit")).unwrap();
+    let link = env.home().join(".meowkit/config.yaml");
+    std::os::unix::fs::symlink("../dotfiles/meowkit.yaml", &link).unwrap();
+    let mut args = USER_SET.to_vec();
+    args.push("user");
+    let out = env.with_kit(&args);
+    assert_eq!(code(&out), 0, "{}", text(&out));
+    assert!(
+        std::fs::symlink_metadata(&link)
+            .unwrap()
+            .file_type()
+            .is_symlink()
+    );
+    let target = std::fs::read_to_string(dotfiles.join("meowkit.yaml")).unwrap();
+    assert!(target.starts_with("# managed\n"), "{target}");
+    assert!(target.contains("  tester: gpt-mine\n"), "{target}");
+}
+
+#[test]
+fn a_user_config_write_waits_for_the_lock_beside_that_config() {
+    let env = installed("codex");
+    let lock = env.home().join(".meowkit/config.lock");
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    let held = mewkit_core::lock::ScopeLock::acquire(&lock).unwrap();
+    let mut args = USER_SET.to_vec();
+    args.push("user");
+    let out = env.with_kit(&args);
+    assert_eq!(code(&out), 1, "{}", text(&out));
+    assert!(
+        text(&out).contains("another mewkit run holds"),
+        "{}",
+        text(&out)
+    );
+    assert!(!env.home().join(".meowkit/config.yaml").exists());
+    drop(held);
+    let out = env.with_kit(&args);
+    assert_eq!(code(&out), 0, "{}", text(&out));
+}

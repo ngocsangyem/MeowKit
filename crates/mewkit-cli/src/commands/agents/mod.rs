@@ -4,6 +4,7 @@
 //! The long help of each verb is the reference an agent reads (it generates
 //! `.claude/skills/help/references/cli.md`), so it carries the judgement: when
 //! `apply` replaces a file, what `edited` means, which config wins.
+mod config_file_write;
 mod model_adopt;
 mod model_apply;
 mod model_explain;

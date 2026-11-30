@@ -17,11 +17,11 @@ use mewkit_core::config::{
     ConfigScope, home_dir, load_config_source, observer_names, project_config_path,
     user_config_path,
 };
-use mewkit_core::fsx::{RelPath, atomic_write};
+use mewkit_core::fsx::RelPath;
 use mewkit_core::layout::Layout;
-use mewkit_core::lock::ScopeLock;
 
 use super::super::emitter_for;
+use super::config_file_write::{take_locks, write_config};
 use super::model_apply::{ApplyRun, apply};
 use super::model_rows::{installed_targets, survey};
 use super::{ConfigLevel, Scope};
@@ -116,6 +116,14 @@ pub fn run(edit: &Edit) -> Result<u8, Failure> {
     }
 
     let (file, config_scope) = config_file(&place, level)?;
+    let exec = place.exec_scope(emitter_for(runtime)?);
+    // Read, edit and write under the locks, so a concurrent write in between
+    // is never lost. A dry run writes nothing and takes none.
+    let locks = if edit.dry_run {
+        Vec::new()
+    } else {
+        take_locks(&exec.lock_file.under(&exec.root), level, &file)?
+    };
     let text = match std::fs::read_to_string(&file) {
         Ok(text) => text,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
@@ -174,9 +182,6 @@ pub fn run(edit: &Edit) -> Result<u8, Failure> {
             return Ok(OK);
         }
 
-        let exec = place.exec_scope(emitter_for(runtime)?);
-        let lock = ScopeLock::acquire(&exec.lock_file.under(&exec.root))
-            .map_err(|e| Failure::failed(e.to_string()))?;
         let dir = file
             .parent()
             .map(std::path::Path::to_path_buf)
@@ -188,15 +193,14 @@ pub fn run(edit: &Edit) -> Result<u8, Failure> {
             &exec.backups_dir.under(&exec.root),
         )
         .map_err(|e| Failure::failed(format!("cannot back up {}: {e}", file.display())))?;
-        let mode = (level == ConfigLevel::User).then_some(0o600);
-        atomic_write(&file, new.as_bytes(), mode)
-            .map_err(|e| Failure::failed(format!("cannot write {}: {e}", file.display())))?;
-        drop(lock);
+        write_config(&file, level, &new)?;
         let backup_note = saved
             .map(|d| format!("; backup in {}", d.display()))
             .unwrap_or_default();
         eprintln!("wrote {what} to {}{committed}{backup_note}", file.display());
     }
+    // `apply` takes the scope lock itself.
+    drop(locks);
 
     // Re-read with the new config: which agents it concerns, and who decides them.
     let surveys = survey(&place, &[runtime], &edit.scope.kit)?;
