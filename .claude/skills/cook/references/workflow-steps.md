@@ -132,7 +132,7 @@ Auto mode, after an explicit close request: loop to Phase 2 while plan phases re
 
 ## Workflow Evidence Index (traceability only)
 
-Contract: `.claude/skills/cook/references/workflow-evidence-rules.md`. Fill one `tasks/plans/<plan>/reports/evidence/workflow-evidence.json` from outputs that already exist; it adds no agent work, carries no score and decides nothing. Store pointers and summaries, not raw logs; scrub secrets and PII.
+Contract: `references/workflow-evidence-rules.md`. Fill one `tasks/plans/<plan>/reports/evidence/workflow-evidence.json` from outputs that already exist; it adds no agent work, carries no score and decides nothing. Store pointers and summaries, not raw logs; scrub secrets and PII.
 
 | Phase | Evidence fields |
 |---|---|

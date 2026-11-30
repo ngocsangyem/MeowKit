@@ -50,7 +50,7 @@ those checks disagree, the checks are authoritative and the prose is the bug.
 
 - Fires ONLY on an explicit `--advice` flag on a skill that documents support.
 - NEVER from SessionStart / Stop / any hook. Hooks may not invoke agents
-  (`.claude/skills/cook/references/post-phase-delegation.md` Rule 7).
+  (`references/post-phase-delegation.md` Rule 7).
 - NEVER auto-enabled by a mode, tier, risk flag, score, or failure count.
 - Orchestrated child jobs never self-supervise: a supervised parent does not hand
   `--advice` to the children it spawns.
@@ -185,7 +185,7 @@ a transcript, auto-memory, or a new supervisor store.
 - Pointer placement: an active durable task gets an `evidenceRef`; a plan/run
   artifact gets a pointer; a one-off run keeps only the local dossier and has no
   automatic cross-session resume guarantee. **Never invent an active task**
-  (`.claude/skills/cook/references/task-state-emission.md` Rule 1).
+  (`references/task-state-emission.md` Rule 1).
 
 A state or write failure disables supervision for that run, emits the exact
 degraded notice, and lets the ordinary unsupervised workflow continue — but no

@@ -43,10 +43,12 @@ readHookInput().then((input) => {
   if (typeof filePath !== 'string' || !filePath) allow();
 
   const absolute = path.resolve(input.cwd || process.cwd(), filePath);
-  // Collapse repeated separators and a trailing one so the directory node itself
-  // compares equal to its own boundary.
-  const target = absolute.replace(/\/+/g, '/').replace(/\/$/, '');
-  const limit = boundary.replace(/\/$/, '');
+  // One separator style (path.resolve yields backslashes on Windows), repeated
+  // separators collapsed and a trailing one dropped, so the directory node
+  // itself compares equal to its own boundary.
+  const normal = (p) => p.replace(/[\\/]+/g, '/').replace(/\/$/, '');
+  const target = normal(absolute);
+  const limit = normal(boundary);
 
   if (target === limit || target.startsWith(`${limit}/`)) allow();
 

@@ -1223,7 +1223,7 @@
       "title": "mk:cook",
       "description": "Implements one feature or plan end to end. NOT for mk:autobuild.",
       "sourcePath": "skills/cook/SKILL.md",
-      "sourceHash": "5c84e753c08fea861b80d0d1f917fe84d62d4943ffc35f785f920db63c059be5",
+      "sourceHash": "b85d86d8a9ff04b27a8c17cda27461f73d7d64eaa0a081fa3cd8bbee244df8c6",
       "aliases": [],
       "owner": "lifecycle",
       "phase": null,
