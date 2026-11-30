@@ -19,3 +19,6 @@
 .claude/skills/tech-graph/references/style-6-claude-official.md # Provider-branded design style name
 .claude/skills/tech-graph/references/style-diagram-matrix.md # Provider-branded design style name
 .claude/skills/help/references/cli.md # Generated CLI reference; reproduces the command help text, which names the product
+.claude/skills/careful/SKILL.md # Names the one host that registers its skill-scoped hook; the link keeps the name on other runtimes' installs
+.claude/skills/freeze/SKILL.md # Names the one host that registers its skill-scoped hook; the link keeps the name on other runtimes' installs
+.claude/skills/investigate/SKILL.md # Names the one host that registers its skill-scoped hook; the link keeps the name on other runtimes' installs
