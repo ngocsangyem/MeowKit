@@ -74,7 +74,9 @@ pub fn spec(runtime: Runtime, placement: Option<&Placement>) -> &'static Spec {
 
 /// Every file of the tree and the `AGENTS.md` block, as `spec` projects them.
 pub fn plan(req: &EmitRequest<'_>, spec: &'static Spec) -> Result<Plan, EmitError> {
-    let kit = ProjectedKit::open(&req.kit.dir, spec)?;
+    // The shared prompts are read by several runtimes; a model is written
+    // only into each runtime's own definition file.
+    let kit = ProjectedKit::open(&req.kit.dir, spec, &crate::agent_models::NO_AGENT_MODELS)?;
     let chosen = kit.select(req.packs, req.disabled)?;
     let mut plan = Plan::default();
     for f in &kit.files {

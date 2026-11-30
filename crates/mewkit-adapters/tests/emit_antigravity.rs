@@ -139,6 +139,7 @@ fn it_writes_the_bytes_codex_writes_into_the_tree_they_share() {
     let placement = resolve(table(), &set);
     let req = EmitRequest {
         placement: Some(&placement),
+        agent_models: &mewkit_adapters::agent_models::NO_AGENT_MODELS,
         ..request(&kit, &p.scope, &[], &[])
     };
     let codex = Codex.prepare(&req).unwrap();
@@ -336,6 +337,7 @@ fn beside_pi_it_writes_the_guard_pi_runs() {
     let placement = resolve(table(), &set);
     let req = EmitRequest {
         placement: Some(&placement),
+        agent_models: &mewkit_adapters::agent_models::NO_AGENT_MODELS,
         ..request(&kit, &p.scope, &[], &[])
     };
     let plan = Antigravity.prepare(&req).unwrap();

@@ -155,6 +155,69 @@
 				}
 			},
 			"additionalProperties": false
+		},
+		"claudeCodeModels": {
+			"type": "object",
+			"propertyNames": {
+				"pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+			},
+			"additionalProperties": {
+				"type": "string"
+			}
+		},
+		"codexModels": {
+			"type": "object",
+			"propertyNames": {
+				"pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+			},
+			"additionalProperties": {
+				"type": "string"
+			}
+		},
+		"cursorModels": {
+			"type": "object",
+			"propertyNames": {
+				"pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+			},
+			"additionalProperties": {
+				"type": "string"
+			}
+		},
+		"ompModels": {
+			"type": "object",
+			"propertyNames": {
+				"pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+			},
+			"additionalProperties": {
+				"type": "string"
+			}
+		},
+		"antigravityModels": {
+			"type": "object",
+			"propertyNames": {
+				"pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+			},
+			"additionalProperties": {
+				"type": "string"
+			}
+		},
+		"grokModels": {
+			"type": "object",
+			"propertyNames": {
+				"pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+			},
+			"additionalProperties": {
+				"type": "string"
+			}
+		},
+		"piModels": {
+			"type": "object",
+			"propertyNames": {
+				"pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+			},
+			"additionalProperties": {
+				"type": "string"
+			}
 		}
 	},
 	"additionalProperties": false

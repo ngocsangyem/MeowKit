@@ -51,6 +51,7 @@ pub fn request<'a>(
         fresh: false,
         other_scope: None,
         placement: None,
+        agent_models: &mewkit_adapters::agent_models::NO_AGENT_MODELS,
     }
 }
 

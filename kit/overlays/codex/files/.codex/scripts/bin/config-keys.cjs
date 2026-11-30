@@ -92,6 +92,38 @@ function observerNames(root) {
   return [...names].sort();
 }
 
+/**
+ * Per-runtime model sections. A child key is a tier or an agent name, so it is
+ * not a fixed list: any key-shaped child holding a string is legal, and what
+ * the value means is decided at projection time. Grok and Pi have no model
+ * field; their sections exist so a key there is reported, not refused.
+ * `codexEfforts` and `ompEfforts` are reserved for a later effort family.
+ */
+const MODEL_SECTIONS = [
+  'claudeCodeModels',
+  'codexModels',
+  'cursorModels',
+  'ompModels',
+  'antigravityModels',
+  'grokModels',
+  'piModels',
+];
+const MODEL_CHILD = /^[A-Za-z][A-Za-z0-9_-]*$/;
+
+/** `{ type: 'string' }` for `<model section>.<child>`, else undefined. */
+function modelSectionSpec(key) {
+  const dot = key.indexOf('.');
+  if (dot < 0) return undefined;
+  const section = key.slice(0, dot);
+  const child = key.slice(dot + 1);
+  return MODEL_SECTIONS.includes(section) && MODEL_CHILD.test(child) ? { type: 'string' } : undefined;
+}
+
+/** The spec of `key` among `keys` (from knownKeys), or as a model-section child. */
+function specFor(keys, key) {
+  return Object.hasOwn(keys, key) ? keys[key] : modelSectionSpec(key);
+}
+
 /** Every legal key: scalar keys, user-only keys, one toggle per observer. */
 function knownKeys(root) {
   const keys = { ...SCALAR_KEYS, ...USER_ONLY_KEYS };
@@ -109,4 +141,6 @@ module.exports = {
   isUserOnlyKey,
   observerNames,
   knownKeys,
+  MODEL_SECTIONS,
+  specFor,
 };

@@ -244,6 +244,7 @@ pub fn run(args: &InitArgs) -> Result<u8, Failure> {
             index,
             hashes,
             merge_base: None,
+            agent_merges: Default::default(),
         });
     }
     let outcomes = run_jobs(

@@ -30,6 +30,7 @@ fn touched(runtime: Runtime, placement: &Placement, scope: &Scope) -> BTreeSet<S
     let kit = kit();
     let req = EmitRequest {
         placement: Some(placement),
+        agent_models: &mewkit_adapters::agent_models::NO_AGENT_MODELS,
         ..request(&kit, scope, &[], &[])
     };
     let plan = emitter(runtime).unwrap().prepare(&req).unwrap();

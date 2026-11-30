@@ -1,5 +1,7 @@
 //! The lifecycle commands, and the pieces they share.
 pub mod advice;
+pub mod agent_model_upgrade;
+pub mod agents;
 pub mod backups;
 pub mod budget;
 pub mod capabilities;
@@ -166,7 +168,10 @@ fn prepare_for(
         ScopeKind::Global => None,
     };
     let disabled = crate::skill_selection::disabled(place, kit, packs)?;
-    Ok(e.prepare(&EmitRequest {
+    let agents = mewkit_adapters::agent_models::kit_agents(&kit.dir)?;
+    let configs = crate::agent_model_plan::load_configs(place);
+    let models = crate::agent_model_plan::plan_for(e.target(), &agents, &configs);
+    let mut plan = e.prepare(&EmitRequest {
         kit,
         scope: &place.scope,
         packs,
@@ -174,7 +179,10 @@ fn prepare_for(
         fresh: false,
         other_scope: other.as_ref(),
         placement: placement.as_ref(),
-    })?)
+        agent_models: &models.models,
+    })?;
+    plan.notices.extend(models.warnings);
+    Ok(plan)
 }
 
 /// What `kit` installs at each path, by path.
@@ -207,6 +215,9 @@ pub struct Job {
     /// base for merging the user's edits (empty when that kit is not in the
     /// cache). `None` for every other command: nothing is merged.
     pub merge_base: Option<BTreeMap<String, Vec<u8>>>,
+    /// For an upgrade: agent files whose hand-edited model is carried into
+    /// the new kit's file (`agent_model_upgrade`). Empty for every other command.
+    pub agent_merges: Merges,
 }
 
 /// Apply every job in order and print the outcomes. When one fails, the
@@ -243,12 +254,20 @@ pub fn run_jobs(
         let merged = job.merge_base.as_ref().filter(|_| !opts.force).map(|base| {
             skill_store::upgrade_merge::plan(place, job.e.target(), &job.plan, &job.index, base)
         });
+        let mut merges = merged
+            .as_ref()
+            .map(|m| m.merges.clone())
+            .unwrap_or_default();
+        // `--force` takes the kit's file, so no hand-edited model is carried.
+        if !opts.force {
+            merges.extend(std::mem::take(&mut job.agent_merges));
+        }
         let report = execute_merging(
             &job.plan,
             &place.exec_scope(job.e),
             &mut job.index,
             &|p: &RelPath| hashes.get(p.as_str()).cloned(),
-            merged.as_ref().map_or(&Merges::new(), |m| &m.merges),
+            &merges,
             opts,
         );
         match report {

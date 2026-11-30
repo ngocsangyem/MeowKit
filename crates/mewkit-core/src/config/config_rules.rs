@@ -10,7 +10,8 @@
 //! because "invalid config" tells a user nothing they can act on.
 use super::config_values::{ConfigValue, ConfigValues};
 use super::schema::{
-    ValueKind, forbidden_namespace, is_user_only_key, known_keys, protected_hook, state_only_key,
+    ValueKind, forbidden_namespace, is_user_only_key, known_keys, protected_hook, spec_for,
+    state_only_key,
 };
 use super::yaml_grammar::SCHEMA_KEY;
 use crate::path_shape::is_absolute_path;
@@ -217,7 +218,7 @@ pub fn apply_rules(
             );
         }
 
-        let Some((_, spec)) = keys.iter().find(|(known, _)| known == key) else {
+        let Some(spec) = spec_for(&keys, key) else {
             return reject(
                 "unknown-key",
                 key,

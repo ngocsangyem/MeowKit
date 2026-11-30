@@ -230,3 +230,28 @@ test('the shared fixture syncs to the same bytes as `mewkit plan sync`', () => {
   }
   assert.equal(sync.syncPlan(dir).changes.length, 0, 'a second run changes nothing');
 });
+
+test('a tool call that edits a plan file syncs that plan before the next call', () => {
+  const root = tempDir('plan-sync-post-');
+  const dir = makePlan(root, '261130-y', [['a', 'pending', [true, true]], ['b', 'pending', [false]]]);
+  const file = path.join(dir, 'phase-01-a.md');
+  const edit = stopHandler({ root, event: 'PostToolUse', tool_name: 'Edit', tool_input: { file_path: file } });
+  assert.match(JSON.parse(edit.stdout).systemMessage, /261130-y phase-01 → completed/);
+  assert.match(read(file), /^status: completed$/m);
+  // Already synced: nothing to say, and no archive hint mid-turn.
+  assert.equal(stopHandler({ root, event: 'PostToolUse', tool_name: 'Edit', tool_input: { file_path: file } }), null);
+});
+
+test('a Bash command names a plan file, or runs inside a plan, to trigger the sync', () => {
+  const root = tempDir('plan-sync-bash-');
+  const t = (command, cwd = root) => stopHandler.touched({ root, cwd, event: 'PostToolUse', tool_name: 'Bash', tool_input: { command } });
+  assert.equal(t("python3 - <<'X'\np='tasks/plans/x/phase-01-a.md'\nX"), 'scan');
+  assert.equal(t('sed -i "" s/a/b/ phase-02-b.md'), 'scan');
+  assert.equal(t('ls', path.join(root, 'tasks/plans/x')), 'scan');
+  assert.equal(t('cargo test -p mewkit-cli'), null);
+  const e = (file_path) => stopHandler.touched({ root, cwd: root, event: 'PostToolUse', tool_name: 'Write', tool_input: { file_path } });
+  assert.equal(e('src/plan.md'), null);
+  assert.equal(e('tasks/plans/archive/plan.md'), null);
+  assert.equal(e('tasks/plans/x/research/notes.md'), null);
+  assert.equal(e('tasks/plans/x/plan.md'), path.join(root, 'tasks/plans/x'));
+});

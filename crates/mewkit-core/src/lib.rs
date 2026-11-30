@@ -6,6 +6,8 @@
 
 pub mod adopt;
 pub mod advice;
+pub mod agent_model_resolution;
+pub mod agent_model_status;
 pub mod backup;
 pub mod baseline;
 pub mod budget;

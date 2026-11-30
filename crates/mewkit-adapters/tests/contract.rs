@@ -87,6 +87,7 @@ fn a_stub_emitter_installs_and_strips_through_the_executor() {
         fresh: false,
         other_scope: None,
         placement: None,
+        agent_models: &mewkit_adapters::agent_models::NO_AGENT_MODELS,
     };
     let plan = Stub.prepare(&req).unwrap();
     let mut index = OwnershipIndex::new(&kit.version, "1", kit.origin);

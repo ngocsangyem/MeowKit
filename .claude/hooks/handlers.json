@@ -11,11 +11,13 @@
     { "event": "PostToolUse", "matcher": "Edit|Write", "handler": "./handlers/auto-checkpoint.cjs", "toggleKey": "auto-checkpoint" },
     { "event": "PostToolUse", "matcher": "Edit|Write", "handler": "./handlers/learning-observer.cjs", "toggleKey": "learning-observer" },
     { "event": "PostToolUse", "matcher": "Edit|Write", "handler": "./handlers/post-write.cjs", "toggleKey": "post-write" },
+    { "event": "PostToolUse", "matcher": "Edit|Write", "handler": "./handlers/plan-state-sync.cjs", "toggleKey": "plan-state-sync" },
 
     { "event": "PostToolUse", "matcher": "Bash", "handler": "./handlers/budget-tracker.cjs", "toggleKey": "budget-tracker" },
     { "event": "PostToolUse", "matcher": "Bash", "handler": "./handlers/review-evidence-tag.cjs", "toggleKey": "review-evidence-tag" },
     { "event": "PostToolUse", "matcher": "Bash", "handler": "./handlers/verification-evidence.cjs", "toggleKey": "verification-evidence" },
     { "event": "PostToolUse", "matcher": "Bash", "handler": "./handlers/host-pressure.cjs", "toggleKey": "host-pressure" },
+    { "event": "PostToolUse", "matcher": "Bash", "handler": "./handlers/plan-state-sync.cjs", "toggleKey": "plan-state-sync" },
 
     { "event": "Stop", "handler": "./handlers/checkpoint-writer.cjs", "toggleKey": "checkpoint-writer" },
     { "event": "Stop", "handler": "./handlers/post-session.cjs", "toggleKey": "post-session" },

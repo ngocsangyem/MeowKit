@@ -46,6 +46,7 @@ mewkit skill	-	command-line verb
 mewkit pack	-	command-line verb
 mewkit capabilities	-	command-line verb
 mewkit backups	-	command-line verb
+mewkit agents	-	command-line verb
 mewkit host	-	command-line verb
 `mewkit`	-	the command-line tool's name as a command
 `mewkit <command>	-	the command-line usage pattern

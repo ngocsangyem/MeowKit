@@ -18,6 +18,7 @@ fn plan_among(emitter: &dyn Emitter, kit: &Kit, scope: &Scope, set: &[Runtime]) 
     let placement = resolve(table(), set);
     let req = EmitRequest {
         placement: Some(&placement),
+        agent_models: &mewkit_adapters::agent_models::NO_AGENT_MODELS,
         ..request(kit, scope, &[], &[])
     };
     emitter.prepare(&req).unwrap()

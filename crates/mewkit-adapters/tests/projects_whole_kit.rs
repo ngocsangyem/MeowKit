@@ -14,7 +14,13 @@ fn repo() -> PathBuf {
 
 fn whole_kit(runtime: &str, target: &Target) {
     let overlay = Overlay::read(&repo().join("kit/overlays").join(runtime)).unwrap();
-    let tree = project_tree(&repo().join(".claude"), &overlay, target).unwrap();
+    let tree = project_tree(
+        &repo().join(".claude"),
+        &overlay,
+        target,
+        &mewkit_adapters::agent_models::NO_AGENT_MODELS,
+    )
+    .unwrap();
     let skills = tree.keys().filter(|p| p.ends_with("/SKILL.md")).count();
     let agents = format!("{}/agents/", target.host_dir);
     let agents = tree.keys().filter(|p| p.starts_with(&agents)).count();

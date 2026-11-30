@@ -49,7 +49,7 @@ Source: prompt-crafting-for-different-models.md — Model Selection Strategy tab
 
 ## Agent `model:` Pins
 
-An agent's `model:` frontmatter follows its tier in the table above. Pins are not changed per task; the tier declared for a task picks which agent runs, not which model that agent uses.
+An agent's `model:` frontmatter follows its tier in the table above. Pins are not changed per task; the tier declared for a task picks which agent runs, not which model that agent uses. A user who wants an agent or a whole tier on another model for one runtime sets it in the config's per-runtime model section (`codexModels:` and the others) and runs `mewkit agents model apply`; `mewkit agents model list` shows what each agent runs on and why (`.claude/skills/help/references/cli.md`).
 
 | Agent tier | `model:` value | Agents |
 | --- | --- | --- |

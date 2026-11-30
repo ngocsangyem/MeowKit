@@ -82,6 +82,13 @@ fn every_surface_key_has_a_stub_and_nothing_else_does() {
         .map(|(key, _)| key)
         .filter(|key| !crate::config::is_user_only_key(key))
         .collect();
+    // The model sections take any agent name, so the stub shows one worked
+    // example per runtime that has a model field instead of every key.
+    expected.extend(
+        crate::config::agent_model_sections::SECTION_EXAMPLES
+            .iter()
+            .map(|(section, key, _)| format!("{section}.{key}")),
+    );
     expected.sort();
     assert_eq!(stubbed, expected);
 }

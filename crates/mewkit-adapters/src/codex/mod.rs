@@ -72,7 +72,7 @@ impl Emitter for Codex {
         // Beside Pi or OMP the `.agents/` tree is written in the wording all of
         // them follow; Codex's own text stays for what only Codex loads.
         let shared = global.is_none() && agents_tree::is_shared(req.placement);
-        let kit = ProjectedKit::open(&req.kit.dir, &SOURCE)?;
+        let kit = ProjectedKit::open(&req.kit.dir, &SOURCE, req.agent_models)?;
         let chosen = kit.select(req.packs, req.disabled)?;
         // Projection anchors a skill's helper commands at the project root,
         // where a global install has no skills: those take the absolute path.

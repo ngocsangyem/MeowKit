@@ -14,6 +14,7 @@ pub use kit_dir::{GITIGNORE, PLUGIN_MANIFEST, plugin_manifest};
 
 use serde_json::{Map, Value};
 
+use crate::agent_models::{AgentModel, AgentModels, with_frontmatter_model};
 use crate::contract::{
     EmitError, EmitRequest, Emitter, Format, Op, OwnershipIndex, Plan, RelPath, Runtime, Scope,
     ScopeKind,
@@ -71,7 +72,7 @@ impl Emitter for ClaudeCode {
             }
             plan.ops.push(Op::WriteFile {
                 path: rel(&path)?,
-                bytes: kit_files::read(&f.abs)?,
+                bytes: with_configured_model(&f.rel, kit_files::read(&f.abs)?, req.agent_models),
                 mode: kit_files::mode(&f.abs),
             });
         }
@@ -92,6 +93,26 @@ impl Emitter for ClaudeCode {
             (f == SETTINGS).then_some(HookLayout::Grouped)
         })
     }
+}
+
+/// An agent file (`agents/<name>.md`) with its configured model in the
+/// frontmatter, `inherit` included; any other file as it is.
+fn with_configured_model(rel: &str, bytes: Vec<u8>, models: &AgentModels) -> Vec<u8> {
+    let Some(model) = rel
+        .strip_prefix("agents/")
+        .and_then(|f| f.strip_suffix(".md"))
+        .and_then(|name| models.get(name))
+    else {
+        return bytes;
+    };
+    let Ok(text) = String::from_utf8(bytes.clone()) else {
+        return bytes;
+    };
+    let value = match model {
+        AgentModel::Pin(id) => id.as_str(),
+        AgentModel::Inherit => "inherit",
+    };
+    with_frontmatter_model(&text, Some(value)).into_bytes()
 }
 
 /// Registry views and attribution the kit keeps for its maintainers; the npm

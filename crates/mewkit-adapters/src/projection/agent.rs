@@ -5,16 +5,22 @@ use std::collections::BTreeSet;
 use super::frontmatter::{is_block_scalar, quoted};
 use super::scan::{Hit, first, is_word, last, replace_each};
 use super::{Target, project_text};
+use crate::agent_models::{AgentModel, frontmatter_scalar};
 use crate::contract::EmitError;
 use crate::cursor::frontmatter::fields;
+
+/// The Codex key for reasoning effort, which the overlay sets per agent.
+pub const CODEX_EFFORT: &str = "model_reasoning_effort";
 
 /// What every target takes from an authored agent file.
 struct Authored {
     name: String,
     description: String,
-    /// The id the target pins for the authored model tier; `None` on a
-    /// target that pins no models.
-    model: Option<&'static str>,
+    /// The id the target pins for the authored model tier, or the configured
+    /// one; `None` on a target that pins no models, or for `inherit`.
+    model: Option<String>,
+    /// The user configured `inherit`: write no pin, and no effort either.
+    inherit: bool,
     prompt: String,
 }
 
@@ -23,6 +29,7 @@ fn authored(
     source: &str,
     skills: &BTreeSet<String>,
     target: &Target,
+    configured: Option<&AgentModel>,
 ) -> Result<Authored, EmitError> {
     let bad = |why: String| EmitError::Kit(format!("agent {file}: {why}"));
     let (pairs, body) = fields(source).ok_or_else(|| bad("no frontmatter".into()))?;
@@ -36,9 +43,16 @@ fn authored(
     let tier = get("model")?;
     let pin = target.model_pins.iter().find(|(t, _)| *t == tier);
     let model = match pin {
-        Some((_, id)) => Some(*id),
+        Some((_, id)) => Some((*id).to_owned()),
         None if target.model_pins.is_empty() => None,
         None => return Err(bad(format!("model `{tier}` has no pin for this runtime"))),
+    };
+    // A configured model replaces the pin only where the runtime has one.
+    let (model, inherit) = match configured {
+        Some(_) if target.model_pins.is_empty() => (model, false),
+        Some(AgentModel::Pin(id)) => (Some(id.clone()), false),
+        Some(AgentModel::Inherit) => (None, true),
+        None => (model, false),
     };
     let name = get("name")?;
     // The name is the file name and is written unquoted.
@@ -54,6 +68,7 @@ fn authored(
         name: name.to_owned(),
         description: text(description),
         model,
+        inherit,
         prompt: text(body.trim_start_matches('\n')),
     })
 }
@@ -82,21 +97,28 @@ fn routed(text: &str, target: &Target) -> String {
 /// The authored `tools` list is not carried over: a Codex agent file has no
 /// tool list, so an agent that must not write gets `sandbox_mode` from the
 /// overlay instead.
+///
+/// A configured `inherit` writes no `model` and no `model_reasoning_effort`:
+/// an effort without a model is never written.
 pub fn codex_agent(
     file: &str,
     source: &str,
     skills: &BTreeSet<String>,
     target: &Target,
+    configured: Option<&AgentModel>,
     extra: &[(String, String)],
     amend: impl FnOnce(String) -> Result<String, EmitError>,
 ) -> Result<String, EmitError> {
-    let agent = authored(file, source, skills, target)?;
+    let agent = authored(file, source, skills, target, configured)?;
     let mut out = format!("name = {}\n", quoted(&agent.name));
     out.push_str(&format!("description = {}\n", quoted(&agent.description)));
-    if let Some(model) = agent.model {
+    if let Some(model) = &agent.model {
         out.push_str(&format!("model = {}\n", quoted(model)));
     }
     for (key, value) in extra {
+        if agent.inherit && key == CODEX_EFFORT {
+            continue;
+        }
         out.push_str(&format!("{key} = {value}\n"));
     }
     // A TOML basic multi-line string: backslashes escape, three quotes close
@@ -129,14 +151,17 @@ pub fn markdown_agent(
     source: &str,
     skills: &BTreeSet<String>,
     target: &Target,
+    configured: Option<&AgentModel>,
     extra: &[(String, String)],
     amend: impl FnOnce(String) -> Result<String, EmitError>,
 ) -> Result<String, EmitError> {
-    let agent = authored(file, source, skills, target)?;
+    let agent = authored(file, source, skills, target, configured)?;
     let mut out = format!("---\nname: {}\n", agent.name);
     out.push_str(&format!("description: {}\n", quoted(&agent.description)));
-    if let Some(model) = agent.model {
-        out.push_str(&format!("model: {model}\n"));
+    if agent.inherit {
+        out.push_str("model: inherit\n");
+    } else if let Some(model) = &agent.model {
+        out.push_str(&format!("model: {}\n", frontmatter_scalar(model)));
     }
     for (key, value) in extra {
         out.push_str(&format!("{key}: {value}\n"));
@@ -158,7 +183,16 @@ mod tests {
     #[test]
     fn a_codex_agent_is_toml_with_the_pinned_model_and_overlay_keys() {
         let extra = [("model_reasoning_effort".to_owned(), "\"medium\"".to_owned())];
-        let toml = codex_agent("tester.md", TESTER, &BTreeSet::new(), &CODEX, &extra, Ok).unwrap();
+        let toml = codex_agent(
+            "tester.md",
+            TESTER,
+            &BTreeSet::new(),
+            &CODEX,
+            None,
+            &extra,
+            Ok,
+        )
+        .unwrap();
         assert_eq!(
             toml,
             "name = \"tester\"\ndescription = \"Writes tests. Use after mk-cook.\"\n\
@@ -176,8 +210,16 @@ mod tests {
     #[test]
     fn a_markdown_agent_keeps_the_documented_keys_only() {
         let extra = [("readonly".to_owned(), "true".to_owned())];
-        let md =
-            markdown_agent("tester.md", TESTER, &BTreeSet::new(), &CURSOR, &extra, Ok).unwrap();
+        let md = markdown_agent(
+            "tester.md",
+            TESTER,
+            &BTreeSet::new(),
+            &CURSOR,
+            None,
+            &extra,
+            Ok,
+        )
+        .unwrap();
         assert!(md.starts_with(
             "---\nname: tester\ndescription: \"Writes tests. Use after mk-cook.\"\n\
              model: composer-2.5[fast=true]\nreadonly: true\n---\n\nYou are the Tester."
@@ -187,7 +229,8 @@ mod tests {
     #[test]
     fn a_target_that_pins_no_models_writes_no_model() {
         let grok = crate::projection::target::GROK;
-        let md = markdown_agent("tester.md", TESTER, &BTreeSet::new(), &grok, &[], Ok).unwrap();
+        let md =
+            markdown_agent("tester.md", TESTER, &BTreeSet::new(), &grok, None, &[], Ok).unwrap();
         assert!(md.starts_with(
             "---\nname: tester\ndescription: \"Writes tests. Use after mk-cook.\"\n---\n\nYou are the Tester."
         ));
@@ -207,7 +250,7 @@ mod tests {
     #[test]
     fn an_unpinned_tier_or_a_missing_key_is_refused() {
         let project =
-            |file: &str, src: &str| codex_agent(file, src, &BTreeSet::new(), &CODEX, &[], Ok);
+            |file: &str, src: &str| codex_agent(file, src, &BTreeSet::new(), &CODEX, None, &[], Ok);
         let unpinned = TESTER.replace("model: sonnet", "model: inherit");
         let err = project("tester.md", &unpinned).unwrap_err();
         assert!(err.to_string().contains("`inherit` has no pin"));
@@ -222,7 +265,16 @@ mod tests {
     fn a_control_character_or_an_amended_passage_cannot_break_the_toml() {
         let source = TESTER.replace("You are the Tester.", "You are\u{1b} the Tester.");
         let amend = |text: String| Ok(text.replace("run `a\\b`", "open \"C:\\dir\" \"\"\""));
-        let toml = codex_agent("tester.md", &source, &BTreeSet::new(), &CODEX, &[], amend).unwrap();
+        let toml = codex_agent(
+            "tester.md",
+            &source,
+            &BTreeSet::new(),
+            &CODEX,
+            None,
+            &[],
+            amend,
+        )
+        .unwrap();
         let doc: toml_edit::DocumentMut = toml.parse().unwrap();
         let prompt = doc["developer_instructions"].as_str().unwrap();
         assert!(prompt.starts_with("You are\u{1b} the Tester."));

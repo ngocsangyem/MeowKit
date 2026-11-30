@@ -6,6 +6,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
+use crate::agent_models::AgentModels;
 use crate::agents_block;
 use crate::contract::EmitError;
 use crate::kit_files;
@@ -43,7 +44,13 @@ pub struct ProjectedKit {
 }
 
 impl ProjectedKit {
-    pub fn open(kit_dir: &Path, spec: &'static Spec) -> Result<Self, EmitError> {
+    /// `agent_models`: the runtime's configured models, applied to its agent
+    /// files; empty for the kit's own pins.
+    pub fn open(
+        kit_dir: &Path,
+        spec: &'static Spec,
+        agent_models: &AgentModels,
+    ) -> Result<Self, EmitError> {
         let overlay_dir = kit_dir.join(spec.overlay);
         if !overlay_dir.join("overlay.toml").is_file() {
             return Err(EmitError::Kit(format!(
@@ -61,7 +68,7 @@ impl ProjectedKit {
         let overlay = Overlay::read(&overlay_dir)?;
         let target = spec.target;
         let skills = format!("{}/", target.skills_root);
-        let mut tree = project_tree(&claude, &overlay, target)?;
+        let mut tree = project_tree(&claude, &overlay, target, agent_models)?;
         if tree.contains_key(agents_block::AGENTS_MD) {
             return Err(EmitError::Kit(format!(
                 "the {} overlay ships its own AGENTS.md; the always-on text is {}",

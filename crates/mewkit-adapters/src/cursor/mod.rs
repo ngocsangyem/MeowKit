@@ -72,7 +72,7 @@ impl Emitter for Cursor {
     fn prepare(&self, req: &EmitRequest<'_>) -> Result<Plan, EmitError> {
         let global = req.scope.kind == ScopeKind::Global;
         let mut rules_left_out = 0;
-        let kit = ProjectedKit::open(&req.kit.dir, &SOURCE)?;
+        let kit = ProjectedKit::open(&req.kit.dir, &SOURCE, req.agent_models)?;
         let chosen = kit.select(req.packs, req.disabled)?;
         let mut plan = Plan::default();
         for f in &kit.files {

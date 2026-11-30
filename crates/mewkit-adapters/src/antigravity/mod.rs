@@ -103,7 +103,7 @@ impl Emitter for Antigravity {
             unused_guard::drop_from(&mut plan);
         }
         rules::check_plan(&plan)?;
-        let (ops, dropped) = agents::definitions(&req.kit.dir, &plan)?;
+        let (ops, dropped) = agents::definitions(&req.kit.dir, &plan, req.agent_models)?;
         plan.ops.extend(ops);
         if !dropped.is_empty() {
             plan.notices.push(format!(

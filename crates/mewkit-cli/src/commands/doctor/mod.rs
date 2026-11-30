@@ -14,6 +14,7 @@
 //! always-on rules row when a rule file is missing or empty; a session marker
 //! that no longer matches the rule files only warns.
 mod adopt;
+mod agent_models;
 mod codex_trust;
 mod coexistence;
 mod coexistence_hooks;
@@ -154,6 +155,7 @@ pub fn run(args: &DoctorArgs) -> Result<u8, Failure> {
     checks.push(rule_text::check(&scopes, &targets));
     checks.push(skill_store_check::check(&scopes));
     checks.push(host_watcher::check());
+    checks.push(agent_models::check(&place));
     let root = extras::project_root();
     if args.providers {
         checks.extend(extras::provider_checks());
