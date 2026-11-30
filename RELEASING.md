@@ -10,7 +10,7 @@ Nobody edits a version by hand in a feature PR.
 ```
 feature/* fix/* refactor/* chore/* docs/*  ──PR──▶  develop  (beta channel)
                                                       │  every merge: release-beta.yml
-                                                      │  → mewkit-vX.Y.Z-beta.N + vX.Y.Z-beta.N
+                                                      │  → mewkit-vX.Y.Z-beta.bNNN + vX.Y.Z-beta.bNNN
                                                       ▼
                                               release/vX.Y.Z  (cut from develop)
                                                       │  release-prepare.yml: validate, stamp version,
@@ -82,7 +82,11 @@ that maintainer's `RELEASE_PR_TOKEN`). Raise `required_approving_review_count` o
 
 - **Beta:** the latest stable bumped by the highest conventional-commit level since it
   (`feat!:` or `BREAKING CHANGE:` → major, `feat:` → minor, anything else → patch), never below a base
-  an existing beta already used; `N` is the highest existing `-beta.N` of that base plus one. The beta
+  an existing beta already used. The beta number is the highest one that base already used, plus one,
+  written `b` + three digits: `3.2.0-beta.b011`. Semver forbids leading zeros in a numeric identifier,
+  so the padding needs the letter; fixed width keeps text order equal to number order, and GitHub's
+  release list sorts same-day releases by tag name (plain `beta.10` fell below `beta.9`). Older
+  `-beta.N` tags still count toward the number, and `b011` ranks above `10` in semver. The beta
   job stamps it in its workspace and commits nothing back to `develop`, so the tagged commit's
   `package.json` keeps the last stable number; the zip, the binary and the tags carry the beta.
 - **Stable:** the number in the `release/vX.Y.Z` or `hotfix/vX.Y.Z` branch name. It must be strictly
@@ -96,9 +100,9 @@ Concurrent PRs therefore never conflict on a version. Changelog entries are one 
 | Stream | Tag | GitHub Release | Marked `latest` |
 | ------ | --- | -------------- | --------------- |
 | Kit | `v<version>` | Stable release, with `meowkit-release.zip` and `checksums.txt` | Yes |
-| Kit beta | `v<version>-beta.N` | Pre-release with the same two assets. Installed only with `mewkit init --beta` / `mewkit upgrade --beta` | Never |
+| Kit beta | `v<version>-beta.bNNN` | Pre-release with the same two assets. Installed only with `mewkit init --beta` / `mewkit upgrade --beta` | Never |
 | Binary | `mewkit-v<version>` | Stable release, no `.zip` asset | Never |
-| Binary beta | `mewkit-v<version>-beta.N` | Pre-release on the beta channel | Never |
+| Binary beta | `mewkit-v<version>-beta.bNNN` | Pre-release on the beta channel | Never |
 
 `https://github.com/ngocsangyem/MeowKit/releases/latest` must keep resolving to the newest kit. The
 two tag prefixes stay so that kit selection (newest release with the zip) and `self-update` (tags

@@ -13,7 +13,7 @@ on:
   workflow_call:
     inputs:
       version:
-        description: Version to stamp and build (X.Y.Z or X.Y.Z-beta.N)
+        description: Version to stamp and build (X.Y.Z or X.Y.Z-beta.bNNN)
         type: string
         required: true
       ref:
