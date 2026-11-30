@@ -26,19 +26,8 @@ Every review MUST evaluate all five (aligned with `mk:review` step-04-verdict.md
 
 ## Output
 
-Produce a verdict file at `tasks/reviews/YYMMDD-name-verdict.md`:
-
-```
-# Review: [Task Name]
-## Verdict: PASS | WARN | FAIL
-## Correctness — [findings]
-## Maintainability — [findings]
-## Performance — [findings]
-## Security — [findings]
-## Coverage — [findings]
-## Required Changes (if FAIL) — checklist
-## Suggestions (non-blocking) — list
-```
+Produce `tasks/reviews/YYMMDD-name-verdict.md` and its JSON companion using
+`.claude/skills/review/step-04-verdict.md`, including the reviewed commit and dirty-file evidence.
 
 ## Exclusive Ownership
 

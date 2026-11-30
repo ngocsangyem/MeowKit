@@ -44,7 +44,7 @@ Activate when:
 Skip when:
 - `MEOWKIT_AUTOBUILD_MODE=LEAN` (adaptive density: the most capable tier self-derives criteria from the product spec)
 - The plan is `--fast` mode (overhead exceeds value)
-- The task is `/mk:fix simple` (one small fix needs no sprint-level scope negotiation)
+- The task uses `/mk:fix` quick profile (one small fix needs no sprint-level scope negotiation)
 
 ## Subcommands
 

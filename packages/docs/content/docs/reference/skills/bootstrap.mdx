@@ -60,7 +60,7 @@ The first flag picks `references/workflow-full.md`, `workflow-fast.md`, `workflo
 - The minimum scaffold is a source entry point, a matching test, a package manifest, a compiler config if needed, `.gitignore` and `README.md`, extended from `config.example.json` features (Docker, CI, database).
 - Use the stack's naming convention. If the stack is unknown, ask before generating.
 
-`validate-bootstrap.sh` checks that `src/` and `tests/` exist, that source files are not empty and that no `[TODO]`, `[PROJECT_NAME]` or `[PLACEHOLDER]` token remains. It prints `BOOTSTRAP_VALID` (exit 0) or `BOOTSTRAP_INCOMPLETE` (exit 1).
+`validate-bootstrap.sh` checks source files and scans for `[TODO]`, `[PROJECT_NAME]` and `[PLACEHOLDER]` tokens. Go projects may keep source and `*_test.go` files in package directories; Rust projects need `src/` and either integration tests or inline `#[test]` tests. Other projects require `src/` and `tests/`. It prints `BOOTSTRAP_VALID` (exit 0) or `BOOTSTRAP_INCOMPLETE` (exit 1). An empty workspace is reported as `new-project` by `detect-stack.sh`, so the workflow can select a stack.
 
 ## Gotchas
 

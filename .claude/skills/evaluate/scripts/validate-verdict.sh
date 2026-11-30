@@ -4,8 +4,7 @@
 # Exit:   0 if valid, 1 if FAIL (with diagnostics on stderr), 2 on usage error
 # Reqs:   Bash 3.2+. Tested macOS BSD + GNU coreutils.
 #
-# Per Phase 3 spec: a verdict with empty evidence/ directory is rejected.
-# A PASS verdict on functionality rubric without runtime evidence is converted to FAIL.
+# PASS and WARN verdicts require evidence; an honest FAIL can report absent evidence.
 set -u
 
 if [ "$#" -ne 1 ]; then
@@ -58,16 +57,16 @@ verdict_dir=$(dirname "$verdict")
 verdict_base=$(basename "$verdict" .md)
 evidence_dir="$verdict_dir/${verdict_base}-evidence"
 
-if [ ! -d "$evidence_dir" ]; then
+if [ ! -d "$evidence_dir" ] && { [ "$overall" = "PASS" ] || [ "$overall" = "WARN" ]; }; then
   echo "FAIL: evidence directory does not exist: $evidence_dir" >&2
-  echo "       (active-verification requirement per Phase 3 spec — every verdict needs an evidence/ directory)" >&2
+  echo "       (active verification requires evidence for PASS or WARN)" >&2
   fail=1
 fi
 
-# 3. Evidence directory must be non-empty (required).
+# 3. Evidence directory must be non-empty for PASS or WARN.
 if [ -d "$evidence_dir" ]; then
   evidence_count=$(find "$evidence_dir" -type f | wc -l | tr -d ' ')
-  if [ "$evidence_count" -eq 0 ]; then
+  if [ "$evidence_count" -eq 0 ] && { [ "$overall" = "PASS" ] || [ "$overall" = "WARN" ]; }; then
     echo "FAIL: evidence directory is empty: $evidence_dir" >&2
     echo "       no active verification performed — verdict cannot be PASS or WARN" >&2
     fail=1

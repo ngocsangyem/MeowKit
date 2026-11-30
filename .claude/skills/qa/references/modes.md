@@ -22,9 +22,15 @@ This is the **primary mode** for developers verifying their work. When the user 
 
 3. **Detect the running app** — check common local dev ports:
    ```bash
-   agent-browser open http://localhost:3000 2>/dev/null && echo "Found app on :3000" || \
-   agent-browser open http://localhost:4000 2>/dev/null && echo "Found app on :4000" || \
-   agent-browser open http://localhost:8080 2>/dev/null && echo "Found app on :8080"
+   if agent-browser open http://localhost:3000 2>/dev/null; then
+     echo "Found app on :3000"
+   elif agent-browser open http://localhost:4000 2>/dev/null; then
+     echo "Found app on :4000"
+   elif agent-browser open http://localhost:8080 2>/dev/null; then
+     echo "Found app on :8080"
+   else
+     echo "No app found on the common ports"
+   fi
    ```
    If no local app is found, check for a staging/preview URL in the PR or environment. If nothing works, ask the user for the URL.
 

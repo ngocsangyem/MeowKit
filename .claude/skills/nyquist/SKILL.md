@@ -37,8 +37,8 @@ Inside a diff review, `mk:review`'s Criteria Auditor does the same job; use this
 
 ## Workflow
 
-1. **Load plan** — Read `tasks/plans/YYMMDD-name/plan.md`, extract acceptance criteria. If there is no plan or it has no acceptance criteria, ask the user for them and stop; there is nothing to map
-2. **Scan tests** — Glob for test files (`**/*.test.*`, `**/*.spec.*`, `**/test_*.*`)
+1. **Load plan** — Read `tasks/plans/YYMMDD-name/plan.md` and the phase files it references; extract their acceptance criteria. If there is no plan or no acceptance criteria, ask the user for them and stop; there is nothing to map
+2. **Scan tests** — Use the project's test conventions, including `**/*.test.*`, `**/*.spec.*`, `**/test_*.*`, `**/*_test.go`, `**/*_spec.rb`, `**/*Test.java`, and `**/*Tests.swift`. Also search Rust source files for inline `#[test]` and framework-specific test attributes. A filename search alone is not proof that every test was found
 3. **Map criteria → tests** — For each acceptance criterion, search test descriptions/names for matching keywords
 4. **Identify gaps** — Criteria with no matching test = coverage gap
 5. **Produce report** — Structured output with mapping table and gap list, in chat; if the user asks to keep it, save it as `tasks/reports/nyquist-{date}-{slug}.md`

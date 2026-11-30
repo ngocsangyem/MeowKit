@@ -21,7 +21,9 @@
       "memory/**",
       "skills/help/**",
       "skills/lint-and-validate/**",
-      "skills/plan-creator/**"
+      "skills/plan-creator/**",
+      "skills/advise/references/workflow-evidence-rules.md",
+      "skills/advise/references/advice-supervision-rules.md"
     ],
     "exclude": [
       ".claude/session-state/*",
@@ -59,6 +61,7 @@
   "packs": {
     "lifecycle-core": {
       "owners": ["lifecycle"],
+      "artifactsAdd": ["mk:scout"],
       "artifactsExclude": [
         "mk:autobuild",
         "mk:planning-engine",
@@ -77,7 +80,7 @@
     "observability": { "owners": ["observability"] },
     "utility": { "owners": ["utility"] },
     "security-audit": { "owners": ["security"] },
-    "atlassian": { "owners": ["jira", "confluence"] },
+    "atlassian": { "owners": ["jira", "confluence"], "artifactsAdd": ["mk:intake"] },
     "product": {
       "artifactsAdd": [
         "mk:autobuild",
@@ -87,7 +90,12 @@
         "story-sizer",
         "mk:sprint-contract",
         "mk:intake",
-        "mk:office-hours"
+        "mk:office-hours",
+        "mk:jira",
+        "mk:jira-issue",
+        "mk:jira-search",
+        "jira-issue",
+        "jira-search"
       ]
     }
   },

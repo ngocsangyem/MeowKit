@@ -7,7 +7,7 @@
 
 **When:** Choosing colors for a new project or component.
 **How:** Filter by product type column, get hex values for: primary, on-primary, secondary, accent, background, foreground, card, muted, border, destructive, ring.
-**All palettes are WCAG 3:1+ verified (most 4.5:1+).**
+Check each foreground/background pair in its intended use against `accessibility-standards.md`; the palette values are not guaranteed to meet the required contrast.
 
 ```
 Example: "I need colors for a fintech dashboard"

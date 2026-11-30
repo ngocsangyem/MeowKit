@@ -180,9 +180,10 @@ def scan(text: str) -> InjectionVerdict:
 
     # --- Pass 2b: Fence-near-system-marker (WARN, not HARD_STOP) ---
     m = _FENCE_SYSTEM_MARKER.search(normalized)
+    fence_warning = None
     if m:
         details.append(f"Bare fence within 3 lines of system/role marker: {m.group(0)[:120]!r}")
-        return InjectionVerdict(
+        fence_warning = InjectionVerdict(
             hit=False,
             category="delimiter_injection",
             severity="WARN",
@@ -226,6 +227,10 @@ def scan(text: str) -> InjectionVerdict:
             matched_pattern="[rot13-encoded] injection keyword",
             details=[f"ROT13-decoded snippet: {rot13_decoded[:200]!r}"],
         )
+
+    # A warning must not hide a critical result found by a later decode pass.
+    if fence_warning:
+        return fence_warning
 
     # --- Pass 5: Context-flood detection (WARN, not HARD_STOP) ---
     if len(text) > 5000 and _repetition_ratio(text) > 0.3:

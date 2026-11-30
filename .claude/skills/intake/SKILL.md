@@ -99,7 +99,7 @@ Add Design Context section to output.
 
 ### Step 4: Classify product area
 
-Run `mk:scale-routing` on the ticket description. Output: `{domain, level, workflow, model_tier_override}`.
+Run `mk:scale-routing` on the ticket description. Output: `{domain, level, workflow, task_type, suggested_skill, confidence, product_area?}`. When available, derive the model tier from `level` using `.claude/skills/agent-detector/references/model-selection-rules.md`; otherwise leave the tier unspecified.
 
 ### Step 5: Evaluate completeness
 

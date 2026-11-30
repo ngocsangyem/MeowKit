@@ -17,7 +17,7 @@ const DISPOSABLE_TARGETS = [
 
 /** `[pattern, warning, id, severity, lowercase]` — lowercase for prose-like syntax. */
 const PATTERNS = [
-  [/rm\s+(-[a-zA-Z]*r|--recursive)/, 'Destructive: recursive delete (rm -r). This permanently removes files.', 'rm_recursive', 'CRITICAL', false],
+  [/\brm\s+(-[a-zA-Z]*[rR]|--recursive)/, 'Destructive: recursive delete (rm -r). This permanently removes files.', 'rm_recursive', 'CRITICAL', false],
   [/find\s+.*-delete\b/, 'Destructive: find -delete removes matched files. Run with -print first to review.', 'find_delete', 'HIGH', false],
   [/find\s+.*-exec\s+rm\b/, 'Destructive: find -exec rm mass-deletes files. Run with -print first to review.', 'find_exec_rm', 'HIGH', false],
   [/\b(shred|wipe)\s+/, 'Destructive: shred/wipe irreversibly overwrites files.', 'shred_wipe', 'CRITICAL', false],
@@ -33,15 +33,18 @@ const PATTERNS = [
   [/redis-cli\s+.*\b(flushall|flushdb)\b/, 'Destructive: Redis FLUSH wipes keys. FLUSHALL hits all DBs; FLUSHDB hits current.', 'redis_flush', 'CRITICAL', true],
   [/(mongo|mongosh).*dropDatabase\(/, 'Destructive: MongoDB dropDatabase removes the entire database.', 'mongo_drop_db', 'CRITICAL', false],
 
-  [/git\s+push\s+.*(-f\b|--force\b)/, 'Destructive: git force-push rewrites remote history. Prefer --force-with-lease.', 'git_force_push', 'CRITICAL', false],
+  [/git\s+push\s+.*(?:-f\b|--force\b(?!-with-lease\b)|(?:^|\s)\+[^\s]+)/, 'Destructive: git force-push rewrites remote history. Prefer --force-with-lease.', 'git_force_push', 'CRITICAL', false],
+  [/git\s+push\s+.*(?:--delete|-d)(?=$|[\s;&|()<>'"])/, 'Destructive: git push --delete removes a remote ref.', 'git_push_delete', 'HIGH', false],
+  [/git\s+branch\s+.*-D(?=$|[\s;&|()<>'"])/, 'Destructive: git branch -D removes a branch even if unmerged.', 'git_branch_delete', 'HIGH', false],
   [/git\s+reset\s+--hard/, 'Destructive: git reset --hard discards all uncommitted changes. Stash first.', 'git_reset_hard', 'HIGH', false],
-  [/git\s+(checkout|restore)\s+\./, 'Destructive: discards all uncommitted changes in the working tree. git diff first.', 'git_discard', 'HIGH', false],
+  [/git\s+(checkout|restore)\s+(?:--\s+)?\./, 'Destructive: discards all uncommitted changes in the working tree. git diff first.', 'git_discard', 'HIGH', false],
   [/git\s+clean\s+(-[a-zA-Z]*f[a-zA-Z]*d|-f\s+-d)/, 'Destructive: git clean -fd/-fdx deletes untracked files. Use -n for dry run first.', 'git_clean_force', 'HIGH', false],
   [/git\s+filter-(branch|repo)\b/, 'Destructive: git filter-branch/filter-repo rewrites entire history. Backup branch first.', 'git_filter', 'CRITICAL', false],
 
   [/kubectl\s+delete\s+(namespace|ns)\b/, 'Destructive: kubectl delete namespace removes the entire namespace and all its resources.', 'kubectl_delete_ns', 'CRITICAL', false],
   [/kubectl\s+delete\b/, 'Destructive: kubectl delete removes Kubernetes resources. Describe first to understand dependencies.', 'kubectl_delete', 'HIGH', false],
   [/docker\s+(rm\s+.*-f|system\s+prune\s+.*-a)/, 'Destructive: docker force-remove or prune -a. Removes containers/images/volumes.', 'docker_destructive', 'HIGH', false],
+  [/docker\s+volume\s+rm\b/, 'Destructive: docker volume rm removes stored volume data.', 'docker_volume_rm', 'HIGH', false],
   [/helm\s+uninstall\b/, 'Destructive: helm uninstall tears down the release. Run \'helm get all <release>\' first.', 'helm_uninstall', 'HIGH', false],
 
   [/terraform\s+destroy\b/, 'Destructive: terraform destroy removes all managed infrastructure. Run \'terraform plan -destroy\' first.', 'terraform_destroy', 'CRITICAL', false],
@@ -49,32 +52,40 @@ const PATTERNS = [
   [/gcloud\s+.*\bdelete\b/, 'Destructive: gcloud delete removes a cloud resource. Check dependencies via console first.', 'gcloud_delete', 'HIGH', false],
 ];
 
-const RECURSIVE_RM = /rm[ \t]+(-[a-zA-Z]*r[a-zA-Z]*[ \t]+|--recursive[ \t]+)/;
-
 /**
  * True when a recursive delete names only disposable targets. Without this a
  * routine `rm -rf node_modules` would prompt every time, which trains people to
  * approve the prompt without reading it.
  */
 function isDisposableCleanup(command) {
-  if (!RECURSIVE_RM.test(command)) return false;
-  const args = command.replace(/.*rm[ \t]+(-[a-zA-Z]+[ \t]+)*/, '').replace(/--recursive[ \t]*/, '');
-  const targets = args.split(/\s+/).filter(Boolean);
-  if (targets.length === 0) return false;
-  return targets.every((target) => {
-    if (target.startsWith('-')) return true;
-    const leaf = target.replace(/\/+$/, '').split('/').pop();
-    return DISPOSABLE_TARGETS.includes(leaf);
+  // Allow only a single, literal rm invocation with local, named targets.
+  const words = command.trim().split(/\s+/);
+  if (words.shift() !== 'rm') return false;
+  const options = [];
+  while (words[0] && /^-[a-zA-Z]+$|^--recursive$|^--force$/.test(words[0])) options.push(words.shift());
+  if (!options.some((option) => option === '--recursive' || /^-[a-zA-Z]*[rR]/.test(option))) return false;
+  return words.length > 0 && words.every((target) => {
+    const local = target.replace(/^\.\//, '').replace(/\/+$/, '');
+    return DISPOSABLE_TARGETS.includes(local);
   });
 }
 
-/** The first matching rule, or null. */
+/** The most severe matching rule, or null. */
 function classify(command) {
   const lower = command.toLowerCase();
+  // These simple commands treat their arguments as text, not SQL. Only skip
+  // them when no shell operators can hide another command.
+  const inertText = !/[;&|\n`$<>]/.test(command) && /^\s*(?:git\s+commit\b|grep\b|truncate\s+-)/.test(command);
+  let finding = null;
   for (const [pattern, warning, id, severity, useLower] of PATTERNS) {
-    if (pattern.test(useLower ? lower : command)) return { warning, id, severity };
+    if (inertText && (id === 'sql_drop' || id === 'sql_truncate')) continue;
+    if (pattern.test(useLower ? lower : command)) {
+      if (!finding || (severity === 'CRITICAL' && finding.severity !== 'CRITICAL')) {
+        finding = { warning, id, severity };
+      }
+    }
   }
-  return null;
+  return finding;
 }
 
 module.exports = { DISPOSABLE_TARGETS, PATTERNS, classify, isDisposableCleanup };

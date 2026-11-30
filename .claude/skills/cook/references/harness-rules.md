@@ -3,7 +3,7 @@
 <!-- Canonical lifecycle source: .claude/skills/workflow-orchestrator/workflow.yaml -->
 <!-- autobuild pipeline steps are Step 0–6 (not Phase N) to avoid clashing with the 7 lifecycle phases. -->
 
-These rules govern the autonomous multi-hour build pipeline (`mk:autobuild`) and the generator/evaluator architecture.
+These rules govern the autonomous multi-hour build pipeline (`mk:autobuild`) and the generator/evaluator architecture. Apply them only when `mk:autobuild` is installed and invoked; ordinary `mk:cook` runs do not load its density matrix, budget tracker, or evaluator persona. If autobuild is unavailable, continue with the ordinary cook workflow; do not claim its budget controls ran.
 
 ## Rule 1: Planner Stays Product-Level
 

@@ -224,14 +224,14 @@ playwright-cli run-code "async page => {
 ## Complex Workflows
 
 ```bash
-# Login and save state
+# Login and save state (first ignore *.playwright-state.json in .gitignore)
 playwright-cli run-code "async page => {
   await page.goto('https://example.com/login');
   await page.fill('input[name=email]', 'user@example.com');
   await page.fill('input[name=password]', process.env.APP_PASSWORD ?? '');
   await page.click('button[type=submit]');
   await page.waitForURL('**/dashboard');
-  await page.context().storageState({ path: 'auth.json' });
+  await page.context().storageState({ path: 'auth.playwright-state.json' });
   return 'Login successful';
 }"
 

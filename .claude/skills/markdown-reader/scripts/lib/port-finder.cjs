@@ -32,12 +32,18 @@ function isPortAvailable(port) {
  * @throws {Error} - If no port available in range
  */
 async function findAvailablePort(startPort = DEFAULT_PORT) {
-  for (let port = startPort; port <= PORT_RANGE_END; port++) {
+  if (!Number.isInteger(startPort) || startPort < 1 || startPort > 65535) {
+    throw new Error('Port must be an integer from 1 to 65535');
+  }
+  const endPort = startPort <= PORT_RANGE_END
+    ? PORT_RANGE_END
+    : Math.min(65535, startPort + PORT_RANGE_END - DEFAULT_PORT);
+  for (let port = startPort; port <= endPort; port++) {
     if (await isPortAvailable(port)) {
       return port;
     }
   }
-  throw new Error(`No available port in range ${startPort}-${PORT_RANGE_END}`);
+  throw new Error(`No available port in range ${startPort}-${endPort}`);
 }
 
 module.exports = {

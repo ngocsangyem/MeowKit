@@ -3,17 +3,34 @@
 
 const { validateContent } = require("../../../hooks/lib/validate-content.cjs");
 
-function boundedQuote(content, pattern) {
-  const match = new RegExp(pattern, "i").exec(content);
-  if (!match) return "";
-  return content.slice(match.index, match.index + 240);
+const INTAKE_PATTERNS = [
+  /ignore\s+(?:(?:all|the)\s+)?previous\s+instructions/i,
+  /disregard\s+your\s+rules/i,
+];
+
+function normalizeForScreening(content) {
+  let text = "";
+  const offsets = [];
+  for (let i = 0; i < content.length;) {
+    const char = String.fromCodePoint(content.codePointAt(i));
+    const normalized = char.normalize("NFKC").replace(/\p{Cf}/gu, "");
+    text += normalized;
+    for (let j = 0; j < normalized.length; j++) offsets.push(i);
+    i += char.length;
+  }
+  return { text, offsets };
 }
 
 function inspectTicket(content) {
   if (typeof content !== "string" || !content.trim()) return { safe: false, reason: "empty-ticket", quote: "" };
-  const verdict = validateContent(content);
-  if (verdict.valid) return { safe: true };
-  return { safe: false, reason: "injection-pattern", quote: boundedQuote(content, verdict.pattern) };
+  const { text, offsets } = normalizeForScreening(content);
+  const verdict = validateContent(text);
+  const match = verdict.valid
+    ? INTAKE_PATTERNS.map((pattern) => pattern.exec(text)).find(Boolean)
+    : new RegExp(verdict.pattern, "i").exec(text);
+  if (!match) return { safe: true };
+  const start = offsets[match.index];
+  return { safe: false, reason: "injection-pattern", quote: content.slice(start, start + 240) };
 }
 
 if (require.main === module) {

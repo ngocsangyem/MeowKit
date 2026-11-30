@@ -29,10 +29,35 @@ Output (JSON on stdout):
 """
 
 import json
+import math
 import sys
 
 
+def validate_input(data: object) -> None:
+    if not isinstance(data, dict):
+        raise ValueError("input must be an object")
+    tickets = data.get("tickets", [])
+    if not isinstance(tickets, list):
+        raise ValueError("tickets must be an array")
+
+    def valid_number(value: object) -> bool:
+        return (isinstance(value, (int, float)) and not isinstance(value, bool)
+                and (not isinstance(value, float) or math.isfinite(value)) and value >= 0)
+
+    if not valid_number(data.get("capacity", 0)):
+        raise ValueError("capacity must be a non-negative finite number")
+    for index, ticket in enumerate(tickets):
+        if not isinstance(ticket, dict):
+            raise ValueError(f"tickets[{index}] must be an object")
+        if not isinstance(ticket.get("key"), str) or not ticket["key"].strip():
+            raise ValueError(f"tickets[{index}].key must be a non-empty string")
+        points = ticket.get("points")
+        if points is not None and not valid_number(points):
+            raise ValueError(f"tickets[{index}].points must be null or a non-negative finite number")
+
+
 def bin_pack(data: dict) -> dict:
+    validate_input(data)
     tickets = data.get("tickets", [])
     capacity = data.get("capacity", 0)
 
@@ -90,4 +115,7 @@ if __name__ == "__main__":
         print(json.dumps(result, indent=2))
     except json.JSONDecodeError as e:
         print(json.dumps({"error": f"Invalid JSON: {e}"}))
+        sys.exit(1)
+    except ValueError as e:
+        print(json.dumps({"error": str(e)}))
         sys.exit(1)

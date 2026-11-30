@@ -268,10 +268,19 @@ def gate(payload: dict, project_root: Path) -> dict:
     if src:
         return src
 
+    unchecked = []
+    if payload.get("duplicate_hits") is None:
+        unchecked.append("duplicate search")
+    if payload.get("paste_body") is None or payload.get("report_source_hash") is None:
+        unchecked.append("source hash")
+    message = f"All {len(records)} stories cleared the supplied pre-flight checks."
+    if unchecked:
+        message += f" Not checked: {', '.join(unchecked)}."
+
     return {
         "status": "ok",
         "reason_code": "OK",
-        "message": f"All {len(records)} stories cleared 5 pre-flight checks.",
+        "message": message,
         "table_rows": _build_table_rows(records, payload["project"], payload.get("epic")),
     }
 

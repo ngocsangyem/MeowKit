@@ -106,7 +106,7 @@ With an agile ticket list in the plan frontmatter (`jira_tickets:`) and `agile-s
 
 ## `--advice` (off by default)
 
-With the flag, a supervisor reads the plan at four named points (after the scope challenge, on an unresolved red-team contradiction, before the plan is presented, after a correction), at most four calls per run. It may send the plan back to the planner; it never writes the plan or settles it with the user. Without the flag nothing is called and no state is written. Checkpoints: `references/advice-checkpoints.md`; the call contract, loaded only with the flag: `.claude/skills/advise/references/advice-supervision-rules.md`.
+With the flag, a supervisor reads the plan at four named points (after the scope challenge, on an unresolved red-team contradiction, before the plan is presented, after a correction), at most four calls per run. It may send the plan back to the planner; it never writes the plan or settles it with the user. Without the flag nothing is called and no state is written. Checkpoints: `references/advice-checkpoints.md`; the call contract, loaded only with the flag: `.claude/skills/cook/references/advice-supervision-rules.md`.
 
 ## Optional guides
 

@@ -116,8 +116,8 @@ bash $CLAUDE_PROJECT_DIR/.claude/skills/jira/scripts/jira-as.sh bulk transition 
 # 3. Export current state
 bash $CLAUDE_PROJECT_DIR/.claude/skills/jira/scripts/jira-as.sh search query "YOUR_JQL" --fields key,status,assignee --format csv > before.csv
 
-# 4. Test small batch
-bash $CLAUDE_PROJECT_DIR/.claude/skills/jira/scripts/jira-as.sh bulk transition --jql "YOUR_JQL ORDER BY created ASC" --to "STATUS" --max-issues 5
+# 4. Preview the small batch, then obtain approval before executing it
+bash $CLAUDE_PROJECT_DIR/.claude/skills/jira/scripts/jira-as.sh bulk transition --jql "YOUR_JQL ORDER BY created ASC" --to "STATUS" --max-issues 5 --dry-run
 ```
 
 ---
@@ -136,9 +136,10 @@ bash $CLAUDE_PROJECT_DIR/.claude/skills/jira/scripts/jira-as.sh bulk transition 
 - [ ] Saved JQL: [query]
 
 ### Rollback Procedure (if needed within 24h)
-1. Run: `bash $CLAUDE_PROJECT_DIR/.claude/skills/jira/scripts/jira-as.sh bulk transition --jql "project=PROJ AND status='Done' AND updated >= -1h" --to "In Progress"`
-2. Verify count matches original
-3. Spot-check 10 issues
+1. From the saved pre-operation export and execution results, identify the exact issues changed and their original statuses. Group issue keys by original status; do not use a time window as a substitute for that list.
+2. For each group, preview: `bash $CLAUDE_PROJECT_DIR/.claude/skills/jira/scripts/jira-as.sh bulk transition --jql "key in (KEY-1, KEY-2)" --to "ORIGINAL_STATUS" --dry-run`
+3. Compare the previewed keys and count with the saved records. Obtain user approval before repeating the same command without `--dry-run`.
+4. Verify each restored status and review automation effects. If an issue cannot transition to its original status, resolve it individually with the Jira admin.
 
 ### Rollback Procedure (if needed after 24h)
 1. Use CSV import to restore

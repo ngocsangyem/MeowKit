@@ -9,7 +9,7 @@
     "lint": "eslint \"src/**/*.ts\" \"tests/**/*.ts\"",
     "format": "npx prettier --write \"{src,tests}/**/*.ts\"",
     "format:check": "npx prettier --check \"{src,tests}/**/*.ts\"",
-    "test": "vitest run",
+    "test": "vitest run && node --test tests/*.test.cjs",
     "release:check": "bash scripts/release-check.sh",
     "sync-versions": "node scripts/sync-versions.cjs",
     "test:watch": "vitest"

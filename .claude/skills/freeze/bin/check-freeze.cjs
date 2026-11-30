@@ -30,7 +30,7 @@ const boundaryFile = path.join(stateDir, 'freeze-dir.txt');
 
 let boundary;
 try {
-  boundary = fs.readFileSync(boundaryFile, 'utf8').replace(/\s/g, '');
+  boundary = fs.readFileSync(boundaryFile, 'utf8').replace(/\r?\n$/, '');
 } catch {
   allow();
 }
@@ -39,9 +39,10 @@ if (!boundary) allow();
 const { readHookInput } = require(path.join(root, '.claude/hooks/lib/parse-stdin.cjs'));
 
 readHookInput().then((input) => {
-  if (!input.filePath) allow();
+  const filePath = input.filePath || input.data.tool_input?.notebook_path;
+  if (typeof filePath !== 'string' || !filePath) allow();
 
-  const absolute = path.isAbsolute(input.filePath) ? input.filePath : path.join(process.cwd(), input.filePath);
+  const absolute = path.resolve(input.cwd || process.cwd(), filePath);
   // Collapse repeated separators and a trailing one so the directory node itself
   // compares equal to its own boundary.
   const target = absolute.replace(/\/+/g, '/').replace(/\/$/, '');

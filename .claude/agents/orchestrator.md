@@ -77,7 +77,7 @@ Load before starting any routing decision:
 
 - `docs/project-context.md` — tech stack, conventions, anti-patterns (agent constitution)
 - `.meowkit/telemetry/cost-log.json`: budget context for model tier decisions
-- `CLAUDE.md` → Agent Roster table: current agent capabilities and ownership
+- `.claude/skills/agent-detector/references/agent-routing.md` — routing table; agent files define ownership
 - `tasks/plans/`: check for in-progress plans (pipeline state) ONLY when the orientation outcome is `none`/absent (new-work routing). When orientation resolved an `active`/`blocked`/`ambiguous`/`corrupt-only` task, act on that injected block instead of scanning — no unconditional plan scan, no all-memory read.
 
 ## Ambiguity Resolution

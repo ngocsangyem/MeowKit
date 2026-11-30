@@ -122,7 +122,26 @@ fn matches_the_npm_cli_baseline_except_listed_divergences() {
         .collect();
     let only_ts: Vec<_> = ts.keys().filter(|p| !ours.contains_key(**p)).collect();
     assert!(only_ts.is_empty(), "missing vs TS: {only_ts:?}");
-    let only_ours: Vec<_> = ours.keys().filter(|p| !ts.contains_key(**p)).collect();
+    // These contracts were added to the kit after the frozen npm baseline.
+    // Still check their bytes so a missing or altered install is not hidden.
+    for path in [
+        ".claude/skills/cook/references/advice-supervision-rules.md",
+        ".claude/skills/cook/references/workflow-evidence-rules.md",
+    ] {
+        let bytes = std::fs::read(kit.dir.join(path)).unwrap();
+        assert_eq!(ours.get(path), Some(&digests(&bytes)), "{path}");
+    }
+    let only_ours: Vec<_> = ours
+        .keys()
+        .filter(|p| !ts.contains_key(**p))
+        .filter(|p| {
+            !matches!(
+                **p,
+                ".claude/skills/cook/references/advice-supervision-rules.md"
+                    | ".claude/skills/cook/references/workflow-evidence-rules.md"
+            )
+        })
+        .collect();
     assert!(only_ours.is_empty(), "extra vs TS: {only_ours:?}");
     // Every non-volatile file carries the bytes the npm CLI wrote. The baseline is
     // frozen, so a file the install copies from the kit is held to the kit's current

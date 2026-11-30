@@ -2,7 +2,7 @@
 
 Read each doc fully before editing it, and compare it with the diff. These heuristics fit any repo.
 
-List the docs: `find . -maxdepth 2 -name "*.md" -not -path "./.git/*" -not -path "./node_modules/*" -not -path "./.meowkit/memory/*" | sort`. Classify the change: new features, changed behaviour, removed functionality, infrastructure.
+List root-level docs and the full project documentation tree: `(find . -maxdepth 2 -type f \( -name "*.md" -o -name "*.mdx" \) -not -path "./.git/*" -not -path "./node_modules/*" -not -path "./.meowkit/memory/*"; if [ -d docs ]; then find ./docs -type f \( -name "*.md" -o -name "*.mdx" \); fi) | sort -u`. Classify the change: new features, changed behaviour, removed functionality, infrastructure.
 
 | Doc | Check |
 | --- | --- |

@@ -39,8 +39,11 @@ slugify() {
 }
 
 # Try admin path: admin workflow for-issue <KEY>
-WF_JSON="$(bash "$WRAPPER" admin workflow for-issue "$ISSUE_KEY" --output json 2>/dev/null)"
-RC=$?
+if WF_JSON="$(bash "$WRAPPER" admin workflow for-issue "$ISSUE_KEY" --output json 2>/dev/null)"; then
+  RC=0
+else
+  RC=$?
+fi
 
 if [ $RC -eq 0 ] && [ -n "$WF_JSON" ]; then
   # Admin path succeeded — extract workflow name + project
@@ -106,12 +109,16 @@ if [ $RC -eq 0 ] && [ -n "$WF_JSON" ]; then
 fi
 
 # Admin path failed — non-admin fallback via per-state transitions
-TR_JSON="$(bash "$WRAPPER" lifecycle transitions "$ISSUE_KEY" --output json 2>/dev/null)"
-RC=$?
+if TR_JSON="$(bash "$WRAPPER" lifecycle transitions "$ISSUE_KEY" --output json 2>/dev/null)"; then
+  RC=0
+else
+  RC=$?
+fi
 
 if [ $RC -ne 0 ] || [ -z "$TR_JSON" ]; then
   echo "[fetch-workflow] both admin path and lifecycle transitions failed for $ISSUE_KEY" >&2
-  exit $RC
+  [ "$RC" -ne 0 ] || RC=1
+  exit "$RC"
 fi
 
 # Extract current status (best-effort)

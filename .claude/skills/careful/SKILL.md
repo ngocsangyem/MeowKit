@@ -1,7 +1,7 @@
 ---
 name: mk:careful
 version: 0.1.0
-description: "Warns before rm -rf, DROP TABLE, force-push. NOT for mk:freeze."
+description: "Destructive command safeguards and runtime-specific guidance. NOT for mk:freeze."
 allowed-tools:
   - Bash
   - Read
@@ -30,7 +30,11 @@ runtime: claude-code
 
 # /careful — Destructive Command Guardrails
 
-Goal: ask before a destructive shell command runs (`rm -rf`, `DROP TABLE`, force-push, `reset --hard`, `kubectl delete`), for the rest of the session. To confine edits to one directory instead, use `mk:freeze`; the two stack.
+Goal: ask before a destructive shell command runs (`rm -rf`, `DROP TABLE`, force-push, `reset --hard`, `kubectl delete`), for the rest of the session. To confine edits to one directory instead, use `mk:freeze`.
+
+## Runtime support
+
+[Claude Code](https://claude.com/claude-code) can register this skill's session-scoped hook when the skill is invoked. On Codex, Cursor, Grok, Pi, OMP and Antigravity, the skill's hook is not registered by installation or invocation. Do not claim commands are automatically checked there. Manually apply the pattern list: refuse CRITICAL commands in a production-like environment and ask before other matches. Use host permission settings for enforcement when available; if enforcement is required and cannot be confirmed, stop and tell the user.
 
 ## What's protected
 
@@ -38,15 +42,15 @@ See [references/destructive-patterns.md](references/destructive-patterns.md) for
 
 ## How it works
 
-This skill registers a `PreToolUse` hook on Bash (`bin/check-careful.cjs`). The hook is active from the moment the skill is invoked and ends with the session. It reads the command from the tool input, matches it against the pattern table, and when one matches it asks you to confirm before the command runs. You can approve a single command; each match asks again.
+On [Claude Code](https://claude.com/claude-code), this skill registers a `PreToolUse` hook on Bash (`bin/check-careful.cjs`). The hook is active from the moment the skill is invoked and ends with the session. It reads the command from the tool input, matches it against the pattern table, and when one matches it asks you to confirm before the command runs. You can approve a single command; each match asks again.
 
-In a production-like environment the answer is stricter. When `NODE_ENV`, `APP_ENV` or `ENVIRONMENT` names production, prod or staging, a CRITICAL command is refused outright with no prompt to override; only a person changing that environment variable lifts it. HIGH patterns still ask. Recursive deletes of build outputs and dependency trees (`node_modules`, `dist`, `.next` and similar) pass without a prompt.
+When the hook is active in a production-like environment the answer is stricter. When `NODE_ENV`, `APP_ENV` or `ENVIRONMENT` names production, prod or staging, a CRITICAL command is refused outright with no prompt to override; only a person changing that environment variable lifts it. HIGH patterns still ask. Recursive deletes of build outputs and dependency trees (`node_modules`, `dist`, `.next` and similar) pass without a prompt.
 
-Each match is appended to a log of override requests; it records the request, not your decision.
+The active hook appends each match to a log of override requests; it records the request, not your decision.
 
 ## Hooks
 
-- **Bash command guard**: asks before destructive commands; refuses CRITICAL ones in a production-like environment. It checks Bash only: Edit and Write are not covered (see `mk:freeze`).
+- **[Claude Code](https://claude.com/claude-code) Bash command guard**: asks before destructive commands; refuses CRITICAL ones in a production-like environment. It checks Bash only: Edit and Write are not covered (see `mk:freeze`).
 - Session-scoped: it exists only because `mk:careful` was invoked.
 
 ## Gotchas

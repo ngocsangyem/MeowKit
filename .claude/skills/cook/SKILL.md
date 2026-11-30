@@ -113,7 +113,7 @@ Stop and tell the user, instead of working around it, when: the plan's premise f
 
 ## `--advice` (composable, off by default)
 
-Opt-in strategic supervision for one run by the `athena` agent at named checkpoints (GUIDE once the plan is agreed, RESCUE on a stall, REVIEW after Verify, RECHECK after a correction; hard cap 5). It never approves: the plan and the verdict stay with the user and the reviewer, and supervision counts as no verification. Without the flag there are zero calls. Checkpoints: `references/advice-checkpoints.md`; contract: `.claude/skills/advise/references/advice-supervision-rules.md` (load only when the flag is present).
+Opt-in strategic supervision for one run by the `athena` agent at named checkpoints (GUIDE once the plan is agreed, RESCUE on a stall, REVIEW after Verify, RECHECK after a correction; hard cap 5). It never approves: the plan and the verdict stay with the user and the reviewer, and supervision counts as no verification. Without the flag there are zero calls. Checkpoints: `references/advice-checkpoints.md`; contract: `.claude/skills/cook/references/advice-supervision-rules.md` (load only when the flag is present).
 
 ## Gotchas
 
@@ -150,4 +150,4 @@ Read each file at the point named, and nothing else from this list.
 ## Related Rules
 
 - `.claude/rules/meowkit-core.md` — phase sequence, planning and review as practices, the ship check
-- `.claude/skills/advise/references/workflow-evidence-rules.md` — the evidence index that records what happened (never approves); see `references/workflow-steps.md`
+- `.claude/skills/cook/references/workflow-evidence-rules.md` — the evidence index that records what happened (never approves); see `references/workflow-steps.md`

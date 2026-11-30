@@ -51,3 +51,5 @@ Next steps: review the code and docs; plan the next feature with mk:plan-creator
 ```
 
 Print it only after the scaffold check passed and Phases A and B finished. Then offer a commit. Stage the generated files by path and leave out `.env*`, credentials and keys, because a blanket `git add -A` can pick up secrets. Commit as `feat: bootstrap [project-name]`; never push.
+
+**Profile fallback:** If `mk:brainstorming` is not installed, compare stack options and trade-offs inline using the research and preserve the stated user approval. If `ui-ux-designer` is unavailable, prepare frontend guidelines and wireframes inline for the same approval. If `mk:docs-init` is unavailable, inspect the finished codebase and write the listed project docs and README directly.

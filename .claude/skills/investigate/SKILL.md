@@ -73,7 +73,7 @@ Load only when executing the step that needs them.
 ## Constraints
 
 - **Diagnostic only**: never edit source, tests, configuration, plans or memory stores. A read-only reproducer is fine; temporary logging is not (ask the user, or hand it to `mk:fix`).
-- **Report-only writes**: `Write` is limited to `tasks/reports/**`; this skill's own hook refuses writes elsewhere, so a frozen directory (`mk:freeze`) or a destructive-command guard (`mk:careful`) applies on top and may block a report outside the boundary.
+- **Report-only writes**: write only to `tasks/reports/**`. On [Claude Code](https://claude.com/claude-code), this skill's `Write` hook refuses other paths while active; a separately active `mk:freeze` hook may also block a report outside its boundary. Codex, Cursor, Grok, Pi, OMP and Antigravity do not register this skill-scoped hook on installation or invocation: check every write path manually and use host permissions for enforcement when available. If enforcement is required and cannot be confirmed, stop and tell the user. These limits do not authorize shell writes outside the report directory.
 - **Three hypotheses**: if three hypotheses fail, stop and ask the user (continue, escalate, or instrument). The counting unit here is hypotheses; `.claude/rules/agent-conduct.md` A1 owns the escalation rule.
 - **Evidence boundary**: label each claimed cause confirmed or uncertain, and never imply a remedy was applied.
 

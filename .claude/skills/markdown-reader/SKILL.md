@@ -67,7 +67,7 @@ other devices on the network — this is intentional.
 
 ## Lifecycle
 
-Start with `--file` or `--dir`; use `--foreground` when the host needs to keep the process attached. The default port is 3456 and increments through 3500 if busy. Tell the user the URL and port. If no browser can open (headless, SSH), print the URL instead.
+Start with `--file` or `--dir`; the process stays attached by default. Use `--background` to request a detached process. The default port is 3456 and increments through 3500 if busy; a custom port above 3500 searches up to 44 subsequent ports. Tell the user the URL and port. If no browser can open (headless, SSH), print the URL instead.
 
 The reader exists so a person can read in the browser, so keep it running while they do. Stop it with `--stop` when the user says they are finished or asks, and do not leave it running past the end of the session.
 

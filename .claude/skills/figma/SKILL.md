@@ -81,7 +81,7 @@ Implement mode.
 
 ### Mode 1: Analyze (Phase 1 — Plan)
 
-**When:** Ticket or task contains a Figma URL. Used by mk:intake and mk:review.
+**When:** Ticket or task contains a Figma URL. `mk:intake` can request analysis.
 
 ```
 Input:  Figma URL + optional node ID
@@ -99,11 +99,11 @@ Steps:
 
 MCP tools: `get_design_context`, `get_metadata`, `get_screenshot`
 
-Handoff: design context report → mk:intake (ticket summary) or mk:review (compliance check input).
+Handoff: design context report → mk:intake (ticket summary) or a review as evidence.
 
 ### Mode 2: Implement (Phase 3 — Build)
 
-**When:** Feature requires UI from a Figma spec. Used by mk:cook and mk:frontend-design.
+**When:** Feature requires UI from a Figma spec.
 
 ```
 Input:  Figma URL + target framework/design system
@@ -119,11 +119,11 @@ targeted child fetches.
 
 MCP tools: `get_design_context`, `get_metadata`, `get_screenshot`, asset downloads
 
-Handoff: generated code → mk:cook (Phase 3 Build GREEN).
+Handoff: generated code → the implementation workflow.
 
 ### Mode 3: Tokens (Phase 1 — Plan)
 
-**When:** Design system setup or token file generation needed. Used by mk:ui-design-system.
+**When:** Design system setup or token file generation needed.
 
 ```
 Input:  Figma file URL (design system file)
@@ -134,7 +134,7 @@ Load `references/design-token-extraction.md` for extraction patterns and variabl
 
 MCP tools: `search_design_system`, variable inspection, style inspection
 
-Handoff: token file → mk:ui-design-system.
+Handoff: token file → the project's design system.
 
 ## Advanced Workflows (conditional)
 
@@ -194,10 +194,7 @@ conditions hold; a failed condition stops with an ask-the-user, never a partial 
 | Skill          | Connection | Trigger |
 |---|---|---|
 | mk:intake | Auto-detect Figma URL in ticket → analyze mode | Figma URL in ticket |
-| mk:cook | UI implementation from Figma → implement mode | "implement this design" |
-| mk:frontend-design | Design spec extraction → implement mode | Figma link present |
-| mk:ui-design-system | Design system setup → tokens mode | "extract design tokens" |
-| mk:review | Design compliance check → analyze mode | Review with Figma spec |
+| mk:plan-creator | Consumes a design evidence packet when present | Plan with design evidence |
 
 ## Gotchas
 

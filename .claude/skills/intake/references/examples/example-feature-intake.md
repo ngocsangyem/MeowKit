@@ -38,7 +38,7 @@ Design Context: Dark background (#1a1a1a), white text, toggle in Settings > Appe
 
 ### Step 4: Classify product area
 mk:scale-routing signals: "theme", "dark mode", "UI", "settings", "CSS"
-Result: `{domain: frontend_ui, level: medium, workflow: standard, model_tier_override: STANDARD}`
+Result (excerpt): `{domain: frontend_ui, level: medium, workflow: standard}`
 
 ### Step 5: Evaluate completeness
 

@@ -52,6 +52,8 @@ coverage; attested sessions cap at `PASS_WITH_RISK`, and the verdict says so.
 
 ## Presentation Format
 
+Write the markdown verdict to `tasks/reviews/YYMMDD-name-verdict.md`:
+
 ```markdown
 ## Review Verdict
 

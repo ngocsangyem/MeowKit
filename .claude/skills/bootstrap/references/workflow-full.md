@@ -9,3 +9,5 @@ Maximum control: the user approves at every major step. For critical projects. S
 5. **Plan:** `/mk:plan-creator [requirements summary] --hard` (use `--deep` for 5+ root directories); optionally `mk:plan-ceo-review`. **Approval:** user agrees the plan.
 6. **Scaffold:** print the directory tree for the user to confirm, then generate.
 7. **Phase A:** `/mk:cook [plan-path]` (interactive), then Phase B and Phase C with the commit offer.
+
+**Profile fallback:** If `mk:brainstorming` is not installed, compare stack options and trade-offs inline using the research and preserve the stated user approval. If `ui-ux-designer` is unavailable, prepare frontend guidelines and wireframes inline for the same approval. If `mk:docs-init` is unavailable, inspect the finished codebase and write the listed project docs and README directly.

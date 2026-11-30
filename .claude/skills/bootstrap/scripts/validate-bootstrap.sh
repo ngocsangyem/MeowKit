@@ -23,19 +23,29 @@ check_placeholders() {
   fi
 }
 
-# Basic checks — any project should have these after bootstrap
-check_exists "src"
-check_exists "tests"
-
-# Check for at least one source file
-SRC_COUNT=$(find "$DIR/src" -type f 2>/dev/null | wc -l | tr -d ' ')
-if [ "$SRC_COUNT" = "0" ] 2>/dev/null; then
-  ERRORS="${ERRORS}\n  EMPTY: src/ has no files"
-fi
-
-# Check placeholders only if src/ exists
-if [ -d "$DIR/src" ]; then
-  check_placeholders
+# Go commonly keeps source and tests in package directories. Rust uses src/ and
+# can keep tests alongside source, so neither requires a separate tests/ tree.
+if [ -f "$DIR/go.mod" ]; then
+  SRC_COUNT=$(find "$DIR" \( -name .git -o -name vendor -o -name .meowkit \) -prune -o -type f -name '*.go' ! -name '*_test.go' -print 2>/dev/null | wc -l | tr -d ' ')
+  TEST_COUNT=$(find "$DIR" \( -name .git -o -name vendor -o -name .meowkit \) -prune -o -type f -name '*_test.go' -print 2>/dev/null | wc -l | tr -d ' ')
+  FOUND=$(find "$DIR" \( -name .git -o -name vendor -o -name .meowkit \) -prune -o -type f -name '*.go' -exec grep -lE '\[TODO\]|\[PROJECT_NAME\]|\[PLACEHOLDER\]' {} + 2>/dev/null || true)
+  [ -z "$FOUND" ] || ERRORS="${ERRORS}\n  PLACEHOLDER_LEAK: $FOUND"
+  [ "$SRC_COUNT" != "0" ] || ERRORS="${ERRORS}\n  EMPTY: no Go source files"
+  [ "$TEST_COUNT" != "0" ] || ERRORS="${ERRORS}\n  MISSING: no Go test files"
+elif [ -f "$DIR/Cargo.toml" ]; then
+  check_exists "src"
+  SRC_COUNT=$(find "$DIR/src" -type f -name '*.rs' 2>/dev/null | wc -l | tr -d ' ')
+  [ "$SRC_COUNT" != "0" ] || ERRORS="${ERRORS}\n  EMPTY: src/ has no Rust source files"
+  TEST_COUNT=$(find "$DIR/tests" -type f -name '*.rs' 2>/dev/null | wc -l | tr -d ' ')
+  INLINE_TESTS=$(find "$DIR/src" -type f -name '*.rs' -exec grep -lE '^[[:space:]]*#[[:space:]]*\[[[:space:]]*([[:alnum:]_]+::)*test([[:space:]]*\([^]]*\))?[[:space:]]*\]' {} + 2>/dev/null || true)
+  [ "$TEST_COUNT" != "0" ] || [ -n "$INLINE_TESTS" ] || ERRORS="${ERRORS}\n  MISSING: no Rust integration or inline tests"
+  [ ! -d "$DIR/src" ] || check_placeholders
+else
+  check_exists "src"
+  check_exists "tests"
+  SRC_COUNT=$(find "$DIR/src" -type f 2>/dev/null | wc -l | tr -d ' ')
+  [ "$SRC_COUNT" != "0" ] || ERRORS="${ERRORS}\n  EMPTY: src/ has no files"
+  [ ! -d "$DIR/src" ] || check_placeholders
 fi
 
 # Report

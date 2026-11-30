@@ -14,13 +14,13 @@ The resolved path is persisted to:
 ${CLAUDE_PLUGIN_DATA:-.meowkit/state}/freeze-dir.txt
 ```
 
-The hook reads it on every Edit and Write call. The file stays until it is cleared (`scripts/set-freeze.cjs --clear`) or overwritten by a new `/mk:freeze`; it does not expire with the session.
+When active, the hook reads it on every Edit, MultiEdit, NotebookEdit and Write call. The file stays until it is cleared (`scripts/set-freeze.cjs --clear`) or overwritten by a new `/mk:freeze`; it does not expire with the session.
 
 ## Hook Enforcement
 
-`check-freeze.cjs` is registered by this skill as a `PreToolUse` hook on Edit and Write, and runs on each call:
+On the host that supports this skill's hook registration, `check-freeze.cjs` is registered as a `PreToolUse` hook on Edit, MultiEdit, NotebookEdit and Write:
 
-1. Read `file_path` from the tool input.
+1. Read `file_path` or `notebook_path` from the tool input and normalize it against the call's working directory.
 2. Read the boundary from `freeze-dir.txt`; with no boundary, or no file path, allow.
 3. If the path is the boundary or inside it, allow (the hook prints `{}`).
 4. Otherwise deny, with a message naming the boundary.
@@ -36,7 +36,7 @@ outside it.
 
 ## Tool Scope
 
-Freeze only applies to Edit and Write tools. The following are NOT restricted:
+The hook applies only to Edit, MultiEdit, NotebookEdit and Write tools. The following are NOT restricted:
 
 - `Read` — reads anywhere
 - `Bash` — unrestricted; `sed`, `awk`, `cp`, `mv` can still modify files outside the boundary

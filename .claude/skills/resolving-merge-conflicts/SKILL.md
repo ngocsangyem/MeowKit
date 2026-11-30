@@ -140,8 +140,9 @@ a function both sides renamed differently). Re-run until green.
 - **Rebase:** continue, and **loop** — a rebase pauses once per conflicting commit.
   ```bash
   git add <the files you resolved>
-  git rebase --continue       # repeat steps 1-4 for each subsequent pause
+  GIT_EDITOR=true git rebase --continue  # repeat steps 1-4 for each subsequent pause
   ```
+  `GIT_EDITOR=true` retains the prepared commit message without opening an editor.
   Repeat until `git status` reports the rebase is complete (no further stops).
 
 Confirm a clean tree (`git status` → "nothing to commit, working tree clean") before

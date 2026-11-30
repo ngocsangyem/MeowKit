@@ -47,18 +47,15 @@ Save and restore complete browser state including cookies and storage.
 ### Save Storage State
 
 ```bash
-# Save to auto-generated filename (storage-state-{timestamp}.json)
-playwright-cli state-save
-
-# Save to specific filename
-playwright-cli state-save my-auth-state.json
+# Save to an ignored filename (see Security Notes)
+playwright-cli state-save my-auth.playwright-state.json
 ```
 
 ### Restore Storage State
 
 ```bash
 # Load storage state from file
-playwright-cli state-load my-auth-state.json
+playwright-cli state-load my-auth.playwright-state.json
 
 # Reload page to apply cookies
 playwright-cli open https://example.com
@@ -278,10 +275,10 @@ playwright-cli fill e2 "$APP_PASSWORD"
 playwright-cli click e3
 
 # Save the authenticated state
-playwright-cli state-save auth.json
+playwright-cli state-save auth.playwright-state.json
 
 # Step 2: Later, restore state and skip login
-playwright-cli state-load auth.json
+playwright-cli state-load auth.playwright-state.json
 playwright-cli open https://app.example.com/dashboard
 # Already logged in!
 ```
@@ -294,12 +291,12 @@ playwright-cli open https://example.com
 playwright-cli eval "() => { document.cookie = 'session=abc123'; localStorage.setItem('user', 'john'); }"
 
 # Save state to file
-playwright-cli state-save my-session.json
+playwright-cli state-save my-session.playwright-state.json
 
 # ... later, in a new session ...
 
 # Restore state
-playwright-cli state-load my-session.json
+playwright-cli state-load my-session.playwright-state.json
 playwright-cli open https://example.com
 # Cookies and localStorage are restored!
 ```
@@ -307,7 +304,7 @@ playwright-cli open https://example.com
 ## Security Notes
 
 - Never commit storage state files containing auth tokens
-- Add `*.auth-state.json` to `.gitignore`
+- Before saving, add `*.playwright-state.json` to `.gitignore` and verify the chosen path is ignored with `git check-ignore`. For a different or auto-generated filename, ignore that exact path before saving.
 - Delete state files after automation completes
 - Use environment variables for sensitive data
 - By default, sessions run in-memory mode which is safer for sensitive operations

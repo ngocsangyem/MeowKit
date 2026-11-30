@@ -26,7 +26,12 @@ const QUOTA_DIR = path.join(PLUGIN_DATA, "stitch");
 const QUOTA_FILE = path.join(QUOTA_DIR, ".stitch-quota.json");
 // Stitch free tier: 400 daily credits (generate, variants), 15 redesign credits (edit).
 // Source: stitch.withgoogle.com dashboard. No API endpoint to fetch real usage.
-const DEFAULT_LIMIT = parseInt(process.env.STITCH_QUOTA_LIMIT ?? "400", 10);
+const rawLimit = process.env.STITCH_QUOTA_LIMIT ?? "400";
+const DEFAULT_LIMIT = Number(rawLimit);
+if (!/^\d+$/.test(rawLimit) || !Number.isSafeInteger(DEFAULT_LIMIT) || DEFAULT_LIMIT <= 0) {
+  console.error("STITCH_QUOTA_LIMIT must be a positive integer.");
+  process.exit(1);
+}
 const WARN_THRESHOLD = 0.2; // Warn when <20% remaining
 
 interface QuotaState {
@@ -42,19 +47,22 @@ function todayUTC(): string {
 }
 
 function loadQuota(): QuotaState {
-  try {
-    if (fs.existsSync(QUOTA_FILE)) {
-      const data = JSON.parse(fs.readFileSync(QUOTA_FILE, "utf-8")) as QuotaState;
-      // Auto-reset if date changed (UTC midnight)
-      if (data.date !== todayUTC()) {
-        return { date: todayUTC(), count: 0, limit: data.limit ?? DEFAULT_LIMIT };
-      }
-      return data;
-    }
-  } catch {
-    // Corrupted file — start fresh
+  if (!fs.existsSync(QUOTA_FILE)) {
+    return { date: todayUTC(), count: 0, limit: DEFAULT_LIMIT };
   }
-  return { date: todayUTC(), count: 0, limit: DEFAULT_LIMIT };
+  let data: QuotaState;
+  try {
+    data = JSON.parse(fs.readFileSync(QUOTA_FILE, "utf-8")) as QuotaState;
+  } catch {
+    throw new Error("Cannot read quota state; inspect it before resetting.");
+  }
+  if (!data || typeof data.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)
+      || !Number.isSafeInteger(data.count) || data.count < 0
+      || !Number.isSafeInteger(data.limit) || data.limit <= 0) {
+    throw new Error("Invalid quota state; inspect it before resetting.");
+  }
+  if (data.date !== todayUTC()) return { date: todayUTC(), count: 0, limit: data.limit };
+  return data;
 }
 
 function saveQuota(state: QuotaState): void {

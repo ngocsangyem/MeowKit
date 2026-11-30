@@ -18,6 +18,7 @@ import math
 import os
 import re
 import sys
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape
@@ -381,6 +382,85 @@ def to_float(value: object, default: float = 0.0) -> float:
 
 def normalize_text(value: object) -> str:
     return escape(str(value)) if value is not None else ""
+
+
+SVG_TAGS = frozenset({
+    "svg", "defs", "marker", "polygon", "filter", "feDropShadow", "pattern", "path",
+    "linearGradient", "stop", "style", "rect", "line", "circle", "ellipse", "text",
+})
+SVG_ATTRIBUTES = frozenset({
+    "class", "cx", "cy", "d", "dx", "dy", "fill", "filter", "flood-color",
+    "flood-opacity", "font-size", "font-weight", "height", "id", "marker-end",
+    "markerHeight", "markerWidth", "offset", "opacity", "orient", "patternUnits",
+    "points", "r", "refX", "refY", "rx", "ry", "stdDeviation", "stop-color",
+    "stroke", "stroke-dasharray", "stroke-opacity", "stroke-width", "text-anchor",
+    "dominant-baseline", "viewBox", "width", "x", "x1", "x2", "y", "y1", "y2",
+})
+LOCAL_URL = re.compile(r"url\(\s*#[A-Za-z_][A-Za-z0-9_.-]*\s*\)", re.IGNORECASE)
+TEXT_FIELDS = frozenset({"title", "subtitle", "label", "sublabel", "type_label", "side_label",
+                         "header_text", "header_prefix", "header_separator", "footer",
+                         "meta_left", "meta_center", "meta_right", "left_caption",
+                         "center_caption", "right_caption"})
+STRUCTURED_FIELDS = frozenset({"nodes", "containers", "arrows", "legend", "tags", "style_overrides",
+                               "arrow_colors", "blueprint_title_block", "window_controls", "header_dots",
+                               "route_points", "corridor_x", "corridor_y"})
+
+
+def validate_input_values(value: object, field: str = "", css: bool = False) -> None:
+    """Text fields are escaped on output; attribute values must stay within their quotes."""
+    if isinstance(value, dict):
+        if field and field not in STRUCTURED_FIELDS:
+            raise ValueError(f"{field} must be a scalar value")
+        for key, nested in value.items():
+            validate_input_values(nested, key, css or field == "style_overrides")
+    elif isinstance(value, list):
+        if field not in STRUCTURED_FIELDS:
+            raise ValueError(f"{field} must be a scalar value")
+        for nested in value:
+            validate_input_values(nested, "" if isinstance(nested, dict) else field, css)
+    elif isinstance(value, str) and (css or field not in TEXT_FIELDS):
+        forbidden = r'[<>&]' if css and field == "font_family" else r'["<>&]'
+        if re.search(forbidden, value):
+            raise ValueError(f"unsafe SVG attribute value in {field}")
+
+
+def validate_css_overrides(value: object) -> None:
+    """Keep custom style tokens inside their generated CSS declarations."""
+    if isinstance(value, dict):
+        for nested in value.values():
+            validate_css_overrides(nested)
+    elif isinstance(value, (list, tuple)):
+        for nested in value:
+            validate_css_overrides(nested)
+    elif isinstance(value, str):
+        if re.search(r"[;{}<>\\@]|/\*|\*/", value):
+            raise ValueError("unsafe CSS style override")
+        if re.search(r"url\s*\(", value, re.IGNORECASE) and not LOCAL_URL.fullmatch(value.strip()):
+            raise ValueError("style override URLs must reference a local SVG element")
+
+
+def validate_svg(svg: str) -> None:
+    """Reject active content or external resources before writing generated SVG."""
+    try:
+        root = ET.fromstring(svg)
+    except ET.ParseError as exc:
+        raise ValueError(f"invalid SVG generated from input: {exc}") from exc
+    namespace = "{http://www.w3.org/2000/svg}"
+    style_count = 0
+    for element in root.iter():
+        if not element.tag.startswith(namespace) or element.tag[len(namespace):] not in SVG_TAGS:
+            raise ValueError("unsafe SVG element")
+        if element.tag == namespace + "style":
+            style_count += 1
+        for name, value in element.attrib.items():
+            if name not in SVG_ATTRIBUTES:
+                raise ValueError(f"unsafe SVG attribute: {name}")
+            if "\\" in value or "/*" in value or "*/" in value:
+                raise ValueError("unsafe SVG attribute value")
+            if re.search(r"url\s*\(", value, re.IGNORECASE) and not LOCAL_URL.fullmatch(value.strip()):
+                raise ValueError("SVG URLs must reference a local element")
+    if style_count != 1:
+        raise ValueError("SVG must contain exactly one generated stylesheet")
 
 
 # Style 8 is AI-authored: the AI reads references/style-8-dark-luxury.md and hand-crafts
@@ -1477,8 +1557,10 @@ def render_footer(data: Dict[str, object], style: Dict[str, object], width: floa
 
 
 def build_svg(template_type: str, data: Dict[str, object]) -> str:
+    validate_input_values(data)
     style_index, style = parse_style(data.get("style"))
     if data.get("style_overrides"):
+        validate_css_overrides(data["style_overrides"])
         style.update(data["style_overrides"])
     width, height = parse_template_viewbox(template_type)
     width = to_float(data.get("width", width))
@@ -1565,7 +1647,9 @@ def build_svg(template_type: str, data: Dict[str, object]) -> str:
         lines.append(footer_svg)
 
     lines.append("</svg>")
-    return "\n".join(line for line in lines if line)
+    svg = "\n".join(line for line in lines if line)
+    validate_svg(svg)
+    return svg
 
 
 def main() -> None:

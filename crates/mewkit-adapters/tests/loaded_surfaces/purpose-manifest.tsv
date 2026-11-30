@@ -103,7 +103,7 @@ skill	bootstrap	task	a3f8dfab46f6,c3a8724bd1c9
 skill	brainstorming	task	15254a79039a,176e6dc30865
 skill	breakdown	task	1ad40ac6f720,853580ee8b43
 skill	build-fix	diagnostic	39d6bdfbbb47,ca2b1649bda7
-skill	careful	safety	61a45e8ffaac,74221eaa0227
+skill	careful	safety	2bda2c65e4c0,8ec9419a3b68
 skill	chom	task	641b2dae9de0,f95420e6d698
 skill	chrome-profile	task	058e2fd5f290,be70adf8ba9a
 skill	clean-code	task	3a30ef8efc3e,7744d1c0253d
@@ -130,7 +130,7 @@ skill	elicit	task	1dc710061d21,b068ca0af182
 skill	evaluate	evidence	7f976048c0b4,c71deb5a213f
 skill	figma	task	9a338dff21e6,a59a59c1e30b
 skill	fix	diagnostic	d48baaa4bb28,e2abb1821145
-skill	freeze	safety	d607d321c19d,f621bb3f8b6f
+skill	freeze	safety	524033fbdb52,c0a96f4e5ce1
 skill	frontend-design	task	7d8ff283a47a,aefb85fbc6ff
 skill	ghpm	task	0b3b155a8928,ee757846a036
 skill	grill	task	cfa4bc3c10a4,d2239b5442b6

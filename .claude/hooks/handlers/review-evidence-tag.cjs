@@ -11,7 +11,7 @@
  * existing session dir (cheap stat). It records NOTHING for any other Bash work —
  * no ambient logging. It never blocks (errors are swallowed by dispatch.cjs).
  *
- * NOTE (phase-04-capability-spike): this fires only for the DRIVING session's own
+ * This fires only for the DRIVING session's own
  * Bash. Subagent Bash does not reach the parent dispatcher, so subagent-driven
  * reviews stay `attested`. The handler carries no agent id — it proves session-level
  * observed access, never individual-reviewer provenance.

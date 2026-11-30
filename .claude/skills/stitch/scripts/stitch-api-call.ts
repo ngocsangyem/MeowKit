@@ -44,21 +44,32 @@ const PLUGIN_DATA = process.env.CLAUDE_PLUGIN_DATA ?? path.join(os.homedir(), ".
 const QUOTA_DIR = path.join(PLUGIN_DATA, "stitch");
 const QUOTA_FILE = path.join(QUOTA_DIR, ".stitch-quota.json");
 // Stitch free tier: 400 daily credits for generate + variants. No API to fetch real usage.
-const DEFAULT_LIMIT = parseInt(process.env.STITCH_QUOTA_LIMIT ?? "400", 10);
+const rawLimit = process.env.STITCH_QUOTA_LIMIT ?? "400";
+const DEFAULT_LIMIT = Number(rawLimit);
+if (!/^\d+$/.test(rawLimit) || !Number.isSafeInteger(DEFAULT_LIMIT) || DEFAULT_LIMIT <= 0) {
+  console.error("STITCH_QUOTA_LIMIT must be a positive integer.");
+  process.exit(1);
+}
 
 interface QuotaState { date: string; count: number; limit: number; }
 
 function todayUTC(): string { return new Date().toISOString().slice(0, 10); }
 
 function loadQuota(): QuotaState {
+  if (!fs.existsSync(QUOTA_FILE)) return { date: todayUTC(), count: 0, limit: DEFAULT_LIMIT };
+  let data: QuotaState;
   try {
-    if (fs.existsSync(QUOTA_FILE)) {
-      const data = JSON.parse(fs.readFileSync(QUOTA_FILE, "utf-8")) as QuotaState;
-      if (data.date !== todayUTC()) return { date: todayUTC(), count: 0, limit: data.limit ?? DEFAULT_LIMIT };
-      return data;
-    }
-  } catch { /* corrupted — start fresh */ }
-  return { date: todayUTC(), count: 0, limit: DEFAULT_LIMIT };
+    data = JSON.parse(fs.readFileSync(QUOTA_FILE, "utf-8")) as QuotaState;
+  } catch {
+    throw new Error("Cannot read quota state; inspect it before resetting.");
+  }
+  if (!data || typeof data.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)
+      || !Number.isSafeInteger(data.count) || data.count < 0
+      || !Number.isSafeInteger(data.limit) || data.limit <= 0) {
+    throw new Error("Invalid quota state; inspect it before resetting.");
+  }
+  if (data.date !== todayUTC()) return { date: todayUTC(), count: 0, limit: data.limit };
+  return data;
 }
 
 function saveQuota(state: QuotaState): void {
@@ -174,7 +185,12 @@ async function runGenerate(): Promise<void> {
   const deviceType = deviceFlag
     ? (DEVICE_MAP[deviceFlag.toLowerCase()] ?? deviceFlag.toUpperCase() as "MOBILE" | "DESKTOP" | "TABLET")
     : undefined;
-  const variantCount = getFlag("variants") ? parseInt(getFlag("variants")!, 10) : 0;
+  const variantFlag = getFlag("variants");
+  if ((args.includes("--variants") && !variantFlag)
+      || (variantFlag !== undefined && (!/^\d+$/.test(variantFlag) || !Number.isSafeInteger(Number(variantFlag))))) {
+    throw new Error("--variants must be a non-negative integer.");
+  }
+  const variantCount = variantFlag === undefined ? 0 : Number(variantFlag);
   const creditsNeeded = 1 + variantCount;
 
   const quota = loadQuota();

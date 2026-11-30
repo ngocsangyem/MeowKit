@@ -4,7 +4,7 @@
 > Referenced by: `SKILL.md` and `bin/check-careful.cjs`
 > Update this file when new destructive patterns are discovered in production — and keep the hook in sync.
 >
-> **Implementation status:** `check-careful.cjs` enforces the CRITICAL and HIGH rows below; rows marked "not enforced" are advice only. When `NODE_ENV`, `APP_ENV` or `ENVIRONMENT` contains `production`, `prod` or `staging`, CRITICAL patterns are refused (`block`, no override) instead of asking.
+> **Implementation status:** When active, `check-careful.cjs` enforces the CRITICAL and HIGH rows below; rows marked "not enforced" are advice only. When `NODE_ENV`, `APP_ENV` or `ENVIRONMENT` equals `production`, `prod` or `staging` (case-insensitive), CRITICAL patterns are refused (`block`, no override) instead of asking.
 
 ## Contents
 
@@ -74,6 +74,9 @@
 | Pattern                                 | Example                   | Risk                    | Severity | Safer Alternative                                       |
 | --------------------------------------- | ------------------------- | ----------------------- | -------- | ------------------------------------------------------- |
 | `git push --force` / `-f`               | `git push -f origin main` | History rewrite         | CRITICAL | `git push --force-with-lease` (fails if remote changed) |
+| `git push` with `+ref`                  | `git push origin +main`    | History rewrite         | CRITICAL | `git push --force-with-lease` |
+| `git push --delete` / `-d`              | `git push --delete origin old` | Removes remote ref | HIGH | Check the ref and its users first |
+| `git branch -D`                         | `git branch -D old`       | Removes unmerged branch | HIGH | Check for unmerged work first |
 | `git reset --hard`                      | `git reset --hard HEAD~3` | Uncommitted work loss   | HIGH     | `git stash` before resetting                            |
 | `git checkout .` / `git restore .`      | `git checkout .`          | Uncommitted work loss   | HIGH     | `git diff` to review changes first                      |
 | `git clean -fd` / `git clean -fdx`      | `git clean -fdx`          | Deletes untracked files | HIGH     | `git clean -n` (dry run) first                          |
@@ -87,6 +90,7 @@
 | `kubectl delete`                       | `kubectl delete pod my-pod`    | Production impact        | HIGH     | `kubectl describe` first to understand dependencies    |
 | `kubectl delete namespace`             | `kubectl delete ns production` | Deletes entire namespace | CRITICAL | `kubectl get all -n <namespace>` to audit first        |
 | `docker rm -f` / `docker system prune -a` | `docker system prune -a`    | Container/image loss     | HIGH (plain `docker system prune` is not enforced) | `docker ps -a` to review before pruning |
+| `docker volume rm` | `docker volume rm data` | Volume data loss | HIGH | Back up the volume first |
 | `helm uninstall`                       | `helm uninstall my-release`    | K8s app teardown         | HIGH     | `helm get all <release>` to review before uninstalling |
 
 ### Cloud & Infrastructure
@@ -130,7 +134,7 @@ These patterns are explicitly allowed without warning — they target disposable
 
 The `check-careful.cjs` script reads the Bash tool's `command` field from the tool input JSON. It matches against the patterns above using regex, then returns `permissionDecision: "ask"` with a warning message if a match is found. The user can override each warning individually.
 
-Pattern matching is command-scoped — the hook checks the actual bash command string, not file content. This prevents false positives on source code that mentions these commands in comments or strings.
+Pattern matching checks the Bash command string, not file content. It is not a shell parser: quoted text and complex commands can cause false positives or bypasses.
 
 ### Override Mechanism
 
