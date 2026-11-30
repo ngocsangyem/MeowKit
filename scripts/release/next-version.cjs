@@ -9,7 +9,8 @@
  *   node scripts/release/next-version.cjs beta [--json]
  *       Next beta for the current HEAD: base = latest stable bumped by the highest
  *       conventional-commit level since it (`!`/BREAKING CHANGE → major, feat → minor,
- *       else patch), never below a base an existing beta already used; N = highest N + 1.
+ *       else patch), never below a base an existing beta already used; the number is the
+ *       highest used plus one, written `b` + three digits (`3.2.0-beta.b011`).
  *   node scripts/release/next-version.cjs stable --branch release/v3.2.0 [--json]
  *       Target from a `release/vX.Y.Z` or `hotfix/vX.Y.Z` branch. Fails unless it is
  *       strictly greater than the latest stable and neither `vX.Y.Z` nor `mewkit-vX.Y.Z` exists.
@@ -25,6 +26,19 @@ const { execFileSync } = require("node:child_process");
 
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.]+))?$/;
 const STABLE_BRANCH = /^(?:release|hotfix)\/v(\d+\.\d+\.\d+)$/;
+// A beta number is `b` plus three digits (`beta.b011`). Semver forbids leading zeros in a
+// numeric identifier, so the padding needs the letter; fixed-width identifiers with a letter
+// compare as text, which sorts them right, and GitHub's release list sorts same-day releases
+// by tag name, where `beta.10` fell below `beta.9`. Plain `beta.N` tags from before still count.
+const BETA_NUMBER = /^b?(\d+)$/;
+const BETA_WIDTH = 3;
+
+/** `b` + the number zero-padded to BETA_WIDTH; past that width the order would break. */
+function betaId(n) {
+	const digits = String(n);
+	if (digits.length > BETA_WIDTH) throw new Error(`beta number ${n} needs more than ${BETA_WIDTH} digits`);
+	return `b${digits.padStart(BETA_WIDTH, "0")}`;
+}
 
 /** Parses `X.Y.Z[-pre]` into parts, or null. */
 function parse(version) {
@@ -105,9 +119,10 @@ function nextBeta(tags, messages) {
 	let n = 0;
 	for (const v of versions) {
 		const p = parse(v);
-		if (core(p) === base && p.pre[0] === "beta" && /^\d+$/.test(p.pre[1] || "")) n = Math.max(n, +p.pre[1]);
+		const m = core(p) === base && p.pre[0] === "beta" ? BETA_NUMBER.exec(p.pre[1] || "") : null;
+		if (m) n = Math.max(n, +m[1]);
 	}
-	return { version: `${base}-beta.${n + 1}`, latestStable: stable };
+	return { version: `${base}-beta.${betaId(n + 1)}`, latestStable: stable };
 }
 
 /** Validates the stable target named by a release/hotfix branch. Throws with the reason. */

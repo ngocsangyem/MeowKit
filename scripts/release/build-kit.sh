@@ -9,7 +9,7 @@ cd "$(dirname "$0")/../.."
 
 VERSION="${1:-}"
 if ! printf '%s' "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
-  echo "usage: build-kit.sh <X.Y.Z | X.Y.Z-beta.N>" >&2
+  echo "usage: build-kit.sh <X.Y.Z | X.Y.Z-beta.bNNN>" >&2
   exit 1
 fi
 
