@@ -5,7 +5,7 @@
 //! `masked` is the file without its model line. Two files with equal masks
 //! differ in the model field at most, which is what tells a hand-edited model
 //! (`edited-model`) from a file the user rewrote (`edited`).
-use crate::agent_models::{frontmatter_model, with_frontmatter_model};
+use crate::agent_models::frontmatter_model;
 use crate::contract::Runtime;
 
 /// Where `runtime` installs agent `name`, relative to the scope root; `None`
@@ -43,24 +43,85 @@ pub fn read_model(runtime: Runtime, text: &str) -> Option<String> {
     }
 }
 
-/// `text` without its model line. On Codex the header's
-/// `model_reasoning_effort` line goes too: the kit writes it with a pinned
-/// model and drops it for `inherit`, so the pair is one setting. Only header
-/// lines (before the prompt) are dropped, matched whole, never by substring.
-pub fn masked(runtime: Runtime, text: &str) -> String {
+/// The indices of `text`'s lines (`split_inclusive('\n')`) that make up its
+/// model field. On Codex that is the header's `model` and
+/// `model_reasoning_effort` lines (the kit writes the pair with a pinned model
+/// and drops both for `inherit`, so they are one setting); elsewhere the first
+/// `model:` line of the frontmatter. Lines are matched whole, never by
+/// substring, and never inside the prompt.
+fn model_lines(runtime: Runtime, text: &str) -> Vec<usize> {
+    let lines: Vec<&str> = text.split_inclusive('\n').collect();
     match runtime {
         Runtime::Codex => {
-            let mut in_header = true;
-            text.split_inclusive('\n')
-                .filter(|l| {
-                    in_header &= !l.starts_with("developer_instructions");
-                    let key = l.split('=').next().unwrap_or("").trim();
-                    !(in_header && (key == "model" || key == "model_reasoning_effort"))
+            let header = lines
+                .iter()
+                .position(|l| l.starts_with("developer_instructions"))
+                .unwrap_or(lines.len());
+            (0..header)
+                .filter(|&i| {
+                    let key = lines[i].split('=').next().unwrap_or("").trim();
+                    key == "model" || key == "model_reasoning_effort"
                 })
                 .collect()
         }
-        _ => with_frontmatter_model(text, None),
+        _ => {
+            if lines.first().map(|l| l.trim_end()) != Some("---") {
+                return Vec::new();
+            }
+            lines
+                .iter()
+                .enumerate()
+                .skip(1)
+                .take_while(|(_, l)| l.trim_end() != "---")
+                .find(|(_, l)| l.starts_with("model:"))
+                .map(|(i, _)| vec![i])
+                .unwrap_or_default()
+        }
     }
+}
+
+/// `text` without its model field.
+pub fn masked(runtime: Runtime, text: &str) -> String {
+    let drop = model_lines(runtime, text);
+    text.split_inclusive('\n')
+        .enumerate()
+        .filter(|(i, _)| !drop.contains(i))
+        .map(|(_, l)| l)
+        .collect()
+}
+
+/// `into` with its model field replaced by `from`'s, line for line: how an
+/// upgrade carries a hand-edited model into the new kit's file. `None` when
+/// `into` has no place for the field (a markdown file with no frontmatter).
+pub fn carry_model(runtime: Runtime, from: &str, into: &str) -> Option<String> {
+    let carried: Vec<&str> = {
+        let lines: Vec<&str> = from.split_inclusive('\n').collect();
+        model_lines(runtime, from).into_iter().map(|i| lines[i]).collect()
+    };
+    let mut lines: Vec<&str> = into.split_inclusive('\n').collect();
+    let drop = model_lines(runtime, into);
+    let at = match drop.first() {
+        Some(&i) => i,
+        // No field yet: before the prompt (Codex) or the closing fence.
+        None => match runtime {
+            Runtime::Codex => lines
+                .iter()
+                .position(|l| l.starts_with("developer_instructions"))
+                .unwrap_or(lines.len()),
+            _ => {
+                (lines.first().map(|l| l.trim_end()) == Some("---")).then_some(())?;
+                1 + lines[1..].iter().position(|l| l.trim_end() == "---")?
+            }
+        },
+    };
+    for &i in drop.iter().rev() {
+        lines.remove(i);
+    }
+    let at = at.min(lines.len());
+    for (k, line) in carried.into_iter().enumerate() {
+        lines.insert(at + k, line);
+    }
+    Some(lines.concat())
 }
 
 #[cfg(test)]
@@ -105,6 +166,25 @@ mod tests {
             masked(Runtime::Codex, &inherit),
             masked(Runtime::Codex, &hand)
         );
+    }
+
+    #[test]
+    fn a_carried_model_replaces_only_the_model_field() {
+        let new = TOML.replace("t\"", "t2\"");
+        let mine = TOML.replace("gpt-6-luna", "gpt-mine");
+        let out = carry_model(Runtime::Codex, &mine, &new).unwrap();
+        assert_eq!(out, new.replace("gpt-6-luna", "gpt-mine"));
+        let md_new = MD.replace("name: t", "name: t2");
+        let md_mine = MD.replace("\"@smol\"", "opus");
+        let out = carry_model(Runtime::Cursor, &md_mine, &md_new).unwrap();
+        assert_eq!(out, md_new.replace("\"@smol\"", "opus"));
+        // A file with no field gets the carried one before the closing fence.
+        let bare = "---\nname: t\n---\nbody\n";
+        assert_eq!(
+            carry_model(Runtime::Omp, &md_mine, bare).unwrap(),
+            "---\nname: t\nmodel: opus\n---\nbody\n"
+        );
+        assert_eq!(carry_model(Runtime::Omp, &md_mine, "no frontmatter\n"), None);
     }
 
     #[test]

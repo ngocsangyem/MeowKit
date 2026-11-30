@@ -1,4 +1,5 @@
 //! `mewkit agents model list`: one row per installed agent per runtime.
+use mewkit_core::agent_model_status::Status;
 use serde_json::{Value, json};
 
 use super::ListArgs;
@@ -39,6 +40,14 @@ pub fn run(args: &ListArgs) -> Result<u8, Failure> {
                 r.resolved(),
                 r.resolution.level.as_str(),
                 r.status.as_str(),
+            );
+        }
+        for r in s.rows.iter().filter(|r| r.status == Status::EditedModel) {
+            println!(
+                "  note: {} has a hand-edited model: `mewkit agents model adopt {} --target {}` keeps it, `apply --yes` replaces it",
+                r.agent,
+                r.agent,
+                s.runtime.name()
             );
         }
         for w in &s.warnings {

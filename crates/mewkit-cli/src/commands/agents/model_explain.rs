@@ -18,7 +18,7 @@ fn next_step(row: &Row) -> Option<String> {
             "mewkit agents model apply {agent} --target {target}"
         )),
         Status::EditedModel => Some(format!(
-            "mewkit agents model apply {agent} --target {target} --yes (replaces the hand-edited model, after a backup)"
+            "mewkit agents model adopt {agent} --target {target} (keeps the hand-edited model, in the config), or apply {agent} --target {target} --yes (replaces it, after a backup)"
         )),
         Status::Edited => Some(format!(
             "the file was changed beyond its model line, so nothing writes it; edit its model line yourself, or `mewkit upgrade --target {target} --force` to take the kit's file"

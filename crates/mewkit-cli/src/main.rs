@@ -57,7 +57,7 @@ enum Command {
     Doctor(DoctorArgs),
     /// What each runtime gets from the kit: files, skills, hooks, gaps.
     Providers(ProvidersArgs),
-    /// The model each installed agent runs on: list, explain, apply.
+    /// The model each installed agent runs on: list, explain, apply, set, reset, adopt.
     Agents(AgentsArgs),
     /// Kits installed, cached and available, and the supported kit contract.
     Versions(VersionsArgs),

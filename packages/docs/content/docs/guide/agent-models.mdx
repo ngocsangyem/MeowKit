@@ -87,7 +87,12 @@ A value the runtime cannot use (a tier name on Codex, `gemini-3` on Antigravity)
 mewkit agents model list                      # every installed agent: model, deciding level, status
 mewkit agents model explain tester --target codex
 mewkit agents model apply                     # write the files whose status is pending
+mewkit agents model set tester --target codex --model gpt-6-luna   # edit the config, then apply
+mewkit agents model reset tester --target codex                    # remove the key, then apply
+mewkit agents model adopt tester --target claude-code              # record a hand-edited model in the config
 ```
+
+`set` and `reset` edit one key of the runtime's section line by line, keeping comments and order, load the result with the real file's rules before it replaces the file, and back the old file up first. `--scope project` (the default in a project) edits `.meowkit/config.yaml`, a committed file; `--scope user` edits `~/.meowkit/config.yaml`, and says so when a project key still decides.
 
 | Status | Meaning | What `apply` does |
 |---|---|---|
@@ -102,7 +107,7 @@ Without `--yes` and without a terminal, `apply` writes nothing when an `edited-m
 
 ### Editing an agent file by hand
 
-You can still edit the model line in an installed agent file. `list` shows it as `edited-model` (on Codex the `model_reasoning_effort` line counts as part of the model setting), and `mewkit upgrade` keeps files you edited unless you pass `--force`. On Claude Code, a value outside `inherit`, `opus`, `sonnet`, `haiku`, `fable` and `claude-opus-5` in the kit's own `.claude/agents/` source fails `mewkit validate --agents`.
+You can still edit the model line in an installed agent file. `mewkit upgrade` keeps your model and still delivers the new kit's prompt for that agent, when the previous kit is in the cache (a file changed beyond its model line, or whose model line was deleted, is kept whole); `adopt` moves the choice into the config. `list` shows it as `edited-model` (on Codex the `model_reasoning_effort` line counts as part of the model setting), and `--force` takes the kit's file instead. On Claude Code, a value outside `inherit`, `opus`, `sonnet`, `haiku`, `fable` and `claude-opus-5` in the kit's own `.claude/agents/` source fails `mewkit validate --agents`.
 
 ## See also
 

@@ -160,12 +160,12 @@ Options:
 ## mewkit agents
 
 ```text
-The model each installed agent runs on: list, explain, apply
+The model each installed agent runs on: list, explain, apply, set, reset, adopt
 
 Usage: mewkit agents <COMMAND>
 
 Commands:
-  model  The model each installed agent runs on, per runtime
+  model  The model each installed agent runs on, per runtime: list, explain, apply, set, reset, adopt
   help   Print this message or the help of the given subcommand(s)
 
 Options:
@@ -175,7 +175,7 @@ Options:
 ### mewkit agents model
 
 ```text
-The model each installed agent runs on, per runtime
+The model each installed agent runs on, per runtime: list, explain, apply, set, reset, adopt
 
 Usage: mewkit agents model <COMMAND>
 
@@ -183,6 +183,9 @@ Commands:
   list     One row per installed agent: model in the file, resolved model, deciding level, status
   explain  Every config level for one agent, the deciding one marked, and what to run next
   apply    Write the configured model into the agent files whose status is pending
+  set      Set one tier's or agent's model in the config, then write the agent files it concerns
+  reset    Remove one tier's or agent's model key from the config, then rewrite the files it concerns
+  adopt    Record a hand-edited model line as the agent's config key
   help     Print this message or the help of the given subcommand(s)
 
 Options:
@@ -300,6 +303,186 @@ Options:
 
   -y, --yes
           Replace edited-model files without asking
+
+      --target <TARGETS>
+          Runtimes to cover (comma-separated); default: every installed one
+
+      --global
+          The home-directory install instead of this project's (reads only the user config)
+
+      --json
+          Print one JSON document instead of text
+
+      --kit-version <TAG>
+          Install exactly this kit release (e.g. v2.16.0)
+
+      --beta
+          Let a prerelease be the newest kit
+
+      --offline
+          Make no network request: use the newest kit in this scope's cache (or the cached --kit-version)
+
+      --kit-archive <ZIP>
+          Install from a local meowkit-release.zip; its SHA-256 comes from --kit-sha256 or a checksums.txt beside it
+
+      --kit-sha256 <HEX>
+          The expected SHA-256 of the --kit-archive zip, in hex
+
+      --allow-unverified-kit
+          Accept a kit with no checksum or no kit-contract.json
+
+  -h, --help
+          Print help (see a summary with '-h')
+```
+
+#### mewkit agents model set
+
+```text
+Set one key of a runtime's model section in the config, then write the agent files it concerns (the same rules as `apply`). NAME is a tier (haiku, sonnet, opus, fable) or an agent the kit ships; an agent the kit ships but this install lacks gets the key, with a warning.
+
+The value is checked for the runtime first; a value it cannot use (and any value for Grok or Pi, which have no per-agent model field) writes nothing and exits 2. `--model inherit` writes no pin, so the session's model applies.
+
+--scope project (the default in a project) edits .meowkit/config.yaml, a committed file: teammates get the change. --scope user (the default with --global) edits ~/.meowkit/config.yaml; a project key for the same agent or tier still decides, and the output says so.
+
+The config is edited line by line (comments and order kept), loaded with the real file's rules before it replaces it, and backed up first under .meowkit/backups/; a line about the config change goes to stderr, the `apply` result to stdout. Which key wins: `mewkit agents model list --help`.
+
+Usage: mewkit agents model set [OPTIONS] --model <MODEL> <NAME>
+
+Arguments:
+  <NAME>
+          A tier (haiku, sonnet, opus, fable) or an agent name (e.g. tester)
+
+Options:
+      --model <MODEL>
+          The model id for the runtime, or `inherit`
+
+      --scope <LEVEL>
+          The config file to edit; default: project in a project, user with --global
+
+          Possible values:
+          - project: .meowkit/config.yaml, committed with the project
+          - user:    ~/.meowkit/config.yaml, yours only
+
+      --dry-run
+          Show the config change and write nothing
+
+  -y, --yes
+          Replace edited-model files without asking
+
+      --target <TARGETS>
+          Runtimes to cover (comma-separated); default: every installed one
+
+      --global
+          The home-directory install instead of this project's (reads only the user config)
+
+      --json
+          Print one JSON document instead of text
+
+      --kit-version <TAG>
+          Install exactly this kit release (e.g. v2.16.0)
+
+      --beta
+          Let a prerelease be the newest kit
+
+      --offline
+          Make no network request: use the newest kit in this scope's cache (or the cached --kit-version)
+
+      --kit-archive <ZIP>
+          Install from a local meowkit-release.zip; its SHA-256 comes from --kit-sha256 or a checksums.txt beside it
+
+      --kit-sha256 <HEX>
+          The expected SHA-256 of the --kit-archive zip, in hex
+
+      --allow-unverified-kit
+          Accept a kit with no checksum or no kit-contract.json
+
+  -h, --help
+          Print help (see a summary with '-h')
+```
+
+#### mewkit agents model reset
+
+```text
+Remove one key of a runtime's model section (and the section line, when it was the last key), then write the agent files it concerns, so they return to the next level's model. A key that is not there: exit 0, `nothing to reset`.
+
+--scope and the edit, check and backup rules are those of `set`. Which key wins: `mewkit agents model list --help`.
+
+Usage: mewkit agents model reset [OPTIONS] <NAME>
+
+Arguments:
+  <NAME>
+          A tier (haiku, sonnet, opus, fable) or an agent name (e.g. tester)
+
+Options:
+      --scope <LEVEL>
+          The config file to edit; default: project in a project, user with --global
+
+          Possible values:
+          - project: .meowkit/config.yaml, committed with the project
+          - user:    ~/.meowkit/config.yaml, yours only
+
+      --dry-run
+          Show the config change and write nothing
+
+  -y, --yes
+          Replace edited-model files without asking
+
+      --target <TARGETS>
+          Runtimes to cover (comma-separated); default: every installed one
+
+      --global
+          The home-directory install instead of this project's (reads only the user config)
+
+      --json
+          Print one JSON document instead of text
+
+      --kit-version <TAG>
+          Install exactly this kit release (e.g. v2.16.0)
+
+      --beta
+          Let a prerelease be the newest kit
+
+      --offline
+          Make no network request: use the newest kit in this scope's cache (or the cached --kit-version)
+
+      --kit-archive <ZIP>
+          Install from a local meowkit-release.zip; its SHA-256 comes from --kit-sha256 or a checksums.txt beside it
+
+      --kit-sha256 <HEX>
+          The expected SHA-256 of the --kit-archive zip, in hex
+
+      --allow-unverified-kit
+          Accept a kit with no checksum or no kit-contract.json
+
+  -h, --help
+          Print help (see a summary with '-h')
+```
+
+#### mewkit agents model adopt
+
+```text
+Record the model line someone changed by hand in an installed agent file (status edited-model) as that agent's key in the config, so the file reads in-sync and later upgrades treat the model as configured. Any other status exits 2 with what to do. The value must be usable on the runtime (exit 2 otherwise).
+
+Without adopt, `upgrade` still delivers the new kit's prompt to an edited-model file and carries the hand model over, as long as the previous kit is in the cache; a file changed beyond its model line is kept whole.
+
+--scope as for `set`. With --scope user, when the project config already has a key for the agent, a user key would change nothing: adopt says so and writes nothing.
+
+Usage: mewkit agents model adopt [OPTIONS] <AGENT>
+
+Arguments:
+  <AGENT>
+          The agent, by name (e.g. tester)
+
+Options:
+      --scope <LEVEL>
+          The config file to write; default: project in a project, user with --global
+
+          Possible values:
+          - project: .meowkit/config.yaml, committed with the project
+          - user:    ~/.meowkit/config.yaml, yours only
+
+      --dry-run
+          Show the config change and write nothing
 
       --target <TARGETS>
           Runtimes to cover (comma-separated); default: every installed one

@@ -123,7 +123,18 @@ pub fn load_config_file(
         }
     };
 
-    let values = parse_config_subset(&source).map_err(|error| from_grammar(error, file, scope))?;
+    load_config_source(&source, file, observer_names, scope)
+}
+
+/// Load config text as if it were `file`: the same grammar, rules and shape
+/// check, so a writer can test a candidate text before it replaces the file.
+pub fn load_config_source(
+    source: &str,
+    file: &Path,
+    observer_names: &[String],
+    scope: ConfigScope,
+) -> Result<LoadedConfig, Box<ConfigFailure>> {
+    let values = parse_config_subset(source).map_err(|error| from_grammar(error, file, scope))?;
 
     apply_rules(&values, observer_names, scope).map_err(|error| from_rule(*error, file, scope))?;
 

@@ -143,6 +143,18 @@ pub fn run(args: &UpgradeArgs) -> Result<u8, Failure> {
                 ),
             );
         }
+        let agents = mewkit_adapters::agent_models::kit_agents(&kit.dir).unwrap_or_default();
+        let (agent_merges, notices) = super::agent_model_upgrade::merges(
+            &place,
+            runtime,
+            &agents,
+            old_plan.as_ref(),
+            &plan,
+            &index,
+        );
+        if !args.common.force {
+            plan.notices.extend(notices);
+        }
         stamp(&mut index, &kit, &packs);
         // New bytes first; the old kit corroborates only what the new one dropped.
         let mut hashes = old;
@@ -153,6 +165,7 @@ pub fn run(args: &UpgradeArgs) -> Result<u8, Failure> {
             index,
             hashes,
             merge_base: Some(merge_base),
+            agent_merges,
         });
     }
     let outcomes = run_jobs(

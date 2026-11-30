@@ -13,6 +13,11 @@ use mewkit_adapters::omp::Omp;
 use mewkit_adapters::{EmitRequest, Emitter, Scope};
 use support::{kit, request, written};
 
+/// Whether `text` has `line` as a whole line, whatever its line endings.
+fn has_line(text: &str, line: &str) -> bool {
+    text.lines().any(|l| l == line)
+}
+
 /// Each runtime's planned files, without and with `models`.
 fn both(
     emitter: &dyn Emitter,
@@ -84,9 +89,9 @@ fn pin(id: &str) -> AgentModel {
 fn claude_code_replaces_the_frontmatter_model() {
     let (plain, conf) = both(&ClaudeCode, &one("tester", pin("claude-opus-5-5")));
     let file = only_model_changed(&plain, &conf, ".claude/agents/tester.md");
-    assert!(file.contains("\nmodel: claude-opus-5-5\n"));
+    assert!(has_line(&file, "model: claude-opus-5-5"));
     let (_, conf) = both(&ClaudeCode, &one("tester", AgentModel::Inherit));
-    assert!(conf[".claude/agents/tester.md"].contains("\nmodel: inherit\n"));
+    assert!(has_line(&conf[".claude/agents/tester.md"], "model: inherit"));
 }
 
 #[test]
@@ -94,7 +99,7 @@ fn codex_replaces_the_model_and_inherit_drops_model_and_effort() {
     let path = ".codex/agents/tester.toml";
     let (plain, conf) = both(&Codex, &one("tester", pin("gpt-6-astra")));
     let file = only_model_changed(&plain, &conf, path);
-    assert!(file.contains("\nmodel = \"gpt-6-astra\"\n"));
+    assert!(has_line(&file, "model = \"gpt-6-astra\""));
     let (plain, conf) = both(&Codex, &one("tester", AgentModel::Inherit));
     let file = only_model_changed(&plain, &conf, path);
     assert!(!file.contains("\nmodel"), "{file}");
@@ -105,9 +110,9 @@ fn cursor_replaces_the_model_and_inherit_writes_inherit() {
     let path = ".cursor/agents/tester.md";
     let (plain, conf) = both(&Cursor, &one("tester", pin("claude-opus-5[effort=high]")));
     let file = only_model_changed(&plain, &conf, path);
-    assert!(file.contains("\nmodel: claude-opus-5[effort=high]\n"));
+    assert!(has_line(&file, "model: claude-opus-5[effort=high]"));
     let (_, conf) = both(&Cursor, &one("tester", AgentModel::Inherit));
-    assert!(conf[path].contains("\nmodel: inherit\n"));
+    assert!(has_line(&conf[path], "model: inherit"));
 }
 
 #[test]
@@ -115,7 +120,7 @@ fn omp_adds_a_model_line_and_inherit_adds_none() {
     let path = ".omp/agents/tester.md";
     let (plain, conf) = both(&Omp, &one("tester", pin("@smol")));
     let file = only_model_changed(&plain, &conf, path);
-    assert!(file.contains("\nmodel: \"@smol\"\n"));
+    assert!(has_line(&file, "model: \"@smol\""));
     let (plain, conf) = both(&Omp, &one("tester", AgentModel::Inherit));
     assert_eq!(plain, conf);
 }
@@ -125,7 +130,7 @@ fn antigravity_replaces_its_model() {
     let path = ".agents/agents/tester.md";
     let (plain, conf) = both(&Antigravity, &one("tester", pin("pro")));
     let file = only_model_changed(&plain, &conf, path);
-    assert!(file.contains("\nmodel: pro\n"));
+    assert!(has_line(&file, "model: pro"));
 }
 
 #[test]

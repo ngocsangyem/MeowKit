@@ -44,7 +44,7 @@ pub fn check(place: &Place) -> Check {
     let mut detail = Vec::new();
     if pending + edited_model > 0 {
         detail.push(format!(
-            "{pending} pending, {edited_model} with a hand-edited model; run `mewkit agents model list`, then `mewkit agents model apply`"
+            "{pending} pending, {edited_model} with a hand-edited model; run `mewkit agents model list`, then `apply` (or `adopt` to keep a hand-edited model)"
         ));
     }
     detail.extend(warnings.into_iter().cloned());

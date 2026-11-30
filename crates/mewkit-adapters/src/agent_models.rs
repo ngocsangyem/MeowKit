@@ -84,15 +84,17 @@ pub fn frontmatter_scalar(value: &str) -> String {
 /// `value` is `None`; a file with no such line gets one before the closing
 /// fence. Every other byte is kept.
 pub fn with_frontmatter_model(text: &str, value: Option<&str>) -> String {
-    let Some(rest) = text.strip_prefix("---\n") else {
+    // A Windows checkout gives the kit's files CRLF endings; keep whichever the file has.
+    let eol = if text.starts_with("---\r\n") { "\r\n" } else { "\n" };
+    let Some(rest) = text.strip_prefix(&format!("---{eol}")) else {
         return text.to_owned();
     };
-    let Some(end) = rest.find("\n---\n").map(|i| i + 1) else {
+    let Some(end) = rest.find(&format!("\n---{eol}")).map(|i| i + 1) else {
         return text.to_owned();
     };
     let (front, after) = rest.split_at(end);
-    let line = value.map(|v| format!("model: {}\n", frontmatter_scalar(v)));
-    let mut out = String::from("---\n");
+    let line = value.map(|v| format!("model: {}{eol}", frontmatter_scalar(v)));
+    let mut out = format!("---{eol}");
     let mut replaced = false;
     for l in front.split_inclusive('\n') {
         if !replaced && l.starts_with("model:") {
@@ -145,6 +147,21 @@ mod tests {
         assert_eq!(written, "---\nname: a\nmodel: \"@smol\"\n---\n\nBody\n");
         assert_eq!(frontmatter_model(&written).as_deref(), Some("@smol"));
         assert_eq!(with_frontmatter_model(bare, None), bare);
+    }
+
+    #[test]
+    fn crlf_endings_are_kept() {
+        let text = "---\r\nname: a\r\nmodel: sonnet\r\n---\r\n\r\nBody\r\n";
+        assert_eq!(
+            with_frontmatter_model(text, Some("opus")),
+            "---\r\nname: a\r\nmodel: opus\r\n---\r\n\r\nBody\r\n"
+        );
+        let bare = "---\r\nname: a\r\n---\r\nBody\r\n";
+        assert_eq!(
+            with_frontmatter_model(bare, Some("opus")),
+            "---\r\nname: a\r\nmodel: opus\r\n---\r\nBody\r\n"
+        );
+        assert_eq!(frontmatter_model(text).as_deref(), Some("sonnet"));
     }
 
     #[test]

@@ -58,6 +58,8 @@ pub struct RuntimeSurvey {
     pub rows: Vec<Row>,
     pub plan: Plan,
     pub index: OwnershipIndex,
+    /// Every agent the kit ships, installed here or not.
+    pub kit_agents: Vec<KitAgent>,
     /// Keys in the config that change nothing, with why.
     pub warnings: Vec<String>,
 }
@@ -171,6 +173,7 @@ pub fn survey(
             warnings: plan_for(runtime, &agents, &configs).warnings,
             plan,
             index,
+            kit_agents: agents,
         });
     }
     Ok(out)

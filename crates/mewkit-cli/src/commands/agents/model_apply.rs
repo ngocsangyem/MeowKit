@@ -8,6 +8,7 @@
 use mewkit_adapters::contract::{Op, written_hashes};
 use mewkit_core::agent_model_status::Status;
 use mewkit_core::exec::ExecOptions;
+use mewkit_core::fsx::{RelPath, sha256_hex};
 use serde_json::json;
 
 use super::super::{Job, emitter_for, run_jobs};
@@ -17,36 +18,60 @@ use crate::failure::{FAILED, Failure, OK};
 use crate::place::Place;
 use crate::prompt::{Ask, Flag, default_prompt, is_interactive};
 
-/// The agent paths of `surveys` with `status`, for the agent asked about.
-fn paths(surveys: &[RuntimeSurvey], status: Status, agent: Option<&str>) -> Vec<String> {
+/// The agent paths of `surveys` with `status`, for the agents asked about
+/// (every agent when `agents` is `None`).
+fn paths(surveys: &[RuntimeSurvey], status: Status, agents: Option<&[String]>) -> Vec<String> {
     surveys
         .iter()
         .flat_map(|s| &s.rows)
-        .filter(|r| r.status == status && agent.is_none_or(|a| r.agent == a))
+        .filter(|r| r.status == status && agents.is_none_or(|a| a.contains(&r.agent)))
         .filter_map(|r| r.path.clone())
         .collect()
+}
+
+/// How `apply` runs: shared by `apply` itself and by `set` and `reset`.
+pub struct ApplyRun {
+    pub yes: bool,
+    pub dry_run: bool,
+    pub json: bool,
 }
 
 pub fn run(args: &ApplyArgs) -> Result<u8, Failure> {
     let place = Place::new(args.scope.global)?;
     let targets = installed_targets(&place, &args.scope.target)?;
     let surveys = survey(&place, &targets, &args.scope.kit)?;
-    let agent = args.agent.as_deref();
-    if let Some(a) = agent
-        && !surveys.iter().flat_map(|s| &s.rows).any(|r| r.agent == a)
+    let agents = args.agent.clone().map(|a| vec![a]);
+    if let Some(a) = &args.agent
+        && !surveys.iter().flat_map(|s| &s.rows).any(|r| &r.agent == a)
     {
         return Err(Failure::usage(format!(
             "{a} is not an installed agent; `mewkit agents model list` lists them"
         )));
     }
-    let pending = paths(&surveys, Status::Pending, agent);
-    let edited_model = paths(&surveys, Status::EditedModel, agent);
-    let edited = paths(&surveys, Status::Edited, agent);
+    let how = ApplyRun {
+        yes: args.yes,
+        dry_run: args.dry_run,
+        json: args.scope.json,
+    };
+    apply(&place, surveys, agents.as_deref(), &how)
+}
+
+/// Write the pending files (and, when confirmed, the edited-model files) of
+/// `agents` among `surveys`.
+pub fn apply(
+    place: &Place,
+    surveys: Vec<RuntimeSurvey>,
+    agents: Option<&[String]>,
+    args: &ApplyRun,
+) -> Result<u8, Failure> {
+    let pending = paths(&surveys, Status::Pending, agents);
+    let edited_model = paths(&surveys, Status::EditedModel, agents);
+    let edited = paths(&surveys, Status::Edited, agents);
 
     let mut replace = args.yes;
     if !edited_model.is_empty() && !replace && !args.dry_run {
         if !is_interactive() {
-            report_unconfirmed(args.scope.json, &edited_model, &edited);
+            report_unconfirmed(args.json, &edited_model, &edited);
             return Ok(FAILED);
         }
         let message = format!(
@@ -56,7 +81,21 @@ pub fn run(args: &ApplyArgs) -> Result<u8, Failure> {
         );
         replace = default_prompt().confirm(&Ask::new(&message, Flag::new("--yes")), false)?;
     }
+    // In sync on disk but recorded with other bytes (after `adopt`, or a hand
+    // edit that now matches the config): the executor re-records them unchanged,
+    // so the next upgrade sees a clean file.
+    let restamp: Vec<String> = surveys
+        .iter()
+        .flat_map(|s| s.rows.iter().map(move |r| (s, r)))
+        .filter(|(_, r)| r.status == Status::InSync && agents.is_none_or(|a| a.contains(&r.agent)))
+        .filter_map(|(s, r)| {
+            let path = r.path.clone()?;
+            let disk = std::fs::read(place.scope.resolve(&RelPath::new(&path).ok()?)).ok()?;
+            (s.index.paths.get(&path) != Some(&sha256_hex(&disk))).then_some(path)
+        })
+        .collect();
     let mut chosen = pending.clone();
+    chosen.extend(restamp);
     if replace || args.dry_run {
         chosen.extend(edited_model.iter().cloned());
     }
@@ -69,7 +108,7 @@ pub fn run(args: &ApplyArgs) -> Result<u8, Failure> {
         }
     }
     if chosen.is_empty() {
-        if args.scope.json {
+        if args.json {
             println!("{}", json!({ "written": [], "edited": edited }));
         } else {
             println!("nothing written: no agent file is pending");
@@ -94,6 +133,7 @@ pub fn run(args: &ApplyArgs) -> Result<u8, Failure> {
             index: s.index,
             hashes,
             merge_base: None,
+            agent_merges: Default::default(),
         });
     }
     let opts = ExecOptions {
@@ -101,7 +141,7 @@ pub fn run(args: &ApplyArgs) -> Result<u8, Failure> {
         // Only pending files and the confirmed edited-model files are in the plan.
         force: replace,
     };
-    run_jobs(&place, jobs, opts, args.scope.json)?;
+    run_jobs(place, jobs, opts, args.json)?;
     Ok(OK)
 }
 

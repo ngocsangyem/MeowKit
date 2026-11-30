@@ -8,6 +8,11 @@ use support::skill_store::{changed_kit, with_kit_dir};
 use support::temp_home::TempHome;
 use support::{code, json, read, text, write};
 
+/// Whether `text` has `line` as a whole line, whatever its line endings.
+fn has_line(text: &str, line: &str) -> bool {
+    text.lines().any(|l| l == line)
+}
+
 fn installed(targets: &str) -> TempHome {
     let env = TempHome::new();
     let out = env.with_kit(&["init", "--target", targets, "--yes"]);
@@ -114,7 +119,7 @@ fn a_hand_edited_model_needs_confirmation_and_an_edited_file_is_never_written() 
 
     let out = env.with_kit(&["agents", "model", "apply", "--yes"]);
     assert_eq!(code(&out), 0, "{}", text(&out));
-    assert!(read(&p, ".claude/agents/tester.md").contains("\nmodel: sonnet\n"));
+    assert!(has_line(&read(&p, ".claude/agents/tester.md"), "model: sonnet"));
     assert!(read(&p, ".claude/agents/reviewer.md").ends_with("\nmine\n"));
 }
 

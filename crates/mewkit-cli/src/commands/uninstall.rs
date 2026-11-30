@@ -103,6 +103,7 @@ pub fn run(args: &UninstallArgs) -> Result<u8, Failure> {
             index,
             hashes,
             merge_base: None,
+            agent_merges: Default::default(),
         });
     }
     jobs.extend(rewrite_for_those_staying(
@@ -236,6 +237,7 @@ fn rewrite_for_those_staying(
             index,
             hashes,
             merge_base: None,
+            agent_merges: Default::default(),
         });
     }
     Ok(jobs)
