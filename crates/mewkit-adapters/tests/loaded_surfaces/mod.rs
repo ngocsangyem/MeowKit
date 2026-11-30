@@ -42,6 +42,7 @@ pub struct Installed {
 fn run<E: Emitter>(p: &Project<E>, kit: &Kit, placement: &Placement) -> Vec<String> {
     let req = EmitRequest {
         placement: Some(placement),
+        agent_models: &mewkit_adapters::agent_models::NO_AGENT_MODELS,
         ..request(kit, &p.scope, &[], &[])
     };
     let plan = p.emitter().prepare(&req).unwrap();

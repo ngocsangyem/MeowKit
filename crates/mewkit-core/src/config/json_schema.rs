@@ -12,6 +12,7 @@
 use serde::Serialize;
 use serde_json::{Map, Value, json, ser::PrettyFormatter};
 
+use super::agent_model_sections::MODEL_SECTIONS;
 use super::key_surface::{KeySpec, ValueKind, is_user_only_key, known_keys};
 use super::schema::SCHEMA_URL;
 
@@ -66,6 +67,17 @@ pub fn config_json_schema(observer_names: &[String]) -> Value {
         if let Value::Object(members) = members {
             properties.insert(group, closed_object(members));
         }
+    }
+    // A model section's keys are tier or agent names, not a fixed list.
+    for (section, _) in MODEL_SECTIONS {
+        properties.insert(
+            (*section).to_string(),
+            json!({
+                "type": "object",
+                "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9_-]*$" },
+                "additionalProperties": { "type": "string" }
+            }),
+        );
     }
     let mut root = Map::new();
     root.insert("$schema".into(), json!(DRAFT));

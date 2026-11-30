@@ -68,7 +68,8 @@ impl Emitter for Grok {
                 what: "a user-level install".into(),
             });
         }
-        let kit = ProjectedKit::open(&req.kit.dir, &SOURCE)?;
+        // Grok has no per-agent model field.
+        let kit = ProjectedKit::open(&req.kit.dir, &SOURCE, &crate::agent_models::NO_AGENT_MODELS)?;
         let chosen = kit.select(req.packs, req.disabled)?;
         let mut plan = Plan::default();
         let mut prompts = 0;

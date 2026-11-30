@@ -13,7 +13,7 @@
 //! anything that is not exactly in it, in zod's wording, under zod's error code.
 
 use super::config_values::{ConfigValue, ConfigValues};
-use super::schema::{ValueKind, known_keys};
+use super::schema::{ValueKind, known_keys, spec_for};
 use super::yaml_grammar::SCHEMA_KEY;
 
 /// One key the declared shape does not admit. `key` is the dotted key, as zod
@@ -79,7 +79,7 @@ pub fn check_shape(values: &ConfigValues, observer_names: &[String]) -> Result<(
             }
             continue;
         }
-        let Some((_, spec)) = keys.iter().find(|(known, _)| known == key) else {
+        let Some(spec) = spec_for(&keys, key) else {
             unrecognized(key)?;
             continue;
         };

@@ -187,6 +187,68 @@ What each runtime gets from the kit: files, skills, hooks, gaps
 | `--kit-sha256` `<HEX>` | The expected SHA-256 of the --kit-archive zip, in hex |
 | `--allow-unverified-kit` | Accept a kit with no checksum or no kit-contract.json |
 
+### `mewkit agents`
+
+The model each installed agent runs on: list, explain, apply
+
+Subcommands: `model`.
+
+### `mewkit agents model`
+
+The model each installed agent runs on, per runtime
+
+Subcommands: `list`, `explain`, `apply`.
+
+### `mewkit agents model list`
+
+One row per installed agent per runtime: the model in the file, the model the config resolves, the level that decided it (project-agent, user-agent, project-tier, user-tier, kit) and its status.
+
+| Flag | What it does |
+|---|---|
+| `--target` `<TARGETS>` | Runtimes to cover (comma-separated); default: every installed one |
+| `--global` | The home-directory install instead of this project's (reads only the user config) |
+| `--json` | Print one JSON document instead of text |
+| `--kit-version` `<TAG>` | Install exactly this kit release (e.g. v2.16.0) |
+| `--beta` | Let a prerelease be the newest kit |
+| `--offline` | Make no network request: use the newest kit in this scope's cache (or the cached --kit-version) |
+| `--kit-archive` `<ZIP>` | Install from a local meowkit-release.zip; its SHA-256 comes from --kit-sha256 or a checksums.txt beside it |
+| `--kit-sha256` `<HEX>` | The expected SHA-256 of the --kit-archive zip, in hex |
+| `--allow-unverified-kit` | Accept a kit with no checksum or no kit-contract.json |
+
+### `mewkit agents model explain`
+
+Every config level for one agent on one runtime: the key it reads, its value or `not set`, why a value cannot be used there (a usable value further down then answers), the deciding level, the status, and the next command when the status is not in-sync. Which key wins: `mewkit agents model list --help`.
+
+| Flag | What it does |
+|---|---|
+| `--target` `<TARGETS>` | Runtimes to cover (comma-separated); default: every installed one |
+| `--global` | The home-directory install instead of this project's (reads only the user config) |
+| `--json` | Print one JSON document instead of text |
+| `--kit-version` `<TAG>` | Install exactly this kit release (e.g. v2.16.0) |
+| `--beta` | Let a prerelease be the newest kit |
+| `--offline` | Make no network request: use the newest kit in this scope's cache (or the cached --kit-version) |
+| `--kit-archive` `<ZIP>` | Install from a local meowkit-release.zip; its SHA-256 comes from --kit-sha256 or a checksums.txt beside it |
+| `--kit-sha256` `<HEX>` | The expected SHA-256 of the --kit-archive zip, in hex |
+| `--allow-unverified-kit` | Accept a kit with no checksum or no kit-contract.json |
+
+### `mewkit agents model apply`
+
+Write the configured model into installed agent files, from the installed kit in the cache (no download, no other file touched).
+
+| Flag | What it does |
+|---|---|
+| `--dry-run` | Show what would be written and write nothing |
+| `--yes` | Replace edited-model files without asking |
+| `--target` `<TARGETS>` | Runtimes to cover (comma-separated); default: every installed one |
+| `--global` | The home-directory install instead of this project's (reads only the user config) |
+| `--json` | Print one JSON document instead of text |
+| `--kit-version` `<TAG>` | Install exactly this kit release (e.g. v2.16.0) |
+| `--beta` | Let a prerelease be the newest kit |
+| `--offline` | Make no network request: use the newest kit in this scope's cache (or the cached --kit-version) |
+| `--kit-archive` `<ZIP>` | Install from a local meowkit-release.zip; its SHA-256 comes from --kit-sha256 or a checksums.txt beside it |
+| `--kit-sha256` `<HEX>` | The expected SHA-256 of the --kit-archive zip, in hex |
+| `--allow-unverified-kit` | Accept a kit with no checksum or no kit-contract.json |
+
 ### `mewkit versions`
 
 Kits installed, cached and available, and the supported kit contract

@@ -128,6 +128,15 @@ pub fn known_keys(observer_names: &[String]) -> Vec<(String, KeySpec)> {
     keys
 }
 
+/// The spec of `key`: one of `keys` (from [`known_keys`]), or a child of a
+/// per-runtime model section, whose child keys are not a fixed list.
+pub fn spec_for(keys: &[(String, KeySpec)], key: &str) -> Option<KeySpec> {
+    keys.iter()
+        .find(|(known, _)| known == key)
+        .map(|(_, spec)| *spec)
+        .or_else(|| super::agent_model_sections::model_section_key(key))
+}
+
 /// The one-line explanation a stub carries above a key.
 pub fn key_doc(key: &str) -> Option<&'static str> {
     super::schema::lookup(KEY_DOC, key)

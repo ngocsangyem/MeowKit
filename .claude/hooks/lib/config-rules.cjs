@@ -16,6 +16,7 @@ const {
   STATE_ONLY_KEYS,
   isUserOnlyKey,
   knownKeys,
+  specFor,
 } = require('./config-keys.cjs');
 
 
@@ -113,7 +114,8 @@ function applyRules(values, { root, scope = 'project config' } = {}) {
       );
     }
 
-    if (!Object.hasOwn(keys, key)) {
+    const spec = specFor(keys, key);
+    if (!spec) {
       return reject(
         'unknown-key',
         key,
@@ -122,7 +124,6 @@ function applyRules(values, { root, scope = 'project config' } = {}) {
       );
     }
 
-    const spec = keys[key];
     if (spec.type === 'boolean' && typeof value !== 'boolean') {
       return reject('wrong-type', key, `${key} in the ${scope} must be true or false, not ${JSON.stringify(value)}`, `set ${key} to true or false`);
     }

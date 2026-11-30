@@ -4,6 +4,7 @@
 use std::collections::BTreeSet;
 
 pub mod agent;
+pub mod agent_model_field;
 pub mod anchor;
 pub mod frontmatter;
 mod headings;

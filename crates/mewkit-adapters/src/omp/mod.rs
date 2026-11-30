@@ -63,7 +63,7 @@ impl Emitter for Omp {
         let spec = agents_tree::spec(Runtime::Omp, req.placement);
         let mut plan = agents_tree::plan(req, spec)?;
         plan.ops.extend(agents_tree::overlay_files(req, OVERLAY)?);
-        let (ops, dropped) = agents::definitions(&req.kit.dir, &plan)?;
+        let (ops, dropped) = agents::definitions(&req.kit.dir, &plan, req.agent_models)?;
         plan.ops.extend(ops);
         if !dropped.is_empty() {
             plan.notices.push(format!(

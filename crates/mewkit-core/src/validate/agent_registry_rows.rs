@@ -6,6 +6,7 @@ use super::agent_sources::read_body;
 use super::agent_views::{VIEW_END, VIEW_START, render_agent_view_counts};
 use super::inventory::Inventory;
 use super::result::{CheckResult, Section, Status};
+use crate::config::agent_model_sections::is_reserved_agent_name;
 
 /// Models the taxonomy resolves: the two named profiles and the three tiers.
 /// `inherit` and an empty value are resolvable by definition — they ask for the
@@ -68,6 +69,20 @@ pub(super) fn registry_rows(claude_dir: &Path, inventory: &Inventory) -> Vec<Che
                 format!("model \"{model}\" is not in the taxonomy"),
             ));
         }
+        // A model-section child key is a tier or an agent name, so an agent
+        // named like a tier (or `inherit`) would make that key ambiguous.
+        let name = Path::new(&entry.path)
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or_default();
+        if is_reserved_agent_name(name) {
+            results.push(fail(
+                format!("Agent name: {}", entry.path),
+                format!(
+                    "\"{name}\" is a model tier or `inherit`, which a model-section key reads as a tier; rename the agent"
+                ),
+            ));
+        }
     }
 
     results
@@ -106,4 +121,38 @@ fn extract_view_region(text: &str) -> Option<String> {
     let start = text.find(VIEW_START)?;
     let end = text[start..].find(VIEW_END)? + start;
     Some(text[start..end + VIEW_END.len()].to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::validate::inventory::InventoryEntry;
+
+    #[test]
+    fn an_agent_named_like_a_tier_or_inherit_fails() {
+        let agent = |name: &str| InventoryEntry {
+            artifact_type: "agent".into(),
+            path: format!("agents/{name}.md"),
+            id: name.into(),
+            model: Some("sonnet".into()),
+            ..InventoryEntry::default()
+        };
+        let inventory = Inventory {
+            entries: vec![agent("haiku"), agent("inherit"), agent("tester")],
+            ..Inventory::default()
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let named: Vec<String> = registry_rows(dir.path(), &inventory)
+            .into_iter()
+            .filter(|r| r.name.starts_with("Agent name:"))
+            .map(|r| r.name)
+            .collect();
+        assert_eq!(
+            named,
+            [
+                "Agent name: agents/haiku.md",
+                "Agent name: agents/inherit.md"
+            ]
+        );
+    }
 }

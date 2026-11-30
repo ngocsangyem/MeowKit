@@ -227,6 +227,7 @@ fn a_privacy_hook_owned_at_the_other_scope_is_reported() {
     let req = EmitRequest {
         other_scope: Some(&owned),
         placement: None,
+        agent_models: &mewkit_adapters::agent_models::NO_AGENT_MODELS,
         ..request(&kit, &home.scope, &[], &[])
     };
     let plan = Codex.prepare(&req).unwrap();

@@ -84,6 +84,9 @@ pub struct EmitRequest<'a> {
     /// Where each kind of content goes for the runtimes sharing this project,
     /// or `None` at global scope, which the surface table does not cover.
     pub placement: Option<&'a crate::placement_resolver::Placement>,
+    /// This runtime's configured agent models, resolved by the caller from
+    /// the user's config. Empty: the kit's own pins.
+    pub agent_models: &'a crate::agent_models::AgentModels,
 }
 
 #[derive(Debug, thiserror::Error)]

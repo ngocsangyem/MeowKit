@@ -1,0 +1,18 @@
+# One section per runtime; a child key is a tier or an agent name.
+claudeCodeModels:
+  haiku: sonnet
+  tester: inherit
+codexModels:
+  haiku: gpt-6-luna
+  code-reviewer: gpt-6-astra
+cursorModels:
+  opus: claude-opus-5[effort=high]
+  sonnet: "claude-sonnet-5[effort=low]"
+ompModels:
+  sonnet: anthropic/claude-sonnet-5
+antigravityModels:
+  opus: pro
+grokModels:
+  haiku: grok-5
+piModels:
+  haiku: anything

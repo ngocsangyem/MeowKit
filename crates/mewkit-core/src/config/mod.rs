@@ -22,6 +22,7 @@
 //!    file, the scope and the fix.
 //! 5. [`precedence`] merges the levels: environment override, CLI flag, project
 //!    config, user config, default — and reports which one answered.
+pub mod agent_model_sections;
 pub mod config_rules;
 pub mod config_scalar;
 pub mod config_values;

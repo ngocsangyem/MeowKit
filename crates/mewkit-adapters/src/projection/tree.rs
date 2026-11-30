@@ -7,6 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use super::{Overlay, Target, agent, frontmatter, project_skill_body, read_skills, script};
+use crate::agent_models::AgentModels;
 use crate::contract::EmitError;
 use crate::kit_files;
 
@@ -22,6 +23,7 @@ pub fn project_tree(
     claude_dir: &Path,
     overlay: &Overlay,
     target: &Target,
+    agent_models: &AgentModels,
 ) -> Result<Tree, EmitError> {
     let skills = read_skills(&claude_dir.join("skills"))?;
     let names: BTreeSet<String> = skills.iter().map(|s| s.name.clone()).collect();
@@ -74,10 +76,11 @@ pub fn project_tree(
         let keys = overlay.agent_keys(name);
         let path = format!("{}/agents/{name}.{}", target.host_dir, target.agent_ext);
         let amend = |prompt| overlay.amend(&path, prompt);
+        let configured = agent_models.get(name);
         let projected = if target.agent_ext == "toml" {
-            agent::codex_agent(&file.rel, &source, &names, target, keys, amend)?
+            agent::codex_agent(&file.rel, &source, &names, target, configured, keys, amend)?
         } else {
-            agent::markdown_agent(&file.rel, &source, &names, target, keys, amend)?
+            agent::markdown_agent(&file.rel, &source, &names, target, configured, keys, amend)?
         };
         tree.insert(path, projected.into_bytes());
         agents.insert(name.to_owned());
@@ -97,6 +100,7 @@ pub fn project_tree(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::agent_models::NO_AGENT_MODELS;
     use crate::projection::target::CODEX;
 
     fn kit(files: &[(&str, &str)]) -> tempfile::TempDir {
@@ -133,7 +137,7 @@ mod tests {
             ("agents/.DS_Store", "\u{0}"),
             ("agents/notes/draft.md", "---\nname: draft\n---\n"),
         ]);
-        let tree = project_tree(kit.path(), &Overlay::default(), &CODEX).unwrap();
+        let tree = project_tree(kit.path(), &Overlay::default(), &CODEX, &NO_AGENT_MODELS).unwrap();
         let paths: Vec<&str> = tree.keys().map(String::as_str).collect();
         assert_eq!(
             paths,
@@ -179,7 +183,7 @@ mod tests {
         )
         .unwrap();
         let overlay = Overlay::read(&overlay).unwrap();
-        let tree = project_tree(kit.path(), &overlay, &CODEX).unwrap();
+        let tree = project_tree(kit.path(), &overlay, &CODEX, &NO_AGENT_MODELS).unwrap();
         assert!(!tree.contains_key(".codex/agents/orchestrator.toml"));
         assert_eq!(tree[".codex/rules/default.rules"], b"allow\n");
         let read = |path: &str| std::str::from_utf8(&tree[path]).unwrap().to_owned();
@@ -191,7 +195,7 @@ mod tests {
     fn an_overlay_that_outlived_its_target_fails() {
         let kit = kit(&[("skills/cook/SKILL.md", SKILL), ("agents/tester.md", AGENT)]);
         let overlay = Overlay::parse("omit = [\".codex/agents/gone.toml\"]\n").unwrap();
-        let err = project_tree(kit.path(), &overlay, &CODEX).unwrap_err();
+        let err = project_tree(kit.path(), &overlay, &CODEX, &NO_AGENT_MODELS).unwrap_err();
         assert!(
             err.to_string()
                 .contains("nothing is projected to .codex/agents/gone.toml")

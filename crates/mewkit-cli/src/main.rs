@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 
 mod adopt;
+mod agent_model_plan;
 mod argv_compat;
 mod commands;
 mod failure;
@@ -21,10 +22,11 @@ use std::process::ExitCode;
 use clap::{CommandFactory, Parser, Subcommand};
 
 use commands::{
-    advice::AdviceArgs, budget::BudgetArgs, doctor::DoctorArgs, init::InitArgs, note::NoteArgs,
-    orient::OrientArgs, plan::PlanArgs, providers::ProvidersArgs, review::ReviewArgs,
-    self_update::SelfUpdateArgs, task::TaskArgs, task_state::TaskStateArgs, trace::TraceArgs,
-    uninstall::UninstallArgs, upgrade::UpgradeArgs, validate::ValidateArgs, versions::VersionsArgs,
+    advice::AdviceArgs, agents::AgentsArgs, budget::BudgetArgs, doctor::DoctorArgs, init::InitArgs,
+    note::NoteArgs, orient::OrientArgs, plan::PlanArgs, providers::ProvidersArgs,
+    review::ReviewArgs, self_update::SelfUpdateArgs, task::TaskArgs, task_state::TaskStateArgs,
+    trace::TraceArgs, uninstall::UninstallArgs, upgrade::UpgradeArgs, validate::ValidateArgs,
+    versions::VersionsArgs,
 };
 use commands::{
     backups::BackupsArgs, capabilities::CapabilitiesArgs, eval::EvalArgs, host::HostArgs,
@@ -55,6 +57,8 @@ enum Command {
     Doctor(DoctorArgs),
     /// What each runtime gets from the kit: files, skills, hooks, gaps.
     Providers(ProvidersArgs),
+    /// The model each installed agent runs on: list, explain, apply.
+    Agents(AgentsArgs),
     /// Kits installed, cached and available, and the supported kit contract.
     Versions(VersionsArgs),
     /// Replace this binary with the newest release (SHA-256 verified).
@@ -108,6 +112,7 @@ fn main() -> ExitCode {
         Command::Uninstall(args) => commands::uninstall::run(&args),
         Command::Doctor(args) => commands::doctor::run(&args),
         Command::Providers(args) => commands::providers::run(&args),
+        Command::Agents(args) => commands::agents::run(&args),
         Command::Versions(args) => commands::versions::run(&args),
         Command::SelfUpdate(args) => commands::self_update::run(&args),
         Command::Orient(args) => commands::orient::run(&args),

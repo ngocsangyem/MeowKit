@@ -29,6 +29,12 @@ OMP treats as optional (`src/discovery/helpers.ts`, 18.13.3), so they run on the
 
 On Codex, Enterprise and Edu admins must enable `gpt-6-luna` before it can run.
 
+A pin here is the default only. A user can replace it on one machine or in one project with a key in
+`.meowkit/config.yaml` or `~/.meowkit/config.yaml` (`codexModels:`, `cursorModels:` and the other
+per-runtime sections); `mewkit init`, `upgrade` and `agents model apply` then write that model into
+the agent file instead. Criterion A13 checks the kit's own agent files, not those overrides. The
+site's Agent Models page documents the sections and their order.
+
 ## Pins
 
 | Id | Runtime | Status | Source | Checked | Notes |

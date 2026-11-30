@@ -13,6 +13,7 @@
 //! them in `tools` and list the rest only as matcher names.
 use std::path::Path;
 
+use crate::agent_models::{AgentModel, AgentModels};
 use crate::agents_tree::KIT_DIR;
 use crate::contract::{EmitError, Op, Plan};
 use crate::cursor::frontmatter::fields;
@@ -44,8 +45,13 @@ const MODELS: &[(&str, &str)] = &[
 ];
 
 /// One `.agents/agents/<name>.md` per agent prompt in `plan`, and the authored
-/// tool names that have no Antigravity tool.
-pub fn definitions(kit_dir: &Path, plan: &Plan) -> Result<(Vec<Op>, Vec<String>), EmitError> {
+/// tool names that have no Antigravity tool. A configured model replaces the
+/// tier's mapping.
+pub fn definitions(
+    kit_dir: &Path,
+    plan: &Plan,
+    agent_models: &AgentModels,
+) -> Result<(Vec<Op>, Vec<String>), EmitError> {
     let prompts = format!("{KIT_DIR}/agents/");
     let mut ops = Vec::new();
     let mut dropped: Vec<String> = Vec::new();
@@ -65,6 +71,12 @@ pub fn definitions(kit_dir: &Path, plan: &Plan) -> Result<(Vec<Op>, Vec<String>)
                 dropped.push(name);
             }
         }
+        let name = file.strip_suffix(".md").unwrap_or(file);
+        let model = match agent_models.get(name) {
+            Some(AgentModel::Pin(id)) => id.as_str(),
+            Some(AgentModel::Inherit) => "inherit",
+            None => model,
+        };
         let definition = with_keys(prompt, &tools, model);
         if definition == prompt {
             return Err(EmitError::Kit(format!(

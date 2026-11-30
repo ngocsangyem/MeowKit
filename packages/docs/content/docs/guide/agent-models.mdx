@@ -1,6 +1,6 @@
 ---
 title: "Agent Models"
-description: "Which model each MeowKit agent runs on in Claude Code, Codex and Cursor, how the tiers map between runtimes, and how to change a pin."
+description: "Which model each MeowKit agent runs on in each runtime, how the tiers map between runtimes, and how to choose another model for a tier or one agent."
 ---
 
 Every agent file in `.claude/agents/` has a `model:` field that names one of four tiers. The session model follows task complexity (see [Model Routing](/guide/model-routing)). A subagent runs on the model its own tier maps to, whatever the session uses.
@@ -39,33 +39,70 @@ Lowering a tier does not lower a check. Confirmation prompts, dry-run requiremen
 
 - Grok: its documentation names no model per tier and no agent file format, so the agent prompts installed for Grok carry no `model`.
 - Pi: no subagents, so no agents are installed.
-- OMP: the agents are written without `model`, which OMP treats as optional, so they run on the session's model.
+- OMP: the agents are written without `model`, which OMP treats as optional, so they run on the session's model unless you choose one (below).
 - Antigravity: an agent's `model` is `inherit`, `flash` or `pro` (https://antigravity.google/docs/subagents, read 2026-11-22; not probed). The page does not say which models those are, so the tiers map by size: `haiku` to `flash`, `sonnet` to `inherit`, `opus` and `fable` to `pro`.
 
-## Change a pin
+## Choose a model
 
-On Claude Code, edit the `model:` field in the agent file. A value outside `inherit`, `opus`, `sonnet`, `haiku`, `fable` and `claude-opus-5` fails `mewkit validate --agents`. To pin another exact id, add it to `RESOLVABLE_MODELS` in `crates/mewkit-core/src/validate/agent_registry_rows.rs` first.
+Set the model in the config you already have: `.meowkit/config.yaml` for the project (committed), `~/.meowkit/config.yaml` for your machine. Each runtime has one section. A key in it is a tier (`haiku`, `sonnet`, `opus`, `fable`) for every agent of that tier, or an agent name for that agent only.
 
-```md title=".claude/agents/jira-issue.md"
----
-name: jira-issue
-model: haiku   # inherit | opus | sonnet | haiku | fable | claude-opus-5
----
+```yaml title=".meowkit/config.yaml"
+codexModels:
+  haiku: gpt-6-luna            # every haiku-tier agent on Codex
+  reviewer: gpt-6-astra        # this agent only
+cursorModels:
+  opus: claude-opus-5[effort=high]
 ```
 
-On Codex, edit `model` and `model_reasoning_effort` in `.codex/agents/<name>.toml`. Leaving both out makes the agent use the session default.
+The value `inherit` writes no pin, so the agent runs on the session's model. With no key, every agent file is written exactly as the kit pins it.
 
-```toml title=".codex/agents/jira-issue.toml"
-name = "jira-issue"
-model = "gpt-6-luna"
-model_reasoning_effort = "medium"
+| Section | Runtime | A value is | Source |
+|---|---|---|---|
+| `claudeCodeModels` | Claude Code | `haiku`, `sonnet`, `opus`, `fable`, a full model id such as `claude-opus-5-5`, or `inherit` | [Claude Code subagents](https://code.claude.com/docs/en/sub-agents), read 2026-11-30 |
+| `codexModels` | Codex | a model id; a tier name is refused, it is not a Codex id | repo: the kit's Codex pins |
+| `cursorModels` | Cursor | a model id, with bracketed options such as `[effort=high]` | repo: the kit's Cursor pins |
+| `ompModels` | OMP | `provider/model` or `@role` (one value: OMP reads a comma as a list) | OMP 18.13.3 source, `src/discovery/helpers.ts` |
+| `antigravityModels` | Antigravity | `inherit`, `flash` or `pro` | [Antigravity subagents](https://antigravity.google/docs/subagents), read 2026-11-22; not probed |
+| `grokModels`, `piModels` | Grok, Pi | nothing: these runtimes have no per-agent model field, so a key is reported and changes nothing | |
+
+Only the model field changes. On Codex, `inherit` also leaves out `model_reasoning_effort`, because an effort without a model is never written. Whether a model id exists for your account is not checked: a model the account cannot run fails when the agent starts.
+
+### Which key wins
+
+The first usable value in this order decides:
+
+1. project config, agent key
+2. user config, agent key
+3. project config, tier key
+4. user config, tier key
+5. the kit's pin
+
+A value the runtime cannot use (a tier name on Codex, `gemini-3` on Antigravity) is skipped with its reason, and the next level answers. A project key outranks a user key, so a teammate whose account cannot run the model a committed agent key names has to change the project config, not their own. A global install (`--global`) reads only the user config.
+
+### Commands
+
+`mewkit init` and `mewkit upgrade` write the resolved model. A key that names neither a tier nor an agent the kit ships, a value the runtime cannot use, and any key for Grok or Pi each print a note naming the key and the file.
+
+```bash
+mewkit agents model list                      # every installed agent: model, deciding level, status
+mewkit agents model explain tester --target codex
+mewkit agents model apply                     # write the files whose status is pending
 ```
 
-On Cursor, edit `model:` in `.cursor/agents/<name>.md`. It takes `inherit` or a model id with optional bracketed options such as `[effort=high]` or `[fast=true]`.
+| Status | Meaning | What `apply` does |
+|---|---|---|
+| `in-sync` | the file has the resolved model | nothing |
+| `pending` | the file is as last written, and the config now names another model | writes it |
+| `edited-model` | someone changed the model line by hand | replaces it with `--yes` (or one question in a terminal), after a copy under `.meowkit/backups/` |
+| `edited` | the file was changed beyond its model line | never writes it |
+| `absent` | the kit installs the file and it is gone | nothing; `mewkit upgrade` puts it back |
+| `no-field` | the runtime has no per-agent model field | nothing |
 
-`mewkit upgrade` keeps files you edited unless you pass `--force`.
+Without `--yes` and without a terminal, `apply` writes nothing when an `edited-model` file would be replaced, and exits 1 (JSON: `need_confirmation`). Claude Code reads an edited `.claude/agents/` file on its next delegation, with no restart. `mewkit doctor` shows an `agent models` row with the counts.
 
-Pinned ids must be available to your account. A model the account cannot run fails when the agent starts. Change the pin to an id the account can use, or to `inherit`.
+### Editing an agent file by hand
+
+You can still edit the model line in an installed agent file. `list` shows it as `edited-model` (on Codex the `model_reasoning_effort` line counts as part of the model setting), and `mewkit upgrade` keeps files you edited unless you pass `--force`. On Claude Code, a value outside `inherit`, `opus`, `sonnet`, `haiku`, `fable` and `claude-opus-5` in the kit's own `.claude/agents/` source fails `mewkit validate --agents`.
 
 ## See also
 

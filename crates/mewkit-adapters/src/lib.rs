@@ -4,6 +4,7 @@
 //! `mewkit-core` and listed in [`registry`].
 #![forbid(unsafe_code)]
 
+pub mod agent_models;
 pub mod agents_block;
 pub mod agents_tree;
 pub mod antigravity;

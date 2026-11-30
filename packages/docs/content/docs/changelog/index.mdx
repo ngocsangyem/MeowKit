@@ -13,6 +13,20 @@ Fresh install: [install the `mewkit` binary](/installation#install-the-cli), the
 
 A project still on the npm CLI: read [Moving from the npm CLI](/migration/from-npx-mewkit).
 
+## Unreleased
+
+### Features
+
+- Choose the model an installed agent runs on, per runtime, in the config you already have. One section per runtime (`claudeCodeModels`, `codexModels`, `cursorModels`, `ompModels`, `antigravityModels`) takes a tier or an agent name as a key; `inherit` writes no pin. A project key outranks a user key, an agent key outranks a tier key, and with no key every agent file is written exactly as before. `init` and `upgrade` write the configured model; a key that changes nothing (a misspelled agent, a value the runtime cannot use, any key for Grok or Pi) is reported with the reason. See [Agent Models](/guide/agent-models#choose-a-model).
+
+### CLI
+
+- `mewkit agents model list` shows each installed agent's model, the config level that decided it and whether the file has it; `explain <agent> --target <runtime>` shows every level; `apply` writes pending files and replaces a hand-edited model line only with `--yes`. `mewkit doctor` gains an `agent models` row.
+
+### Migration Notes
+
+- A config with a model section is refused as an unknown key by a kit from before this release, which switches off every hook that reads the config on that machine. Upgrade every machine that shares the project before committing one.
+
 ## 3.1.2-beta.2 (2026-11-27)
 
 A beta kit: `mewkit init` and `mewkit upgrade` skip it unless you pass `--beta`. It needs no new binary.

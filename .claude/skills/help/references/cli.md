@@ -157,6 +157,181 @@ Options:
   -h, --help                  Print help
 ```
 
+## mewkit agents
+
+```text
+The model each installed agent runs on: list, explain, apply
+
+Usage: mewkit agents <COMMAND>
+
+Commands:
+  model  The model each installed agent runs on, per runtime
+  help   Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help  Print help
+```
+
+### mewkit agents model
+
+```text
+The model each installed agent runs on, per runtime
+
+Usage: mewkit agents model <COMMAND>
+
+Commands:
+  list     One row per installed agent: model in the file, resolved model, deciding level, status
+  explain  Every config level for one agent, the deciding one marked, and what to run next
+  apply    Write the configured model into the agent files whose status is pending
+  help     Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help  Print help
+```
+
+#### mewkit agents model list
+
+```text
+One row per installed agent per runtime: the model in the file, the model the config resolves, the level that decided it (project-agent, user-agent, project-tier, user-tier, kit) and its status.
+
+Statuses: in-sync (the file has the resolved model); pending (the file is as last written but the config now names another model: `apply` or the next `upgrade` writes it); edited-model (someone changed the model line by hand: `apply --yes` replaces it, after a backup copy); edited (the file was changed beyond the model line: it is the user's and is never written); absent (the kit installs it, the file is gone); no-field (the runtime has no per-agent model field).
+
+Model keys live in .meowkit/config.yaml (project, committed) and ~/.meowkit/config.yaml (user), one section per runtime: claudeCodeModels, codexModels, cursorModels, ompModels, antigravityModels. A child key is a tier (haiku, sonnet, opus, fable) or an agent name; the value `inherit` writes no pin, so the session's model applies. Order, first usable value wins: project agent key, user agent key, project tier key, user tier key, then the kit's pin. A project key outranks a user key: to run an agent on another model than a committed project key names, change the project config, not your own. Grok and Pi have no per-agent model field, so a key for them changes nothing.
+
+Reads only: takes no lock and writes nothing. Exit 1 when the installed kit is not in the cache.
+
+Usage: mewkit agents model list [OPTIONS]
+
+Options:
+      --target <TARGETS>
+          Runtimes to cover (comma-separated); default: every installed one
+
+      --global
+          The home-directory install instead of this project's (reads only the user config)
+
+      --json
+          Print one JSON document instead of text
+
+      --kit-version <TAG>
+          Install exactly this kit release (e.g. v2.16.0)
+
+      --beta
+          Let a prerelease be the newest kit
+
+      --offline
+          Make no network request: use the newest kit in this scope's cache (or the cached --kit-version)
+
+      --kit-archive <ZIP>
+          Install from a local meowkit-release.zip; its SHA-256 comes from --kit-sha256 or a checksums.txt beside it
+
+      --kit-sha256 <HEX>
+          The expected SHA-256 of the --kit-archive zip, in hex
+
+      --allow-unverified-kit
+          Accept a kit with no checksum or no kit-contract.json
+
+  -h, --help
+          Print help (see a summary with '-h')
+```
+
+#### mewkit agents model explain
+
+```text
+Every config level for one agent on one runtime: the key it reads, its value or `not set`, why a value cannot be used there (a usable value further down then answers), the deciding level, the status, and the next command when the status is not in-sync. Which key wins: `mewkit agents model list --help`.
+
+Exit 2 for an agent the kit does not ship or a runtime that is not a runtime.
+
+Usage: mewkit agents model explain [OPTIONS] <AGENT>
+
+Arguments:
+  <AGENT>
+          The agent, by name (e.g. tester)
+
+Options:
+      --target <TARGETS>
+          Runtimes to cover (comma-separated); default: every installed one
+
+      --global
+          The home-directory install instead of this project's (reads only the user config)
+
+      --json
+          Print one JSON document instead of text
+
+      --kit-version <TAG>
+          Install exactly this kit release (e.g. v2.16.0)
+
+      --beta
+          Let a prerelease be the newest kit
+
+      --offline
+          Make no network request: use the newest kit in this scope's cache (or the cached --kit-version)
+
+      --kit-archive <ZIP>
+          Install from a local meowkit-release.zip; its SHA-256 comes from --kit-sha256 or a checksums.txt beside it
+
+      --kit-sha256 <HEX>
+          The expected SHA-256 of the --kit-archive zip, in hex
+
+      --allow-unverified-kit
+          Accept a kit with no checksum or no kit-contract.json
+
+  -h, --help
+          Print help (see a summary with '-h')
+```
+
+#### mewkit agents model apply
+
+```text
+Write the configured model into installed agent files, from the installed kit in the cache (no download, no other file touched).
+
+A pending file is written. An edited-model file (model line changed by hand) is replaced only with --yes, or after one question for the whole list in a terminal; each replaced file is copied first under .meowkit/backups/ (listed by `mewkit backups`; copy a file back by hand to undo). An edited file (changed beyond its model line) is never written; it is named with the reason. Without --yes and without a terminal, when an edited-model file would be replaced, nothing is written and the exit code is 1 (JSON: `need_confirmation`).
+
+Claude Code reads an edited `.claude/agents/` file on its next delegation, with no restart. Which key wins: `mewkit agents model list --help`.
+
+Usage: mewkit agents model apply [OPTIONS] [AGENT]
+
+Arguments:
+  [AGENT]
+          One agent to apply; default: every agent
+
+Options:
+      --dry-run
+          Show what would be written and write nothing
+
+  -y, --yes
+          Replace edited-model files without asking
+
+      --target <TARGETS>
+          Runtimes to cover (comma-separated); default: every installed one
+
+      --global
+          The home-directory install instead of this project's (reads only the user config)
+
+      --json
+          Print one JSON document instead of text
+
+      --kit-version <TAG>
+          Install exactly this kit release (e.g. v2.16.0)
+
+      --beta
+          Let a prerelease be the newest kit
+
+      --offline
+          Make no network request: use the newest kit in this scope's cache (or the cached --kit-version)
+
+      --kit-archive <ZIP>
+          Install from a local meowkit-release.zip; its SHA-256 comes from --kit-sha256 or a checksums.txt beside it
+
+      --kit-sha256 <HEX>
+          The expected SHA-256 of the --kit-archive zip, in hex
+
+      --allow-unverified-kit
+          Accept a kit with no checksum or no kit-contract.json
+
+  -h, --help
+          Print help (see a summary with '-h')
+```
+
 ## mewkit versions
 
 ```text

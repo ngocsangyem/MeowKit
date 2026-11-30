@@ -22,6 +22,9 @@ pub const REJECTED: &[(&str, &str)] = &[
     ("reject-wrong-type.yaml", "wrong-type"),
     ("reject-not-in-enum.yaml", "not-in-enum"),
     ("reject-state-only-key.yaml", "state-only-key"),
+    ("reject-model-wrong-type.yaml", "wrong-type"),
+    // Reserved for a later reasoning-effort family, so not legal yet.
+    ("reject-model-reserved-section.yaml", "unknown-key"),
     ("reject-protected-privacy-block.yaml", "protected-hook"),
     ("reject-protected-pre-ship.yaml", "protected-hook"),
     ("reject-protected-check-careful.yaml", "protected-hook"),
@@ -136,6 +139,46 @@ pub fn accepted() -> Vec<(&'static str, Vec<(&'static str, ConfigValue)>)> {
                 ("workflow.telemetry", ConfigValue::Str("off".into())),
                 ("workflow.proactive", ConfigValue::Bool(true)),
             ],
+        ),
+        (
+            "accept-model-sections.yaml",
+            vec![
+                ("claudeCodeModels.haiku", ConfigValue::Str("sonnet".into())),
+                (
+                    "claudeCodeModels.tester",
+                    ConfigValue::Str("inherit".into()),
+                ),
+                ("codexModels.haiku", ConfigValue::Str("gpt-6-luna".into())),
+                (
+                    "codexModels.code-reviewer",
+                    ConfigValue::Str("gpt-6-astra".into()),
+                ),
+                (
+                    "cursorModels.opus",
+                    ConfigValue::Str("claude-opus-5[effort=high]".into()),
+                ),
+                (
+                    "cursorModels.sonnet",
+                    ConfigValue::Str("claude-sonnet-5[effort=low]".into()),
+                ),
+                (
+                    "ompModels.sonnet",
+                    ConfigValue::Str("anthropic/claude-sonnet-5".into()),
+                ),
+                ("antigravityModels.opus", ConfigValue::Str("pro".into())),
+                ("grokModels.haiku", ConfigValue::Str("grok-5".into())),
+                ("piModels.haiku", ConfigValue::Str("anything".into())),
+            ],
+        ),
+        // A value the resolution step finds unusable still loads: a refused
+        // config would switch off every hook over one model name.
+        (
+            "accept-model-empty-value.yaml",
+            vec![("codexModels.haiku", ConfigValue::Str(String::new()))],
+        ),
+        (
+            "accept-model-value-with-space.yaml",
+            vec![("codexModels.haiku", ConfigValue::Str("gpt 6 luna".into()))],
         ),
     ]
 }

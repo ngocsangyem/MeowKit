@@ -56,6 +56,8 @@ hooks:
 | `workflow.telemetry` | `off` | `off`, `community` or `anonymous` |
 | `workflow.proactive` | none | Whether skills volunteer suggestions |
 | `hooks.<name>` | `true` | `false` switches one observer off; see below |
+| `claudeCodeModels.<key>`, `codexModels.<key>`, `cursorModels.<key>`, `ompModels.<key>`, `antigravityModels.<key>` | the kit's pin | The model an installed agent runs on for that runtime. `<key>` is a tier or an agent name. See [Agent Models](/guide/agent-models#choose-a-model) |
+| `grokModels.<key>`, `piModels.<key>` | none | Accepted only so they can be reported: these runtimes have no per-agent model field, so the key changes nothing |
 
 ### Hook switches
 
@@ -63,7 +65,9 @@ hooks:
 
 ### Model routing
 
-Model routing is set per agent, not in a config block. Each `.claude/agents/*.md` declares a `model:` of `opus`, `sonnet`, `haiku`, `fable` or `inherit`. For Codex and Cursor, `mewkit init` writes a concrete model id for each tier into the agent file. Grok and OMP agent prompts carry no `model`, and Pi has no subagents. [Agent Models](/guide/agent-models) lists the mapping and how to change a pin. There is no `modelRouting` key.
+Each `.claude/agents/*.md` declares a `model:` of `opus`, `sonnet`, `haiku`, `fable` or `inherit`. For Codex and Cursor, `mewkit init` writes a concrete model id for each tier into the agent file. Grok agent prompts carry no `model`, OMP's carry none unless you set one, and Pi has no subagents. To choose another model for a tier or one agent on one runtime, set a key in that runtime's model section (`codexModels:` and the others in the table above); [Agent Models](/guide/agent-models#choose-a-model) explains the order and the `mewkit agents model` commands. There is no `modelRouting` key.
+
+A model section is parsed by the same two readers as the rest of the file. A kit older than the one that added these sections refuses the whole file as an unknown key, so upgrade every machine that shares the project before committing one.
 
 ## .claude/settings.json
 

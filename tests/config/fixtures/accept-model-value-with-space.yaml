@@ -1,0 +1,3 @@
+# Loads; the resolution step finds the value unusable and skips it.
+codexModels:
+  haiku: "gpt 6 luna"

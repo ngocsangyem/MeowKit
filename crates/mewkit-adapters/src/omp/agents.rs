@@ -8,6 +8,7 @@
 //! `src/tools/builtin-names.ts`). So only names from that file are written.
 use std::path::Path;
 
+use crate::agent_models::{AgentModel, AgentModels, with_frontmatter_model};
 use crate::agents_tree::KIT_DIR;
 use crate::contract::{EmitError, Op, Plan};
 use crate::cursor::frontmatter::fields;
@@ -27,8 +28,13 @@ const TOOLS: &[(&str, &str)] = &[
 ];
 
 /// One `.omp/agents/<name>.md` per agent prompt in `plan`, and the authored
-/// tool names that have no OMP built-in.
-pub fn definitions(kit_dir: &Path, plan: &Plan) -> Result<(Vec<Op>, Vec<String>), EmitError> {
+/// tool names that have no OMP built-in. The kit pins no OMP model; a
+/// configured one is added as a `model:` line (`inherit` adds none).
+pub fn definitions(
+    kit_dir: &Path,
+    plan: &Plan,
+    agent_models: &AgentModels,
+) -> Result<(Vec<Op>, Vec<String>), EmitError> {
     let prompts = format!("{KIT_DIR}/agents/");
     let mut ops = Vec::new();
     let mut dropped: Vec<String> = Vec::new();
@@ -49,6 +55,11 @@ pub fn definitions(kit_dir: &Path, plan: &Plan) -> Result<(Vec<Op>, Vec<String>)
             }
         }
         let definition = with_tools(prompt, &tools);
+        let name = file.strip_suffix(".md").unwrap_or(file);
+        let definition = match agent_models.get(name) {
+            Some(AgentModel::Pin(id)) => with_frontmatter_model(&definition, Some(id)),
+            _ => definition,
+        };
         // Left without its list, OMP would give the agent its default tools,
         // more than the agent was authored with.
         if !tools.is_empty() && definition == prompt {

@@ -12,6 +12,7 @@
 //! the file as it is typed, and a commented pointer validates nothing.
 use std::collections::BTreeMap;
 
+use super::agent_model_sections::SECTION_EXAMPLES;
 use super::schema::{KeySpec, SCALAR_KEYS, SCHEMA_URL, ValueKind, key_doc};
 
 const HEADER: &[&str] = &[
@@ -31,6 +32,16 @@ const HEADER: &[&str] = &[
 const HOOKS_NOTE: &[&str] = &[
     "# hooks.<name>: false switches one observer off. The hard-blocking checks",
     "# are absent on purpose — they cannot be disabled from this file.",
+];
+
+// The model sections take any agent name as a key, so they get worked
+// examples instead of one stub per key.
+const MODELS_NOTE: &[&str] = &[
+    "# <runtime>Models: the model an installed agent runs on for one runtime.",
+    "# A key is a tier (haiku, sonnet, opus, fable) or an agent name; the value",
+    "# `inherit` writes no pin. A project key outranks a user key, and an agent",
+    "# key outranks a tier key. `mewkit agents model list` shows what each agent",
+    "# runs on and which key decided it; `mewkit agents model apply` writes it.",
 ];
 
 /// An example value per numeric key. A stub a user uncomments has to be a value
@@ -160,6 +171,13 @@ pub fn render_config_stub(observer_names: &[String], chosen: &BTreeMap<String, S
         }
         lines.push(String::new());
     }
+
+    lines.extend(MODELS_NOTE.iter().map(|line| (*line).to_string()));
+    for (section, key, value) in SECTION_EXAMPLES {
+        lines.push(format!("#{section}:"));
+        lines.push(format!("#  {key}: {value}"));
+    }
+    lines.push(String::new());
 
     let mut hook_keys: Vec<&String> = observer_names.iter().collect();
     hook_keys.sort();
