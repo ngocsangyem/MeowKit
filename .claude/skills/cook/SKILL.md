@@ -120,7 +120,7 @@ Opt-in strategic supervision for one run by the `athena` agent at named checkpoi
 Failure modes and rationalizations: `references/failure-catalog.md` (read it before a non-trivial build). Operational ones:
 
 - **`--auto` hides a bad review.** Auto mode fixes and continues without pausing, so nobody reads the verdict as it is written. Read the verdict and the evidence index at the end of an auto run before shipping.
-- **Context loss between phases.** After each completed plan phase, tick its checkboxes, run `mewkit plan sync <plan-dir>` and update the plan.md Agent State, so a fresh session resumes at the right phase. Never hand-write `.plan-state.json`; the CLI derives it from the checkboxes.
+- **Context loss between phases.** After each completed plan phase, tick its checkboxes, run `mewkit plan sync <plan-dir>` (on Claude Code the `plan-state-sync` hook already runs it right after the edit; elsewhere it runs at stop) and update the plan.md Agent State, so a fresh session resumes at the right phase. Never hand-write `.plan-state.json`; the CLI derives it from the checkboxes.
 - **Parallel deadlocks.** Map the dependency graph before spawning parallel agents; phase-03 waiting on phase-02 deadlocks them.
 - **Stale plans.** A plan older than 14 days may not match the code; warn before running it.
 - **Fast mode tests.** Skipping research means tests capture plan intent, not edge cases; say so in the summary.

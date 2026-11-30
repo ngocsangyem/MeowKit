@@ -89,7 +89,7 @@ config removes that observer from every event it is registered on (`lib/handler-
 | `post-session.cjs` | Stop | — | post-session | — | Records cost and trace data when a session ends; writes the "verified" marker only for rule and phase-zero files that are present, non-empty and unchanged since session start |
 | `control-probe.cjs` | Stop | — | control-probe | — | A known-good fire, used as a control signal |
 | `pre-completion-check.cjs` | Stop | — | pre-completion-check | — | Opt-in: continues a turn whose edits are unverified, at most twice |
-| `plan-state-sync.cjs` | Stop | — | plan-state-sync | — | Always on: syncs changed plans' derived state (phase status, Overview line, plan.md table and status, `.plan-state.json`) to their checkboxes; one line to the user when it changed something or a plan is ready to archive; never blocks |
+| `plan-state-sync.cjs` | PostToolUse; Stop | Edit\|Write, Bash | plan-state-sync | — | Always on: syncs plans' derived state (phase status, Overview line, plan.md table and status, `.plan-state.json`) to their checkboxes after a tool call that edited a plan file and again at stop; one line to the user when it changed something or (at stop) a plan is ready to archive; never blocks |
 | `model-detector.cjs` | SessionStart | — | model-detector | — | Records the active model at session start |
 | `orientation-ritual.cjs` | SessionStart | — | orientation-ritual | — | Emits the orientation prompt at session start |
 | `project-context-loader.cjs` | SessionStart | — | project-context-loader | — | Injects the project's own context, resets per-session state and records the rule-file digests the marker is checked against |
