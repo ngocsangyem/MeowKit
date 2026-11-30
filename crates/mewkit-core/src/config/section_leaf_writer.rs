@@ -62,7 +62,10 @@ pub fn set_leaf(text: &str, section: &str, key: &str, value: Option<&str>) -> St
     let children: Vec<usize> = (start + 1..end)
         .filter(|&i| key_at(&lines[i], 2).is_some())
         .collect();
-    let found = children.iter().copied().find(|&i| key_at(&lines[i], 2) == Some(key));
+    let found = children
+        .iter()
+        .copied()
+        .find(|&i| key_at(&lines[i], 2) == Some(key));
 
     match (found, new_line) {
         (Some(i), Some(new_line)) => {

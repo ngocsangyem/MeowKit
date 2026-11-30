@@ -14,12 +14,22 @@ use crate::place::Place;
 pub fn adopt(args: &AdoptArgs) -> Result<u8, Failure> {
     let place = Place::new(args.scope.global)?;
     let [runtime] = installed_targets(&place, &args.scope.target)?[..] else {
-        return Err(Failure::usage("adopt needs exactly one runtime: pass --target <runtime>"));
+        return Err(Failure::usage(
+            "adopt needs exactly one runtime: pass --target <runtime>",
+        ));
     };
     let surveys = survey(&place, &[runtime], &args.scope.kit)?;
-    let row = surveys[0].rows.iter().find(|r| r.agent == args.agent).ok_or_else(|| {
-        Failure::usage(format!("{} is not an agent installed for {}", args.agent, runtime.name()))
-    })?;
+    let row = surveys[0]
+        .rows
+        .iter()
+        .find(|r| r.agent == args.agent)
+        .ok_or_else(|| {
+            Failure::usage(format!(
+                "{} is not an agent installed for {}",
+                args.agent,
+                runtime.name()
+            ))
+        })?;
     if row.status != Status::EditedModel {
         return Err(Failure::usage(format!(
             "{} is {}, not edited-model: adopt records a model line changed by hand; \
@@ -35,17 +45,23 @@ pub fn adopt(args: &AdoptArgs) -> Result<u8, Failure> {
         .clone()
         .ok_or_else(|| Failure::usage(format!("{} has no model line to adopt", args.agent)))?;
     value_check(runtime.name(), &value).map_err(|why| {
-        Failure::usage(format!("the hand model `{value}` cannot be recorded for {}: {why}", runtime.name()))
+        Failure::usage(format!(
+            "the hand model `{value}` cannot be recorded for {}: {why}",
+            runtime.name()
+        ))
     })?;
     let project_place = place.scope.kind == ScopeKind::Project;
-    let level = args.level.unwrap_or(if project_place { ConfigLevel::Project } else { ConfigLevel::User });
+    let level = args.level.unwrap_or(if project_place {
+        ConfigLevel::Project
+    } else {
+        ConfigLevel::User
+    });
     // Only a project agent key outranks the user agent key adopt would write.
-    let outranked = level == ConfigLevel::User
-        && row
-            .resolution
-            .considered
-            .iter()
-            .any(|c| c.level == Level::ProjectAgent && c.value.is_some() && c.unusable.is_none());
+    let outranked =
+        level == ConfigLevel::User
+            && row.resolution.considered.iter().any(|c| {
+                c.level == Level::ProjectAgent && c.value.is_some() && c.unusable.is_none()
+            });
     if outranked {
         eprintln!(
             "the project config's agent key decides {} on {}, so a user key would change nothing; \

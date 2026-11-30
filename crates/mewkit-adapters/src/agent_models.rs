@@ -85,7 +85,11 @@ pub fn frontmatter_scalar(value: &str) -> String {
 /// fence. Every other byte is kept.
 pub fn with_frontmatter_model(text: &str, value: Option<&str>) -> String {
     // A Windows checkout gives the kit's files CRLF endings; keep whichever the file has.
-    let eol = if text.starts_with("---\r\n") { "\r\n" } else { "\n" };
+    let eol = if text.starts_with("---\r\n") {
+        "\r\n"
+    } else {
+        "\n"
+    };
     let Some(rest) = text.strip_prefix(&format!("---{eol}")) else {
         return text.to_owned();
     };

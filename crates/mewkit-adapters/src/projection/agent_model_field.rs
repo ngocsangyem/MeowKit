@@ -96,7 +96,10 @@ pub fn masked(runtime: Runtime, text: &str) -> String {
 pub fn carry_model(runtime: Runtime, from: &str, into: &str) -> Option<String> {
     let carried: Vec<&str> = {
         let lines: Vec<&str> = from.split_inclusive('\n').collect();
-        model_lines(runtime, from).into_iter().map(|i| lines[i]).collect()
+        model_lines(runtime, from)
+            .into_iter()
+            .map(|i| lines[i])
+            .collect()
     };
     let mut lines: Vec<&str> = into.split_inclusive('\n').collect();
     let drop = model_lines(runtime, into);
@@ -184,7 +187,10 @@ mod tests {
             carry_model(Runtime::Omp, &md_mine, bare).unwrap(),
             "---\nname: t\nmodel: opus\n---\nbody\n"
         );
-        assert_eq!(carry_model(Runtime::Omp, &md_mine, "no frontmatter\n"), None);
+        assert_eq!(
+            carry_model(Runtime::Omp, &md_mine, "no frontmatter\n"),
+            None
+        );
     }
 
     #[test]

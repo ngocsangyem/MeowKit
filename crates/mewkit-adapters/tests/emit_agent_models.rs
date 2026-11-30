@@ -91,7 +91,10 @@ fn claude_code_replaces_the_frontmatter_model() {
     let file = only_model_changed(&plain, &conf, ".claude/agents/tester.md");
     assert!(has_line(&file, "model: claude-opus-5-5"));
     let (_, conf) = both(&ClaudeCode, &one("tester", AgentModel::Inherit));
-    assert!(has_line(&conf[".claude/agents/tester.md"], "model: inherit"));
+    assert!(has_line(
+        &conf[".claude/agents/tester.md"],
+        "model: inherit"
+    ));
 }
 
 #[test]

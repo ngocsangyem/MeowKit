@@ -43,8 +43,8 @@ pub use config_rules::{ConfigScope, RuleError, RuleWarning, apply_rules, stale_h
 pub use config_values::{ConfigValue, ConfigValues};
 pub use json_schema::{config_json_schema, render_config_json_schema};
 pub use load_config::{
-    CONFIG_REL, ConfigFailure, LoadedConfig, load_config_file, load_config_source, project_config_path,
-    user_config_path,
+    CONFIG_REL, ConfigFailure, LoadedConfig, load_config_file, load_config_source,
+    project_config_path, user_config_path,
 };
 pub use observer_names::{REGISTRY_REL, observer_names};
 pub use precedence::{

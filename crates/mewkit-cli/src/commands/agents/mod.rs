@@ -76,7 +76,8 @@ pub enum ModelCommand {
     )]
     Apply(ApplyArgs),
     /// Set one tier's or agent's model in the config, then write the agent files it concerns.
-    #[command(long_about = "Set one key of a runtime's model section in the config, then write the \
+    #[command(
+        long_about = "Set one key of a runtime's model section in the config, then write the \
          agent files it concerns (the same rules as `apply`). NAME is a tier (haiku, sonnet, opus, \
          fable) or an agent the kit ships; an agent the kit ships but this install lacks gets the \
          key, with a warning.\n\nThe value is checked for the runtime first; a value it cannot use \
@@ -88,17 +89,21 @@ pub enum ModelCommand {
          output says so.\n\nThe config is edited line by line (comments and order kept), loaded \
          with the real file's rules before it replaces it, and backed up first under \
          .meowkit/backups/; a line about the config change goes to stderr, the `apply` result to \
-         stdout. Which key wins: `mewkit agents model list --help`.")]
+         stdout. Which key wins: `mewkit agents model list --help`."
+    )]
     Set(SetArgs),
     /// Remove one tier's or agent's model key from the config, then rewrite the files it concerns.
-    #[command(long_about = "Remove one key of a runtime's model section (and the section line, when \
+    #[command(
+        long_about = "Remove one key of a runtime's model section (and the section line, when \
          it was the last key), then write the agent files it concerns, so they return to the next \
          level's model. A key that is not there: exit 0, `nothing to reset`.\n\n--scope and the \
          edit, check and backup rules are those of `set`. Which key wins: `mewkit agents model \
-         list --help`.")]
+         list --help`."
+    )]
     Reset(ResetArgs),
     /// Record a hand-edited model line as the agent's config key.
-    #[command(long_about = "Record the model line someone changed by hand in an installed agent file \
+    #[command(
+        long_about = "Record the model line someone changed by hand in an installed agent file \
          (status edited-model) as that agent's key in the config, so the file reads in-sync and \
          later upgrades treat the model as configured. Any other status exits 2 with what to do. \
          The value must be usable on the runtime (exit 2 otherwise).\n\nWithout adopt, `upgrade` \
@@ -106,7 +111,8 @@ pub enum ModelCommand {
          over, as long as the previous kit is in the cache; a file changed beyond its model line \
          is kept whole.\n\n--scope as for `set`. With --scope user, when the project config \
          already has a key for the agent, a user key would change nothing: adopt says so and \
-         writes nothing.")]
+         writes nothing."
+    )]
     Adopt(AdoptArgs),
 }
 

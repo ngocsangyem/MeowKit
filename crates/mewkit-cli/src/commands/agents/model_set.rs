@@ -51,8 +51,9 @@ fn config_file(place: &Place, level: ConfigLevel) -> Result<(PathBuf, ConfigScop
             ConfigScope::ProjectConfig,
         ),
         ConfigLevel::User => {
-            let home = home_dir()
-                .ok_or_else(|| Failure::failed("cannot find your home directory: HOME is not set"))?;
+            let home = home_dir().ok_or_else(|| {
+                Failure::failed("cannot find your home directory: HOME is not set")
+            })?;
             (user_config_path(&home), ConfigScope::UserConfig)
         }
     })
@@ -61,14 +62,20 @@ fn config_file(place: &Place, level: ConfigLevel) -> Result<(PathBuf, ConfigScop
 fn one_runtime(place: &Place, scope: &Scope) -> Result<Runtime, Failure> {
     match installed_targets(place, &scope.target)?.as_slice() {
         [runtime] => Ok(*runtime),
-        _ => Err(Failure::usage("this verb needs exactly one runtime: pass --target <runtime>")),
+        _ => Err(Failure::usage(
+            "this verb needs exactly one runtime: pass --target <runtime>",
+        )),
     }
 }
 
 pub fn run(edit: &Edit) -> Result<u8, Failure> {
     let place = Place::new(edit.scope.global)?;
     let project_place = place.scope.kind == ScopeKind::Project;
-    let level = edit.level.unwrap_or(if project_place { ConfigLevel::Project } else { ConfigLevel::User });
+    let level = edit.level.unwrap_or(if project_place {
+        ConfigLevel::Project
+    } else {
+        ConfigLevel::User
+    });
     if level == ConfigLevel::Project && !project_place {
         return Err(Failure::usage(
             "--global reads only the user config: drop --scope project, or run in the project",
@@ -76,16 +83,20 @@ pub fn run(edit: &Edit) -> Result<u8, Failure> {
     }
     let runtime = one_runtime(&place, edit.scope)?;
     let name = edit.name;
-    let section = section_for(runtime.name()).ok_or_else(|| {
-        Failure::usage(format!("{} has no model section", runtime.name()))
-    })?;
+    let section = section_for(runtime.name())
+        .ok_or_else(|| Failure::usage(format!("{} has no model section", runtime.name())))?;
     let key = format!("{section}.{name}");
     if model_section_key(&key).is_none() {
-        return Err(Failure::usage(format!("{name} is not a valid key under {section}")));
+        return Err(Failure::usage(format!(
+            "{name} is not a valid key under {section}"
+        )));
     }
     if let Change::Set(value) = edit.change {
         value_check(runtime.name(), value).map_err(|why| {
-            Failure::usage(format!("{value} cannot be used on {}: {why}; nothing written", runtime.name()))
+            Failure::usage(format!(
+                "{value} cannot be used on {}: {why}; nothing written",
+                runtime.name()
+            ))
         })?;
     }
 
@@ -98,14 +109,22 @@ pub fn run(edit: &Edit) -> Result<u8, Failure> {
         )));
     }
     if !is_tier && !surveys[0].rows.iter().any(|r| r.agent == name) {
-        eprintln!("warning: {name} is not installed for {}; the key takes effect when it is", runtime.name());
+        eprintln!(
+            "warning: {name} is not installed for {}; the key takes effect when it is",
+            runtime.name()
+        );
     }
 
     let (file, config_scope) = config_file(&place, level)?;
     let text = match std::fs::read_to_string(&file) {
         Ok(text) => text,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
-        Err(e) => return Err(Failure::failed(format!("cannot read {}: {e}", file.display()))),
+        Err(e) => {
+            return Err(Failure::failed(format!(
+                "cannot read {}: {e}",
+                file.display()
+            )));
+        }
     };
     let value = match edit.change {
         Change::Set(v) => Some(v),
@@ -117,37 +136,65 @@ pub fn run(edit: &Edit) -> Result<u8, Failure> {
         // --yes) wrote the config, and its re-run must reach the agent files.
         match value {
             Some(v) => eprintln!("{key} is already {v} in {}", file.display()),
-            None => eprintln!("nothing to reset in {}: {key} is not set there", file.display()),
+            None => eprintln!(
+                "nothing to reset in {}: {key} is not set there",
+                file.display()
+            ),
         }
         if edit.dry_run {
             return Ok(OK);
         }
     } else {
-        load_config_source(&new, &file, &observer_names(&place.scope.root), config_scope).map_err(
-            |f| Failure::failed(format!("the edited config would not load, so nothing was written: {}", f.message)),
-        )?;
+        load_config_source(
+            &new,
+            &file,
+            &observer_names(&place.scope.root),
+            config_scope,
+        )
+        .map_err(|f| {
+            Failure::failed(format!(
+                "the edited config would not load, so nothing was written: {}",
+                f.message
+            ))
+        })?;
         let what = match value {
             Some(v) => format!("{key}: {v}"),
             None => format!("remove {key}"),
         };
-        let committed = if level == ConfigLevel::Project { " (a committed file: teammates get it)" } else { "" };
+        let committed = if level == ConfigLevel::Project {
+            " (a committed file: teammates get it)"
+        } else {
+            ""
+        };
         if edit.dry_run {
-            eprintln!("would write {what} to {}{committed}; nothing written", file.display());
+            eprintln!(
+                "would write {what} to {}{committed}; nothing written",
+                file.display()
+            );
             return Ok(OK);
         }
 
         let exec = place.exec_scope(emitter_for(runtime)?);
         let lock = ScopeLock::acquire(&exec.lock_file.under(&exec.root))
             .map_err(|e| Failure::failed(e.to_string()))?;
-        let dir = file.parent().map(std::path::Path::to_path_buf).unwrap_or_default();
+        let dir = file
+            .parent()
+            .map(std::path::Path::to_path_buf)
+            .unwrap_or_default();
         let rel = RelPath::new("config.yaml")?;
-        let saved = backup::take(&Layout::at(&dir), &[&rel], &exec.backups_dir.under(&exec.root))
-            .map_err(|e| Failure::failed(format!("cannot back up {}: {e}", file.display())))?;
+        let saved = backup::take(
+            &Layout::at(&dir),
+            &[&rel],
+            &exec.backups_dir.under(&exec.root),
+        )
+        .map_err(|e| Failure::failed(format!("cannot back up {}: {e}", file.display())))?;
         let mode = (level == ConfigLevel::User).then_some(0o600);
         atomic_write(&file, new.as_bytes(), mode)
             .map_err(|e| Failure::failed(format!("cannot write {}: {e}", file.display())))?;
         drop(lock);
-        let backup_note = saved.map(|d| format!("; backup in {}", d.display())).unwrap_or_default();
+        let backup_note = saved
+            .map(|d| format!("; backup in {}", d.display()))
+            .unwrap_or_default();
         eprintln!("wrote {what} to {}{committed}{backup_note}", file.display());
     }
 
@@ -156,7 +203,13 @@ pub fn run(edit: &Edit) -> Result<u8, Failure> {
     let agents: Vec<String> = surveys[0]
         .rows
         .iter()
-        .filter(|r| if is_tier { r.tier == name } else { r.agent == name })
+        .filter(|r| {
+            if is_tier {
+                r.tier == name
+            } else {
+                r.agent == name
+            }
+        })
         .map(|r| r.agent.clone())
         .collect();
     for row in surveys[0].rows.iter().filter(|r| agents.contains(&r.agent)) {
@@ -169,6 +222,10 @@ pub fn run(edit: &Edit) -> Result<u8, Failure> {
             );
         }
     }
-    let how = ApplyRun { yes: edit.yes, dry_run: false, json: edit.scope.json };
+    let how = ApplyRun {
+        yes: edit.yes,
+        dry_run: false,
+        json: edit.scope.json,
+    };
     apply(&place, surveys, Some(&agents), &how)
 }

@@ -119,7 +119,10 @@ fn a_hand_edited_model_needs_confirmation_and_an_edited_file_is_never_written() 
 
     let out = env.with_kit(&["agents", "model", "apply", "--yes"]);
     assert_eq!(code(&out), 0, "{}", text(&out));
-    assert!(has_line(&read(&p, ".claude/agents/tester.md"), "model: sonnet"));
+    assert!(has_line(
+        &read(&p, ".claude/agents/tester.md"),
+        "model: sonnet"
+    ));
     assert!(read(&p, ".claude/agents/reviewer.md").ends_with("\nmine\n"));
 }
 

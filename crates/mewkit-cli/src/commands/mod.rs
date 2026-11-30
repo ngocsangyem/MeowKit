@@ -254,7 +254,10 @@ pub fn run_jobs(
         let merged = job.merge_base.as_ref().filter(|_| !opts.force).map(|base| {
             skill_store::upgrade_merge::plan(place, job.e.target(), &job.plan, &job.index, base)
         });
-        let mut merges = merged.as_ref().map(|m| m.merges.clone()).unwrap_or_default();
+        let mut merges = merged
+            .as_ref()
+            .map(|m| m.merges.clone())
+            .unwrap_or_default();
         // `--force` takes the kit's file, so no hand-edited model is carried.
         if !opts.force {
             merges.extend(std::mem::take(&mut job.agent_merges));

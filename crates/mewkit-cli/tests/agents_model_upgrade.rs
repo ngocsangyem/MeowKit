@@ -17,7 +17,8 @@ fn kit_zip(scratch: &Path, version: &str, changed: bool) -> (PathBuf, String) {
     let dir = scratch.join(format!("kit-{version}"));
     copy_tree(&support::kit::kit().dir, &dir);
     let contract = dir.join(".claude/kit-contract.json");
-    let mut doc: Value = serde_json::from_str(&std::fs::read_to_string(&contract).unwrap()).unwrap();
+    let mut doc: Value =
+        serde_json::from_str(&std::fs::read_to_string(&contract).unwrap()).unwrap();
     doc["kitVersion"] = json!(version);
     std::fs::write(&contract, serde_json::to_vec_pretty(&doc).unwrap()).unwrap();
     if changed {
@@ -31,7 +32,13 @@ fn kit_zip(scratch: &Path, version: &str, changed: bool) -> (PathBuf, String) {
 fn with_archive(env: &TempHome, zip: &(PathBuf, String), args: &[&str]) -> std::process::Output {
     let path = zip.0.to_string_lossy().into_owned();
     let mut all = args.to_vec();
-    all.extend(["--kit-archive", &path, "--kit-sha256", &zip.1, "--allow-unverified-kit"]);
+    all.extend([
+        "--kit-archive",
+        &path,
+        "--kit-sha256",
+        &zip.1,
+        "--allow-unverified-kit",
+    ]);
     env.mewkit(&all)
 }
 
@@ -66,9 +73,22 @@ fn setup(target: &str, extra: &str) -> Setup {
         .find(|l| l.starts_with("model:") || l.starts_with("model = "))
         .unwrap_or_else(|| panic!("no model line in {path}"))
         .to_owned();
-    let hand = if target == "codex" { "model = \"hand-model\"" } else { "model: hand-model" };
-    write(&env.project(), path, &format!("{}{extra}", file.replacen(&line, hand, 1)));
-    Setup { env, next, path, _scratch: scratch }
+    let hand = if target == "codex" {
+        "model = \"hand-model\""
+    } else {
+        "model: hand-model"
+    };
+    write(
+        &env.project(),
+        path,
+        &format!("{}{extra}", file.replacen(&line, hand, 1)),
+    );
+    Setup {
+        env,
+        next,
+        path,
+        _scratch: scratch,
+    }
 }
 
 #[test]
@@ -80,7 +100,11 @@ fn upgrade_delivers_the_new_prompt_and_keeps_a_hand_edited_model() {
         let file = read(&s.env.project(), s.path);
         assert!(file.contains(NEW_PROMPT), "{target}: {file}");
         assert!(file.contains("hand-model"), "{target}: {file}");
-        assert!(text(&out).contains("model `hand-model` kept"), "{target}: {}", text(&out));
+        assert!(
+            text(&out).contains("model `hand-model` kept"),
+            "{target}: {}",
+            text(&out)
+        );
     }
 }
 
@@ -96,13 +120,25 @@ fn a_file_edited_beyond_its_model_is_kept_whole() {
 #[test]
 fn force_takes_the_kit_file_and_uninstall_keeps_a_hand_edited_one() {
     let s = setup("claude-code", "");
-    let out = with_archive(&s.env, &s.next, &["upgrade", "--target", "claude-code", "--force", "--yes"]);
+    let out = with_archive(
+        &s.env,
+        &s.next,
+        &["upgrade", "--target", "claude-code", "--force", "--yes"],
+    );
     assert_eq!(code(&out), 0, "{}", text(&out));
     let file = read(&s.env.project(), s.path);
-    assert!(file.contains(NEW_PROMPT) && !file.contains("hand-model"), "{file}");
+    assert!(
+        file.contains(NEW_PROMPT) && !file.contains("hand-model"),
+        "{file}"
+    );
 
     let s = setup("claude-code", "");
-    let out = s.env.mewkit(&["uninstall", "--target", "claude-code", "--yes"]);
+    let out = s
+        .env
+        .mewkit(&["uninstall", "--target", "claude-code", "--yes"]);
     assert!(code(&out) == 0 || code(&out) == 6, "{}", text(&out));
-    assert!(s.env.project().join(s.path).is_file(), "uninstall removed a hand-edited agent file");
+    assert!(
+        s.env.project().join(s.path).is_file(),
+        "uninstall removed a hand-edited agent file"
+    );
 }

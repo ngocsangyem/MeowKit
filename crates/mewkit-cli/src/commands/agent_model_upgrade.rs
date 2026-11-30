@@ -40,13 +40,19 @@ pub fn merges(
         return (merges, notices);
     };
     for agent in agents {
-        let Some(path) = agent_path(runtime, &agent.name) else { continue };
-        let (Some(old_bytes), Some(new_bytes), Ok(rel)) =
-            (written(old, &path), written(new, &path), RelPath::new(&path))
-        else {
+        let Some(path) = agent_path(runtime, &agent.name) else {
             continue;
         };
-        let Ok(disk) = std::fs::read(place.scope.resolve(&rel)) else { continue };
+        let (Some(old_bytes), Some(new_bytes), Ok(rel)) = (
+            written(old, &path),
+            written(new, &path),
+            RelPath::new(&path),
+        ) else {
+            continue;
+        };
+        let Ok(disk) = std::fs::read(place.scope.resolve(&rel)) else {
+            continue;
+        };
         let digest = sha256_hex(&disk);
         // A clean file is refreshed as usual; one already equal to the new kit needs nothing.
         if index.paths.get(&path) == Some(&digest) || disk == new_bytes {
@@ -57,8 +63,12 @@ pub fn merges(
         if masked(runtime, &disk_text) != masked(runtime, &old_text) {
             continue; // edited beyond the model field: kept whole
         }
-        let Some(model) = read_model(runtime, &disk_text) else { continue };
-        let Some(carried) = carry_model(runtime, &disk_text, &new_text) else { continue };
+        let Some(model) = read_model(runtime, &disk_text) else {
+            continue;
+        };
+        let Some(carried) = carry_model(runtime, &disk_text, &new_text) else {
+            continue;
+        };
         // Only the model field may differ from the new kit's file.
         if masked(runtime, &carried) != masked(runtime, &new_text)
             || read_model(runtime, &carried).as_deref() != Some(model.as_str())
@@ -71,7 +81,13 @@ pub fn merges(
             agent.name,
             runtime.name()
         ));
-        merges.insert(rel, MergedFile { bytes: carried.into_bytes(), against: digest });
+        merges.insert(
+            rel,
+            MergedFile {
+                bytes: carried.into_bytes(),
+                against: digest,
+            },
+        );
     }
     (merges, notices)
 }
