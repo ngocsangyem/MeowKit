@@ -76,7 +76,6 @@ bulk mutations, load [references/gh-graphql.md](references/gh-graphql.md).
 - **`gh api` takes a path, not owner and repo flags**: `gh api` fills the `{owner}` and `{repo}`
   placeholders from the current repo. For another repo, put the real names in the path;
   `gh repo view --json nameWithOwner -q .nameWithOwner` gives the current one.
-- **`gh issue list` defaults to 30 results**: Add `--limit 200` (max 1000) for full sprint
-  views; pipe through `jq` or Python for filtering.
+- **GitHub list commands default to 30 results**: Set an appropriate `--limit` and filter with `jq` or Python. If the result reaches the requested limit, report that it may be incomplete; use pagination or narrower queries to verify completeness.
 - **Status field option IDs change between projects**: Copy option IDs from `field-list`
   output for each project; never reuse IDs from a different project.

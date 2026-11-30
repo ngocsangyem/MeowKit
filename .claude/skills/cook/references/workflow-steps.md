@@ -113,7 +113,7 @@ Delegate to `evaluator` to run `/mk:evaluate` on the build: target is the projec
 
 ## Phase 5: Ship (explicit request only)
 
-After the review verdict, stop. A PASS is not a request to ship. When the user asks, delegate to `shipper` with `mk:ship`: pre-ship checks, a conventional commit, a PR when on a feature branch, CI, and rollback notes. Cook never spawns `git-manager` directly; shipper does.
+After the review verdict, stop. A PASS is not a request to ship. When the user asks, delegate to `shipper` with `mk:ship` and the requested scope: verification, a conventional commit, and rollback notes for prepare; push, PR, and CI only for an explicitly requested release with the required approvals. Shipper runs its allowed git commands directly.
 
 ## Phase 6: Reflect (explicit close request)
 
@@ -132,7 +132,7 @@ Auto mode, after an explicit close request: loop to Phase 2 while plan phases re
 
 ## Workflow Evidence Index (traceability only)
 
-Contract: `.claude/skills/advise/references/workflow-evidence-rules.md`. Fill one `tasks/plans/<plan>/reports/evidence/workflow-evidence.json` from outputs that already exist; it adds no agent work, carries no score and decides nothing. Store pointers and summaries, not raw logs; scrub secrets and PII.
+Contract: `references/workflow-evidence-rules.md`. Fill one `tasks/plans/<plan>/reports/evidence/workflow-evidence.json` from outputs that already exist; it adds no agent work, carries no score and decides nothing. Store pointers and summaries, not raw logs; scrub secrets and PII.
 
 | Phase | Evidence fields |
 |---|---|

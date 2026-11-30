@@ -64,8 +64,8 @@ ask_user({
 
 ## Metric / Verify Pattern Library
 
-Each entry: a Verify one-liner (prints one number) + Direction + suggested Noise + a Guard
-idea. Wrap any command in `| tail -1` if it can emit extra lines.
+Each entry: a Verify example (prints one number) + Direction + suggested Noise + a Guard
+idea. If a command emits extra lines, capture its output and exit status first; only extract the last line after checking that the command succeeded.
 
 ### Test coverage (Direction: higher · Noise: low)
 
@@ -87,8 +87,14 @@ Guard idea: the project test suite (`npm test` / `pytest` / `go test ./...`). On
 # ESLint error count
 npx eslint src --format json 2>/dev/null \
   | node -e "const r=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log(r.reduce((a,f)=>a+f.errorCount,0))"
-# tsc type errors
-npx tsc --noEmit 2>&1 | grep -c 'error TS' || true
+# tsc type errors; fail the metric if the compiler is missing or fails without diagnostics
+test -x ./node_modules/.bin/tsc || { echo 'TypeScript compiler unavailable' >&2; exit 1; }
+loop_tsc_output=$(mktemp) || exit 1
+if ./node_modules/.bin/tsc --noEmit >"$loop_tsc_output" 2>&1; then loop_tsc_status=0; else loop_tsc_status=$?; fi
+loop_tsc_count=$(grep -c 'error TS' "$loop_tsc_output" || true)
+rm -f "$loop_tsc_output"
+if [ "$loop_tsc_status" -ne 0 ] && [ "$loop_tsc_count" -eq 0 ]; then echo 'TypeScript check failed without countable diagnostics' >&2; exit 1; fi
+echo "$loop_tsc_count"
 ```
 Guard idea: `npm test`.
 

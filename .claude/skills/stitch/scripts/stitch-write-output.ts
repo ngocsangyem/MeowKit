@@ -110,12 +110,16 @@ function validateCdnUrl(url: string, fieldName: string): void {
 // ── Output path resolution ────────────────────────────────────────────────────
 // Tasks output path: tasks/designs/<plan-or-repo>/<screen-id>/
 function resolvePlanOrRepo(): string {
-  // 1. Most recent active plan slug from tasks/plans/
+  // 1. Latest plan directory by name, excluding the archive and hidden folders.
   try {
     const plansDir = "tasks/plans";
     if (fs.existsSync(plansDir)) {
       const entries = fs.readdirSync(plansDir).filter((d) => {
-        try { return fs.statSync(path.join(plansDir, d)).isDirectory(); } catch { return false; }
+        try {
+          return d !== "archive" && !d.startsWith(".")
+            && fs.statSync(path.join(plansDir, d)).isDirectory()
+            && fs.existsSync(path.join(plansDir, d, "plan.md"));
+        } catch { return false; }
       });
       if (entries.length > 0) return entries.sort().pop()!;
     }
@@ -256,6 +260,8 @@ async function main(): Promise<void> {
   // Schema-validate before any file write or CDN download
   validateResponseSchema(parsed);
   const response = parsed; // now typed as StitchResponseSchema
+  if (response.htmlUrl) validateCdnUrl(response.htmlUrl, "htmlUrl");
+  if (response.imageUrl) validateCdnUrl(response.imageUrl, "imageUrl");
 
   // The plan/repo segment comes from a local directory or remote name that may
   // legitimately hold dots ("next.js"); it is folded to the safe set rather than refused.

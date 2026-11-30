@@ -132,8 +132,11 @@ if [ "$FILTER_MODE" = "off" ]; then
 fi
 
 # trim-tail mode: capture, drop trailing line, validate JSON, emit clean
-RAW=$("$CONFLUENCE_AS" "$@")
-RC=$?
+if RAW=$("$CONFLUENCE_AS" "$@"); then
+  RC=0
+else
+  RC=$?
+fi
 if [ $RC -ne 0 ]; then
   printf '%s\n' "$RAW"
   exit $RC

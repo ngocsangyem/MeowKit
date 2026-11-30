@@ -78,7 +78,7 @@ WHY: Parallelism only pays off when task size amortizes coordination cost.
 
 Agent Team rules apply only when a team/worktree workflow is active. Standard single-session subagent workflows use `references/orchestration-rules.md`.
 
-The team-mode coordination details (ownership, no-force-push, worktree-branch commits, actionable completion messages, docs-impact ownership) are loaded on demand by `mk:team-config` from `.claude/skills/team-config/references/team-coordination.md` — they cost zero always-on context in standard sessions.
+When `mk:team-config` is installed, the team-mode coordination details (ownership, no-force-push, worktree-branch commits, actionable completion messages, docs-impact ownership) are loaded on demand by `mk:team-config` from `.claude/skills/team-config/references/team-coordination.md` — they cost zero always-on context in standard sessions. If it is absent, apply this file’s ownership rules and include branch, commit, completion and documentation responsibilities in each delegation.
 
 WHY: Team mode needs extra coordination that normal sessions do not; keeping the detail skill-local avoids loading it in the common single-session path.
 

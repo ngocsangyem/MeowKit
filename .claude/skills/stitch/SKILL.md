@@ -66,18 +66,14 @@ or `tsx` is unavailable. Full setup, optional variables, and MCP setup: [referen
 
 ## Fail-Closed Check
 
-Before any script runs, verify both prerequisites:
+Verify the script runner before calling Stitch:
 
 ```bash
-# Key check
-[ -z "$STITCH_API_KEY" ] && { echo "[X] STITCH_API_KEY not set — add it to the project env file"; exit 1; }
-
 # tsx check
 npx tsx --version 2>/dev/null || { echo "[X] tsx not found — run: cd ${CLAUDE_SKILL_DIR}/scripts && npm install"; exit 1; }
 ```
 
-`stitch-api-call.ts` also checks `STITCH_API_KEY` as its first action before any Stitch SDK
-call. If the key is unset the script exits 1 immediately — no network request is made.
+`stitch-api-call.ts` loads the supported env files and checks `STITCH_API_KEY` before any Stitch SDK call. If the key is unset the script exits 1 without a network request. Do not print the key.
 
 ## Commands
 
@@ -113,7 +109,7 @@ and the handoff contract are in [references/stitch-operations.md](references/sti
 
 - `STITCH_API_KEY` must be set in the project env file — the skill fails closed (exit 1) if unset; no network call is attempted
 - `tsx` must be installed (`npm install` in `scripts/`) — scripts will not run without it; install once per machine
-- Local quota can drift from real Stitch usage (e.g., designs made via the Stitch web UI); if you hit `RATE_LIMITED` despite the tracker showing credits, run `stitch-quota.ts reset`
+- Local quota can drift from real Stitch usage (e.g., designs made via the Stitch web UI); if the API returns `RATE_LIMITED`, the local tracker marks the limit reached. Wait for the quota window to reset before retrying.
 - Quota limits and paid-tier availability are volatile; load [quota-management.md](references/quota-management.md) before making a quota-based decision.
 - Project name auto-detection uses the git remote, then the working-directory basename
 - The optional MCP integration is configured in your runtime's MCP config (on Claude Code, `.mcp.json` at the project root). Reference the key as `${STITCH_API_KEY}` there and never paste the raw key into the file

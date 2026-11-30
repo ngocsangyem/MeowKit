@@ -8,3 +8,5 @@ Design approval only; independent components are built concurrently. Good for la
 4. **Plan:** `/mk:plan-creator [requirements summary] --parallel`. The plan adds a file ownership matrix, a dependency graph and an execution strategy.
 5. **Scaffold:** print the directory tree from the plan, then generate.
 6. **Phase A:** `/mk:cook [plan-path] --parallel`. `developer` agents work on non-blocked phases concurrently; file ownership prevents edit conflicts. Then Phase B and Phase C with the commit offer.
+
+**Profile fallback:** If `mk:brainstorming` is not installed, compare stack options and trade-offs inline using the research and preserve the stated user approval. If `ui-ux-designer` is unavailable, prepare frontend guidelines and wireframes inline for the same approval. If `mk:docs-init` is unavailable, inspect the finished codebase and write the listed project docs and README directly.

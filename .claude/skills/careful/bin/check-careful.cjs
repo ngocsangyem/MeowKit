@@ -40,8 +40,8 @@ const answer = (decision, reason) => {
 
 /** Any of these naming a production-like environment escalates a refusal. */
 function inProduction(env) {
-  const combined = `${env.NODE_ENV || ''}${env.APP_ENV || ''}${env.ENVIRONMENT || ''}`;
-  return /production|prod|staging/.test(combined);
+  return [env.NODE_ENV, env.APP_ENV, env.ENVIRONMENT]
+    .some((value) => /(?:^|[-_\s])(production|prod|staging)(?:$|[-_\s])/i.test((value || '').trim()));
 }
 
 /**
@@ -86,7 +86,7 @@ readHookInput().then((input) => {
   logOverrideRequest({ command, id: finding.id, severity: finding.severity, now: new Date() });
 
   if (inProduction(process.env) && finding.severity === 'CRITICAL') {
-    answer('block', `[careful] PRODUCTION BLOCK: ${finding.warning} Override requires a human to unset NODE_ENV/APP_ENV/ENVIRONMENT.`);
+    answer('deny', `[careful] PRODUCTION BLOCK: ${finding.warning} Override requires a human to unset NODE_ENV/APP_ENV/ENVIRONMENT.`);
   }
   answer('ask', `[careful] ${finding.warning}`);
 });

@@ -120,10 +120,10 @@ Suggestions (1): ["Consider extracting helper for date formatting"]
 ### Phase 5 Ship — Shipper
 
 ```
-delegate a subagent (agent="shipper", prompt="Run full pre-ship pipeline: pre-ship.cjs (test+lint+typecheck), conventional commit (via git-manager), create PR if on feature branch, verify CI, document rollback. Use mk:ship.", description="Ship + PR")
+delegate a subagent (agent="shipper", prompt="Use mk:ship for the requested scope. Run verification, prepare the local commit, and document rollback. Run release, push, open a PR, and verify CI only if the brief explicitly requests release and the required approvals are given.", description="Ship requested scope")
 ```
 
-**Scope (shipper):** pass branch name, base branch, plan-file path (for PR body), changed-file list. Do NOT pass plan internals, session conversation. Shipper invokes `git-manager` internally for raw git ops.
+**Scope (shipper):** pass the requested prepare or release scope, branch name, base branch, plan-file path (for PR body), and changed-file list. Do NOT pass plan internals or session conversation. Shipper runs its allowed git commands directly.
 
 ## Phase 6: Reflect — Sync-back + Docs
 

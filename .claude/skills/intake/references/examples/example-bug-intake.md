@@ -36,7 +36,7 @@ Design Context: Login page redirect. No error message visible. URL shows `/login
 
 ### Step 4: Classify product area
 mk:scale-routing signals: "logged out", "auth", "session", "token"
-Result: `{domain: auth_session, level: high, workflow: enhanced, model_tier_override: COMPLEX}`
+Result (excerpt): `{domain: auth_session, level: high, workflow: enhanced}`
 
 ### Step 5: Evaluate completeness
 

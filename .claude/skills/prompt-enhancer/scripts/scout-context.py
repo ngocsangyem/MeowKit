@@ -176,7 +176,7 @@ def _matches_any(rel_path: str, patterns: list[str]) -> bool:
 
 def _is_forbidden(rel_path: str) -> bool:
     """Default-deny check. Forbid wins over allow."""
-    return _matches_any(rel_path, FORBID_LIST)
+    return _matches_any(rel_path.casefold(), FORBID_LIST)
 
 
 def _is_allowed_metadata(rel_path: str) -> bool:
@@ -203,13 +203,17 @@ def _git_check_ignore(git_root: Path, rel_path: str) -> bool:
     return result.returncode == 0
 
 
-def _walk_repo(git_root: Path) -> list[str]:
+def _walk_repo(git_root: Path, deadline: float) -> list[str]:
     """Return repo-relative file paths, skipping common heavy dirs early."""
     skip_dirs = {".git", "node_modules", "dist", "build", "out", ".next", ".cache"}
     paths: list[str] = []
     for root, dirs, files in os.walk(git_root):
+        if time.monotonic() >= deadline:
+            raise TimeoutError("scout budget exceeded")
         dirs[:] = [d for d in dirs if d not in skip_dirs and not d.startswith(".")]
         for f in files:
+            if time.monotonic() >= deadline:
+                raise TimeoutError("scout budget exceeded")
             full = Path(root) / f
             try:
                 rel = full.relative_to(git_root).as_posix()
@@ -302,7 +306,7 @@ def _extract_summary(rel_path: str, lines: list[str]) -> str:
 
 
 def _scan_for_violations(hits: list[dict[str, Any]]) -> bool:
-    """Failsafe: scan output for forbid-list references."""
+    """Reject forbidden paths and omit summaries that may contain sensitive text."""
     forbidden_substrings = [
         ".meowkit/memory/",
         ".env",
@@ -312,13 +316,12 @@ def _scan_for_violations(hits: list[dict[str, Any]]) -> bool:
         "secret",
     ]
     for hit in hits:
-        path = hit.get("path", "")
-        summary = hit.get("summary", "")
-        for needle in forbidden_substrings:
-            if needle in path:
-                return True
-            if needle in summary.lower():
-                return True
+        path = hit.get("path", "").casefold()
+        if any(needle in path for needle in forbidden_substrings):
+            return True
+        summary = hit.get("summary", "").casefold()
+        if any(needle in summary for needle in forbidden_substrings):
+            hit.pop("summary", None)
     return False
 
 
@@ -351,10 +354,18 @@ def main() -> int:
     git_sha = _git_sha(git_root)
     start = time.monotonic()
 
-    all_paths = _walk_repo(git_root)
+    deadline = start + MAX_WALL_CLOCK_SECONDS
+    try:
+        all_paths = _walk_repo(git_root, deadline)
+    except TimeoutError:
+        _emit({"hits": [], "git_sha": git_sha, "abort_reason": "SCOUT_BUDGET_EXCEEDED"})
+        return 0
 
     candidates: list[tuple[int, str]] = []
     for rel in all_paths:
+        if time.monotonic() >= deadline:
+            _emit({"hits": [], "git_sha": git_sha, "abort_reason": "SCOUT_BUDGET_EXCEEDED"})
+            return 0
         if _is_forbidden(rel):
             continue
         if _git_check_ignore(git_root, rel):
@@ -384,7 +395,7 @@ def main() -> int:
     for _, rel in selected:
         if time.monotonic() - start > MAX_WALL_CLOCK_SECONDS:
             _emit({
-                "hits": hits,
+                "hits": [],
                 "git_sha": git_sha,
                 "abort_reason": "SCOUT_BUDGET_EXCEEDED",
             })

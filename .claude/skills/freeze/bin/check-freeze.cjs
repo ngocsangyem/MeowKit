@@ -30,7 +30,7 @@ const boundaryFile = path.join(stateDir, 'freeze-dir.txt');
 
 let boundary;
 try {
-  boundary = fs.readFileSync(boundaryFile, 'utf8').replace(/\s/g, '');
+  boundary = fs.readFileSync(boundaryFile, 'utf8').replace(/\r?\n$/, '');
 } catch {
   allow();
 }
@@ -39,15 +39,20 @@ if (!boundary) allow();
 const { readHookInput } = require(path.join(root, '.claude/hooks/lib/parse-stdin.cjs'));
 
 readHookInput().then((input) => {
-  if (!input.filePath) allow();
+  const filePath = input.filePath || input.data.tool_input?.notebook_path;
+  if (typeof filePath !== 'string' || !filePath) allow();
 
-  const absolute = path.isAbsolute(input.filePath) ? input.filePath : path.join(process.cwd(), input.filePath);
-  // Collapse repeated separators and a trailing one so the directory node itself
-  // compares equal to its own boundary.
-  const target = absolute.replace(/\/+/g, '/').replace(/\/$/, '');
+  const absolute = path.resolve(input.cwd || process.cwd(), filePath);
+  // Compare in one separator style (path.resolve yields backslashes on
+  // Windows), repeated separators collapsed and a trailing one dropped, so the
+  // directory node itself compares equal to its own boundary.
+  const normal = (p) => p.replace(/[\\/]+/g, '/').replace(/\/$/, '');
+  const [inside, edge] = [normal(absolute), normal(boundary)];
+  if (inside === edge || inside.startsWith(`${edge}/`)) allow();
+
+  // The message names both paths as given, not in the comparison form.
+  const target = (path.isAbsolute(filePath) ? filePath : absolute).replace(/\/+/g, '/').replace(/\/$/, '');
   const limit = boundary.replace(/\/$/, '');
-
-  if (target === limit || target.startsWith(`${limit}/`)) allow();
 
   process.stdout.write(`${JSON.stringify({
     hookSpecificOutput: {

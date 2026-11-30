@@ -137,7 +137,7 @@ When the plan contains beads (atomic work units), process them as follows:
 
 1. **Read bead list** from plan file — ordered by dependency
 2. **Process sequentially** — complete each bead before starting the next
-3. **Track progress** — persist to `.meowkit/state/build-progress.json`:
+3. **Track progress** — write and update `.meowkit/state/build-progress.json` yourself:
    ```json
    {
    	"plan": "YYMMDD-name",
@@ -147,7 +147,7 @@ When the plan contains beads (atomic work units), process them as follows:
    	]
    }
    ```
-4. **Resume on interruption** — on session start, check `.meowkit/state/build-progress.json` and continue from last incomplete bead
+4. **Resume on interruption** — when dispatched to resume, read `.meowkit/state/build-progress.json` if present and verify it against the plan and working tree before continuing. No session-start hook loads this file automatically.
 5. **Commit per bead** — each completed bead gets its own atomic commit (fine-grained git bisect)
 
 **Bead sizing:** ~150 lines implementation, ~50 lines test-only. If a bead grows beyond this, flag to planner for re-decomposition.

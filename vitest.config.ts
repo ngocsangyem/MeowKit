@@ -35,6 +35,8 @@ export default defineConfig({
 			"**/node_modules/**",
 			"**/dist/**",
 			".claude/**/*.test.cjs",
+			// Root .cjs tests use the Node test runner and run after Vitest via npm test.
+			"tests/*.test.cjs",
 			"plugin/**",
 			// Sibling session checkouts: separate revisions, not this tree's suites.
 			".claude/worktrees/**",

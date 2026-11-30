@@ -2,7 +2,7 @@
 
 Reference table for `handlers/build-verify.cjs`. Maps file extension → compile/lint commands.
 
-## Resolution Rules (per Phase 7 red-team P19)
+## Resolution Rules
 
 1. **Per-file by extension.** The hook classifies each edited file by its extension and looks up the command set in the table below.
 2. **Multi-language repos are fine.** A repo with both `package.json` and `pyproject.toml` gets TypeScript treatment for `.ts` files and Python treatment for `.py` files. No global ordering matters.

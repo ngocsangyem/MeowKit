@@ -63,7 +63,7 @@ enum Command {
     Versions(VersionsArgs),
     /// Replace this binary with the newest release (SHA-256 verified).
     SelfUpdate(SelfUpdateArgs),
-    /// Resume orientation from durable task state; reads records only.
+    /// Resume orientation from durable task state; records an advisory measurement by default.
     Orient(OrientArgs),
     /// Inspect, sync or archive a plan under tasks/plans/.
     Plan(PlanArgs),

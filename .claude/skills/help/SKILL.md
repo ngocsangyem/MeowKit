@@ -36,7 +36,7 @@ blocked (backward-looking delivery status): that is `mk:status`.
 
 Ask the project, do not re-derive its state by hand:
 
-1. `mewkit orient` -- durable task state: the active task, its step and its next action.
+1. `mewkit orient --no-record` -- durable task state: the active task, its step and its next action.
    If it names a next action, that is the rank-1 candidate.
 2. `mewkit plan status <plan-dir>` -- checkbox progress for one plan under `tasks/plans/`.
    Use its counts as the progress figure; do not count `- [x]` by hand.

@@ -104,7 +104,7 @@ interface Screen {
 |------|---------|--------|
 | `AUTH_FAILED` | Bad or missing API key | Check `STITCH_API_KEY` env var |
 | `NOT_FOUND` | Screen or project not found | Verify ID |
-| `RATE_LIMITED` | Daily quota exceeded | Wait until midnight UTC; run `stitch-quota.ts reset` |
+| `RATE_LIMITED` | Daily quota exceeded | Wait for the quota window to reset before retrying |
 
 ```typescript
 try {

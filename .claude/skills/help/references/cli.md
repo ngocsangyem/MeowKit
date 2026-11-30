@@ -546,7 +546,7 @@ Options:
 ## mewkit orient
 
 ```text
-Resume orientation from durable task state; reads records only
+Resume orientation from durable task state; records an advisory measurement by default
 
 Usage: mewkit orient [OPTIONS]
 

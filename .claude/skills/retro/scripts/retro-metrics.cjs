@@ -30,20 +30,21 @@ function readCommits({ since, until, ref, repo }) {
   const untilArgs = until ? [`--until=${until}`] : [];
   const raw = execFileSync(
     "git",
-    ["log", ref, `--since=${since}`, ...untilArgs, "--no-merges", "--format=@@%H|%aN|%at|%s", "--numstat"],
+    ["log", ref, `--since=${since}`, ...untilArgs, "--no-merges", "--format=%x00%H%x00%aN%x00%at%x00%s%x00", "--numstat"],
     { cwd: repo, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 },
   );
   const commits = [];
-  for (const block of raw.split("@@").slice(1)) {
-    const [head, ...rest] = block.split("\n");
-    const [hash, author, ts, ...subject] = head.split("|");
+  // Git metadata and paths cannot contain NUL, so commit text cannot forge records.
+  const fields = raw.split("\0");
+  for (let i = 1; i + 4 < fields.length; i += 5) {
+    const [hash, author, ts, subject, stats] = fields.slice(i, i + 5);
     const files = [];
-    for (const line of rest) {
+    for (const line of stats.split("\n")) {
       const m = /^(\d+|-)\t(\d+|-)\t(.+)$/.exec(line);
       if (m) files.push({ ins: m[1] === "-" ? 0 : +m[1], del: m[2] === "-" ? 0 : +m[2], file: m[3] });
     }
     const loc = files.reduce((n, f) => n + f.ins + f.del, 0);
-    commits.push({ hash, author, ts: +ts, subject: subject.join("|"), files, loc });
+    commits.push({ hash, author, ts: +ts, subject, files, loc });
   }
   return commits.sort((a, b) => a.ts - b.ts);
 }

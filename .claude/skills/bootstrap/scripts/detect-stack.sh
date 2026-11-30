@@ -1,6 +1,6 @@
 #!/bin/sh
 # detect-stack.sh — Best-effort stack detection from project files
-# Outputs detected stack name or "unknown"
+# Outputs detected stack name, "new-project" for an empty project, or "unknown"
 # Used by mk:bootstrap to auto-detect before scaffolding
 #
 # Usage: ./detect-stack.sh [directory]
@@ -209,6 +209,11 @@ detect() {
       echo "node-ts"; return 0
     fi
     echo "node-js"; return 0
+  fi
+
+  # An empty workspace has no stack to detect; callers must choose one.
+  if [ -d "$DIR" ] && [ -z "$(find "$DIR" -mindepth 1 -maxdepth 1 ! -name .git ! -name .claude ! -name .agents ! -name .codex ! -name .cursor ! -name .grok ! -name .pi ! -name .omp ! -name .agent ! -name .meowkit -print -quit)" ]; then
+    echo "new-project"; return 0
   fi
 
   # ─── Fallback ─────────────────────────────────────────────────────────────

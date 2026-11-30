@@ -21,6 +21,7 @@ When the task domain matches a specialist skill, suggest it before planning:
 
 | Signal | Skill |
 |---|---|
+| If a routed domain skill below is not installed | Perform the domain analysis inline with project context and authoritative sources, or ask a qualified available agent; preserve the same approval gates |
 | Operations, triage, recurring case handling | `mk:decision-framework` |
 | API contract design or review | `mk:api-design-principles` |
 | Backend change end to end | `mk:backend-development` |

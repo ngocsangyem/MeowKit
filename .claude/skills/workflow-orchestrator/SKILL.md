@@ -65,7 +65,7 @@ Stop and tell the user when a phase cannot meet its goal (tests that should fail
 
 ## `--advice`
 
-This orchestrator never enables `--advice`. If the user already invoked a phase skill with it, carry that run's `supervisionRunId` forward as an opaque value so a resumed run keeps one budget; carry nothing else. Spawned subagents get a task-specific directive only (`.claude/skills/advise/references/advice-supervision-rules.md` §1, §9).
+This orchestrator never enables `--advice`. If the user already invoked a phase skill with it, carry that run's `supervisionRunId` forward as an opaque value so a resumed run keeps one budget; carry nothing else. Spawned subagents get a task-specific directive only (`.claude/skills/cook/references/advice-supervision-rules.md` §1, §9).
 
 ## Related rules
 

@@ -30,9 +30,7 @@ Required:
 - Every AC has a Rubric tie-in citing one rubric from the active preset
 - Enough ACs that every in-scope behaviour is checked; fewer than 5 or more than 15 deserves a second look
 
-The `contract_schema_version: 1.0.0` line MUST be the first frontmatter
-field — `.claude/skills/evaluate/step-01-load-rubrics.md` stub-guards on this marker
-to tell a real contract from a stale stub file.
+Keep `contract_schema_version: 1.0.0` as the first frontmatter field.
 -->
 
 # Sprint {N} Contract — {Task Title}

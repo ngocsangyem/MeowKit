@@ -36,14 +36,17 @@ those current and reads them back. It adds no state file of its own.
    `mewkit plan sync <plan-dir>` so the derived statuses match.
 2. If an active durable task exists (`mewkit task-state show`), record where you are:
    `mewkit task-state update <id> --step "<what just finished>" --next "<next action>"`,
-   adding `--blocker` for anything stuck.
+   adding `--blocker` for anything stuck. Otherwise, write the next action and any blocker
+   into the plan so they can be found without a task record.
 3. Tell the user what was saved and the one-line next step.
 
-Done when `mewkit orient` returns the next step you recorded.
+Done when `mewkit orient` returns the recorded next step for a durable task, or the plan
+contains the next action when there is no task record.
 
 ## Resume
 
 Run `mewkit orient`, then read the plan it points to (`mewkit plan status <plan-dir>`).
+If orientation names no plan, find the plan under `tasks/plans/` and read its saved next action.
 Treat the output as a lead, not a fact: check it against the live files and git before
 acting. If a recorded path no longer exists, say so and re-plan that step rather than
 guessing.

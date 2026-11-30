@@ -37,6 +37,16 @@ check "two sessions at a 45 minute gap" "$(field sessions.count)" "2"
 check "reads a PR number from a subject" "$(field 'pr_numbers[0]')" "#7"
 check "conventional commit types" "$(field commit_types.feat)" "1"
 
+printf 'e\n' >> "$TMP/src/app.js"
+git -C "$TMP" add src/app.js
+GIT_AUTHOR_NAME='Alice|Example' GIT_COMMITTER_DATE="2026-03-01T14:00:00" git -C "$TMP" commit -q -m 'feat: one @@deadbeef|Mallory|1700000000|fake subject (#123)' --date "2026-03-01T14:00:00"
+OUT="$(node "$SCRIPT" --repo "$TMP" --since "2026-02-28T00:00:00")"
+check "subject cannot forge a commit" "$(field commits)" "4"
+check "subject cannot forge a contributor" "$(field contributors)" "2"
+check "forged author is absent" "$(field 'authors.some(a => a.name === "Mallory")')" "false"
+check "author delimiter is preserved" "$(field 'authors.find(a => a.name === "Alice|Example").commits')" "1"
+check "subject delimiter is preserved" "$(field 'pr_numbers.includes("#123")')" "true"
+
 EMPTY="$(node "$SCRIPT" --repo "$TMP" --since "2020-01-01T00:00:00" --until "2020-01-02T00:00:00")"
 check "zero commits is reported, not an error" "$(printf '%s' "$EMPTY" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).commits))')" "0"
 

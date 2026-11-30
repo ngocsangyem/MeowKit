@@ -39,10 +39,18 @@ def build_graph(tickets: list[dict]) -> dict:
         all_keys.update(t.get("blocks", []))
         all_keys.update(t.get("blocked_by", []))
 
-    # Add missing keys as orphans
+    # Include referenced tickets, then reconcile links declared from either end.
     for k in all_keys:
         if k not in adj:
             adj[k] = {"blocks": [], "blocked_by": []}
+
+    for key, links in list(adj.items()):
+        for blocked in list(links["blocks"]):
+            if key not in adj[blocked]["blocked_by"]:
+                adj[blocked]["blocked_by"].append(key)
+        for blocker in list(links["blocked_by"]):
+            if key not in adj[blocker]["blocks"]:
+                adj[blocker]["blocks"].append(key)
 
     return adj
 

@@ -61,15 +61,24 @@ Include one perspective that will implement the decision (usually developer) and
 **Next Action:** {one concrete first step, or "(none - decision is its own action)"}
 ```
 
-The same shape is used for the discussion's synthesis and for memory.
+Use this record for the discussion's synthesis. Convert it to the memory entry below when saving a decision.
 
 ## Memory write
 
 Append the record to `.meowkit/memory/decisions.md` when a decision was reached or the user asks for it; skip it for a no-consensus run unless the user wants the dissent saved. A decision lost at session end cannot be recovered, so say when you skipped.
 
+For memory, write an entry with the required fields. Keep the full decision record available separately when its dissent or next action matters:
+
+```markdown
+## {decision-title}  <!-- {YYYY-MM-DD} -->
+Why: {key reasons and material dissent}
+Apply when: {the situation in which the decision applies}
+Source: {the record path, user decision or other identifiable source}
+```
+
 ```bash
 mewkit note decisions <<'EOF'
-<the populated record>
+<the populated memory entry>
 EOF
 ```
 

@@ -94,10 +94,9 @@ playwright-cli tab-select 0
 ## Storage
 
 ```bash
-# State save/load
-playwright-cli state-save
-playwright-cli state-save auth.json
-playwright-cli state-load auth.json
+# State save/load (first ignore *.playwright-state.json in .gitignore)
+playwright-cli state-save auth.playwright-state.json
+playwright-cli state-load auth.playwright-state.json
 
 # Cookies
 playwright-cli cookie-list

@@ -28,8 +28,14 @@ Env vars:
 
 import argparse
 import os
+import sys
 import uuid
+from pathlib import Path
 from urllib.parse import urlparse
+
+# Direct execution needs the skill directory to resolve the scripts package.
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import requests
 import requests.exceptions

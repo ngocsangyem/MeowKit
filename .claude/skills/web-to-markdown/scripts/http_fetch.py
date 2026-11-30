@@ -237,12 +237,12 @@ def static_fetch(url: str, timeout: int = 15) -> tuple[str | None, int, str]:
 
         # Encoding detection — r.apparent_encoding is unsafe after iter_content()
         # because it accesses r.content which raises RuntimeError after streaming.
-        # Use chardet directly on the already-buffered bytes instead.
+        # Use the pinned charset detector directly on the buffered bytes.
         encoding = r.encoding
         if not encoding or encoding.lower() == "iso-8859-1":
-            import chardet
-            detected = chardet.detect(raw)
-            encoding = detected.get("encoding") or "utf-8"
+            from charset_normalizer import from_bytes
+            detected = from_bytes(raw).best()
+            encoding = detected.encoding if detected else "utf-8"
         try:
             text = raw.decode(encoding, errors="replace")
         except (LookupError, UnicodeDecodeError):

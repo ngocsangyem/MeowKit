@@ -62,7 +62,7 @@ Pick one profile; the default is standard. Escalation rules are in `references/c
 Flags: `--quick`, `--auto` (standard, runs on its own but stops at any step that needs the user's decision and never self-approves), `--review` (pause at each step), `--parallel` (one `developer` agent per independent issue), `--tdd`, `--advice`, `--no-capture`.
 
 - `--tdd` forces the regression test before the fix and writes the `.meowkit/state/tdd-mode` sentinel; use it for security-sensitive fixes where you want to prove the bug first. Without it the test is recommended, not required (`.claude/skills/cook/references/tdd-rules.md` owns the rule).
-- `--advice` asks the `athena` agent for supervision at named checkpoints, standard and deep only. It is evidence, never approval. Stages: `references/advice-stages.md`; the call protocol is in `.claude/skills/cook/references/advice-checkpoints.md` and `.claude/skills/advise/references/advice-supervision-rules.md` (load them only when the flag is present).
+- `--advice` asks the `athena` agent for supervision at named checkpoints, standard and deep only. It is evidence, never approval. Stages: `references/advice-stages.md`; the call protocol is in `.claude/skills/cook/references/advice-checkpoints.md` and `.claude/skills/cook/references/advice-supervision-rules.md` (load them only when the flag is present).
 - `--no-capture` skips the memory entry and the report file.
 
 ## Process

@@ -1,6 +1,6 @@
 # Workflow evidence index
 
-Contract and shape table: `.claude/skills/advise/references/workflow-evidence-rules.md`. The index records pointers and summaries of one run. It never approves anything and carries no score. Standard and deep fixes write it; quick fixes keep their evidence in the response.
+Contract and shape table: `.claude/skills/cook/references/workflow-evidence-rules.md`. The index records pointers and summaries of one run. It never approves anything and carries no score. Standard and deep fixes write it; quick fixes keep their evidence in the response.
 
 - **Path**: `.meowkit/state/evidence/<YYMMDD-HHMM-slug>/workflow-evidence.json`. A fix that escalated to a plan uses `tasks/plans/<plan>/reports/evidence/workflow-evidence.json`.
 - **Write points**: after the proof (skill `mk:fix`, mode, task, planPath if any, phase, risk, fixDiagnosis); after verification (`verification.commands`, `verification.overall`); at finalize (`approvals.ship` as `required` or `not_applicable`, `memory.gotchaWritten`, `memory.decisionWritten`).

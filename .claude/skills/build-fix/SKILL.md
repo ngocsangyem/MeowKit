@@ -55,10 +55,13 @@ Match error patterns in order (first match wins):
 | Pattern | Language | Reference |
 |---------|----------|-----------|
 | `error TS\d{4}:` | TypeScript | `references/typescript-errors.md` |
-| `SyntaxError:` or `ModuleNotFoundError:` or `IndentationError:` | Python | `references/python-errors.md` |
+| `ModuleNotFoundError:` or `IndentationError:`, or `SyntaxError:` in a Python traceback | Python | `references/python-errors.md` |
+| `SyntaxError:` in a JavaScript or Node.js stack | JavaScript | `references/general-errors.md` |
 | `cannot find package` or `undefined: ` or `syntax error near` (Go) | Go | `references/general-errors.md` |
 | `error[E\d{4}]` (Rust) | Rust | `references/general-errors.md` |
 | Any other pattern | Unknown | `references/general-errors.md` |
+
+`SyntaxError:` alone is ambiguous. Use the command, file extension and stack trace to identify the runtime; if it is unclear, start with the general reference.
 
 Load the matched reference file before proceeding to Step 3.
 

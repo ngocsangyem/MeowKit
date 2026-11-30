@@ -172,7 +172,18 @@ fn matches_the_npm_cli_baseline_except_listed_divergences() {
         })
         .collect();
     assert!(only_ts.is_empty(), "missing vs TS: {only_ts:?}");
-    let only_ours: Vec<_> = ours.difference(&ts).collect();
+    // These shared contracts were added after the frozen npm CLI baseline.
+    let added_contracts = [
+        ".cursor/skills/mk-cook/references/advice-supervision-rules.md",
+        ".cursor/skills/mk-cook/references/workflow-evidence-rules.md",
+    ];
+    for path in added_contracts {
+        assert!(ours.contains(path), "missing new shared contract: {path}");
+    }
+    let only_ours: Vec<_> = ours
+        .difference(&ts)
+        .filter(|p| !added_contracts.contains(p))
+        .collect();
     assert!(only_ours.is_empty(), "extra vs TS: {only_ours:?}");
 }
 
