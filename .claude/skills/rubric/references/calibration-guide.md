@@ -103,7 +103,7 @@ Every anchor MUST have:
 
 Per the dead-weight thesis: every harness component encodes assumptions that may stop holding after a model upgrade. Anchor examples are no exception.
 
-When a new model tier is rolled out (Sonnet 4.6, Opus 4.7, etc.), re-run a calibration pass:
+When the model that grades changes version, re-run a calibration pass:
 
 1. Take the rubric's existing anchors
 2. Run them through the new model

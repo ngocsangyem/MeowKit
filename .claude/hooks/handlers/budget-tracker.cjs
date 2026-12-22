@@ -4,7 +4,7 @@
 // Live per-Bash cost tracker (runs in all hook profiles).
 //
 // Estimation: chars / 4 ≈ tokens (rough, English text). Imprecise but order-of-magnitude.
-// Pricing: per 1M tokens (input/output) by model tier.
+// Pricing: per 1M tokens (input/output) by model tier, or by model where the tier price is far off.
 //
 // User-facing only: both notices are plain stdout, which the host keeps in the transcript and
 // does not show to the model. That is deliberate: a spend figure in the model's context
@@ -19,12 +19,27 @@
 
 const { resolveConfig } = require('../lib/read-config.cjs');
 
-// Pricing per 1M tokens [input, output] in USD
+// USD per 1M tokens, Anthropic API list prices read 2026-12-22: Opus 5.6, Sonnet 5.6 and
+// Haiku 5.5 (prompts up to 100K tokens). STANDARD also prices every model the detector does not know.
 const PRICING = {
-  COMPLEX: { input: 15, output: 75 },
-  STANDARD: { input: 3, output: 15 },
-  TRIVIAL: { input: 0.80, output: 4 },
+  COMPLEX: { input: 4, output: 20 },
+  STANDARD: { input: 2, output: 10 },
+  TRIVIAL: { input: 0.10, output: 0.50 },
 };
+
+// Models whose price is at least twice their tier's. First match wins, so the longer id leads.
+// Haiku 4.x stays here because the `haiku` alias still resolves to it on cloud providers.
+const MODEL_PRICING = [
+  ['fable-5-2', { input: 8, output: 40 }],
+  ['fable', { input: 10, output: 50 }],
+  ['haiku-4', { input: 1, output: 5 }],
+];
+
+function pricingFor(tier, modelId) {
+  const id = String(modelId || '').toLowerCase();
+  const own = MODEL_PRICING.find(([part]) => id.includes(part));
+  return own ? own[1] : PRICING[tier] || PRICING.STANDARD;
+}
 
 function estimateTokens(text) {
   if (!text) return 0;
@@ -43,7 +58,7 @@ module.exports = function budgetTracker(ctx, state) {
   // Load model tier from detected-model (written by model-detector at SessionStart)
   const modelInfo = state.load('detected-model');
   const tier = modelInfo?.tier || 'STANDARD';
-  const pricing = PRICING[tier] || PRICING.STANDARD;
+  const pricing = pricingFor(tier, modelInfo?.model_id);
 
   // Load or initialize budget state
   const budget = state.load('budget-state') || {

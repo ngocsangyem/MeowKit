@@ -16,7 +16,7 @@ Every agent file in `.claude/agents/` has a `model:` field that names one of fou
 | sonnet | `sonnet` | `gpt-6.1-sol` | `composer-2.5[fast=true]` | Multi-step work inside a clear workflow |
 | haiku | `haiku` | `gpt-6-luna` | `composer-2.5[fast=true]` | Procedural, template-led and wrapper-driven work |
 
-On Claude Code the four values are aliases. `opus`, `sonnet` and `haiku` resolve to the latest model of that tier the account can use, and `fable` resolves to Fable 5.2 unless `ANTHROPIC_DEFAULT_FABLE_MODEL` is set. On Codex, Enterprise and Edu admins must enable `gpt-6-luna` before it can run.
+On Claude Code the four values are aliases. `opus`, `sonnet` and `haiku` resolve to the latest model of that tier the account can use, and `fable` resolves to Fable 5.2 unless `ANTHROPIC_DEFAULT_FABLE_MODEL` is set. On the Anthropic API that is Opus 5.6, Sonnet 5.6 and Haiku 5.5 ([Claude Code model config](https://code.claude.com/docs/en/model-config), read 2026-12-22); Opus 5.6 and Sonnet 5.6 need Claude Code v2.1.354 or later. To stay on an earlier version, set a full model id in `claudeCodeModels` (below). On Codex, Enterprise and Edu admins must enable `gpt-6-luna` before it can run.
 
 `orchestrator` is not installed on Codex or Cursor. The main session routes the work there.
 
@@ -58,7 +58,7 @@ The value `inherit` writes no pin, so the agent runs on the session's model. Wit
 
 | Section | Runtime | A value is | Source |
 |---|---|---|---|
-| `claudeCodeModels` | Claude Code | `haiku`, `sonnet`, `opus`, `fable`, a full model id such as `claude-opus-5-5`, or `inherit` | [Claude Code subagents](https://code.claude.com/docs/en/sub-agents), read 2026-11-30 |
+| `claudeCodeModels` | Claude Code | `haiku`, `sonnet`, `opus`, `fable`, a full model id such as `claude-opus-5-6`, or `inherit` | [Claude Code subagents](https://code.claude.com/docs/en/sub-agents), read 2026-11-30 |
 | `codexModels` | Codex | a model id; a tier name is refused, it is not a Codex id | repo: the kit's Codex pins |
 | `cursorModels` | Cursor | a model id, with bracketed options such as `[effort=high]` | repo: the kit's Cursor pins |
 | `ompModels` | OMP | `provider/model` or `@role` (one value: OMP reads a comma as a list) | OMP 18.13.3 source, `src/discovery/helpers.ts` |

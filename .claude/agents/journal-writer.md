@@ -75,7 +75,7 @@ cut corners? This section exists to prevent the same mistake twice.]
 2. **Be specific.** "Tests failed" is not useful. "The auth middleware test failed because the JWT mock didn't match the production token format" is useful.
 3. **Focus on prevention.** Every journal entry must answer: "How do we prevent this next time?"
 4. **Include evidence.** Reference specific files, line numbers, error messages, and commit hashes.
-5. **Keep it concise.** Sacrifice grammar for clarity. No padding. Every sentence earns its place.
+5. **No padding.** Every sentence earns its place.
 
 ## Workflow Integration
 

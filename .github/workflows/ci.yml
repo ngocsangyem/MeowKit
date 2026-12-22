@@ -446,7 +446,9 @@ jobs:
         run: cargo build -p mewkit-cli --locked
 
       - name: Hook suites (golden replay, crash paths, dispatcher, isolation, env allowlist)
-        run: npx vitest run tests/hooks
+        # Not `npx`: with npm 11.21.3 on this runner the `.cmd` shim resolves its own
+        # folder to the checkout and looks for vitest outside the repository.
+        run: node node_modules/vitest/vitest.mjs run tests/hooks
 
       - name: Node-native hook tests
         run: node --test .claude/hooks/__tests__/*.test.cjs

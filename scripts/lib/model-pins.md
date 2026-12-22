@@ -39,13 +39,13 @@ site's Agent Models page documents the sections and their order.
 
 | Id | Runtime | Status | Source | Checked | Notes |
 |---|---|---|---|---|---|
-| `sonnet` | claude-code | alias | [Claude Code model config] | 2026-11-15 | Latest Sonnet: 5.5 on the Anthropic API; older on some cloud providers |
-| `haiku` | claude-code | alias | [Claude Code model config] | 2026-11-15 | Haiku 5.5 on the Anthropic API; 4.5 elsewhere |
-| `opus` | claude-code | alias | [Claude Code model config] | 2026-11-15 | Latest Opus: 5.5 on most providers |
-| `fable` | claude-code | alias | [Claude Code model config] | 2026-11-15 | Fable 5.2 unless `ANTHROPIC_DEFAULT_FABLE_MODEL` is set |
-| `inherit` | claude-code | listed | [Claude Code subagents] | 2026-11-15 | Uses the session model |
+| `sonnet` | claude-code | alias | [Claude Code model config] | 2026-12-22 | Latest Sonnet: 5.6; needs Claude Code v2.1.354 or later |
+| `haiku` | claude-code | alias | [Claude Code model config] | 2026-12-22 | Haiku 5.5 on the Anthropic API; 4.5 elsewhere |
+| `opus` | claude-code | alias | [Claude Code model config] | 2026-12-22 | Latest Opus: 5.6; needs Claude Code v2.1.354 or later. Older on Bedrock Mantle or under organization restrictions |
+| `fable` | claude-code | alias | [Claude Code model config] | 2026-12-22 | Fable 5.2 unless `ANTHROPIC_DEFAULT_FABLE_MODEL` is set; Fable 5 in Claude apps gateway sessions |
+| `inherit` | claude-code | listed | [Claude Code subagents] | 2026-12-22 | Uses the session model |
 | `claude-opus-5` | claude-code | listed | [Claude Code model config] | 2026-11-15 | Version prefix; the page pins with full ids such as `claude-opus-5-5` |
-| `claude-opus-5-5` | claude-code | listed | [Claude Code model config] | 2026-11-15 | Full id given as the pinning example |
+| `claude-opus-5-5` | claude-code | listed | [Claude Code model config] | 2026-12-22 | Full id given as the pinning example |
 | `gpt-6-astra` | codex | recommended | [Codex models] | 2026-11-15 | Most capable |
 | `gpt-6.1-sol` | codex | listed | [Codex models] | 2026-11-22 | Named as a replacement "when available"; no longer the sample default |
 | `gpt-6.2-astra` | codex | listed | [Codex models] | 2026-11-22 | "Now available in ChatGPT Work and Codex" |

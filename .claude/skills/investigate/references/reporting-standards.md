@@ -1,6 +1,6 @@
 # Reporting Standards
 
-Structured format for diagnostic and investigation reports. Sacrifice grammar for concision.
+Structured format for diagnostic and investigation reports.
 
 ## Contents
 
@@ -101,7 +101,7 @@ Use naming pattern from `## Naming` section injected by hooks. Pattern includes 
 
 ## Writing Guidelines
 
-- **Concise:** Facts and evidence, not narrative. Sacrifice grammar for brevity
+- **Concise:** Facts and evidence, not narrative
 - **Evidence-backed:** Every claim supported by logs, metrics, or reproduction steps
 - **Actionable:** Recommendations are specific with clear next steps
 - **Honest:** State unknowns explicitly. "Likely cause" vs "confirmed cause"

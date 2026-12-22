@@ -44,8 +44,8 @@ done
 model_id() {
   case "$1" in
     haiku) echo claude-haiku-5-5 ;;
-    sonnet) echo claude-sonnet-5-5 ;;
-    opus) echo claude-opus-5-5 ;;
+    sonnet) echo claude-sonnet-5-6 ;;
+    opus) echo claude-opus-5-6 ;;
     fable) echo claude-fable-5-2 ;;
     *) echo "unknown model: $1 (use haiku, sonnet, opus or fable)" >&2; exit 2 ;;
   esac
