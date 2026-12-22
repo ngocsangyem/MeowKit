@@ -55,7 +55,7 @@ Measures whether the visual design demonstrates **intentional craft** — typogr
 
 ## Tier-Specific Notes
 
-For TRIVIAL tier (Haiku) builds, downgrade FAIL to WARN on anti-pattern matches — Haiku doesn't get visual judgment. For COMPLEX tier (Opus 4.6+) hold the FAIL threshold strict — capable models have no excuse.
+For TRIVIAL tier (Haiku) builds, downgrade FAIL to WARN on anti-pattern matches — Haiku doesn't get visual judgment. For COMPLEX tier (Opus, Fable) hold the FAIL threshold strict — capable models have no excuse.
 
 ## References
 

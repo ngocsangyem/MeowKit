@@ -161,11 +161,29 @@ test('the cost estimate prices a tool result at the input rate', () => {
 	const tracker = require('../handlers/budget-tracker.cjs');
 	const store = {};
 	const state = { load: (k) => store[k] ?? (k === 'detected-model' ? { tier: 'STANDARD' } : null), save: (k, v) => { store[k] = v; } };
-	// 4,000,000 characters of tool output ≈ 1M tokens read back: $3 at the STANDARD input rate.
+	// 4,000,000 characters of tool output ≈ 1M tokens read back: $2 at the STANDARD input rate.
 	tracker({ root: projectWith(), tool_input: '', tool_response: 'x'.repeat(4_000_000) }, state);
 	assert.equal(store['budget-state'].estimated_input_tokens, 1_000_000);
 	assert.equal(store['budget-state'].estimated_output_tokens, 0);
-	assert.equal(store['budget-state'].estimated_cost_usd, 3);
+	assert.equal(store['budget-state'].estimated_cost_usd, 2);
+});
+
+test('the cost estimate uses the tier price unless the model has its own', () => {
+	const tracker = require('../handlers/budget-tracker.cjs');
+	const cost = (detected) => {
+		const store = {};
+		const state = { load: (k) => store[k] ?? (k === 'detected-model' ? detected : null), save: (k, v) => { store[k] = v; } };
+		// 1M tokens in and 1M tokens out.
+		tracker({ root: projectWith(), tool_input: 'x'.repeat(4_000_000), tool_response: 'x'.repeat(4_000_000) }, state);
+		return store['budget-state'].estimated_cost_usd;
+	};
+	assert.equal(cost({ tier: 'COMPLEX', model_id: 'claude-opus-5-6' }), 24);
+	assert.equal(cost({ tier: 'STANDARD', model_id: 'claude-sonnet-5-6' }), 12);
+	assert.equal(cost({ tier: 'TRIVIAL', model_id: 'claude-haiku-5-5' }), 0.6);
+	assert.equal(cost({ tier: 'COMPLEX', model_id: 'claude-fable-5-2' }), 48);
+	assert.equal(cost({ tier: 'COMPLEX', model_id: 'claude-fable-5-1' }), 60);
+	assert.equal(cost({ tier: 'TRIVIAL', model_id: 'us.anthropic.claude-haiku-4-5-20251001-v1:0' }), 6);
+	assert.equal(cost(null), 12, 'an undetected model is priced as STANDARD');
 });
 
 // ---------------------------------------------------------------------------
@@ -276,9 +294,11 @@ const PINNED = {
 	'claude-opus-4-8': 'FULL',
 	'claude-opus-5': 'LEAN',
 	'claude-opus-5-5': 'LEAN',
+	'claude-opus-5-6': 'LEAN',
 	'claude-fable-5-2': 'LEAN',
 	'claude-sonnet-4-5': 'FULL',
 	'claude-sonnet-5-5': 'FULL',
+	'claude-sonnet-5-6': 'FULL',
 	'claude-haiku-4-5': 'MINIMAL',
 	'claude-haiku-5-5': 'MINIMAL',
 	'anthropic/claude-opus-5-5': 'LEAN',

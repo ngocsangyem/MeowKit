@@ -13,7 +13,7 @@ Evaluators drift toward leniency over time, and the drift is silent. The calibra
 
 ## Cadence
 
-- **Per model upgrade** (Sonnet 4.5 → 4.6, Opus 4.6 → 4.7, etc.) — mandatory full replay
+- **Per model upgrade**, minor versions included — mandatory full replay
 - **Quarterly** — soft check; replay subset
 - **Ad-hoc** — when an evaluator verdict surprises a human ("that should have been FAIL")
 

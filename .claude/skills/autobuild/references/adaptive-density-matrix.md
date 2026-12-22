@@ -59,10 +59,10 @@ The auto-detection step tries these env vars in order and uses the first set:
 3. `ANTHROPIC_MODEL` (`Anthropic` SDK)
 4. (none) → defaults to `STANDARD` tier → `FULL` density (safe fallback)
 
-Model ids are compared in lower case, so `Claude-Opus-5-5` and `claude-opus-5-5` get the same density, with or without node.
+Model ids are compared in lower case, so `Claude-Opus-5-6` and `claude-opus-5-6` get the same density, with or without node.
 
 **Known limitation:** On Claude Code, the model id env var is not always exported to subagent contexts. Users running `/mk:autobuild` on a LEAN-row model who want LEAN mode should either:
-- Set `export MEOWKIT_MODEL_HINT=<model id>` (for example `claude-opus-5-5`) once in their shell, OR
+- Set `export MEOWKIT_MODEL_HINT=<model id>` (for example `claude-opus-5-6`) once in their shell, OR
 - Pass `--tier lean` explicitly on the autobuild invocation, OR
 - Set `export MEOWKIT_AUTOBUILD_MODE=LEAN` for the session
 

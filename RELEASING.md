@@ -287,9 +287,8 @@ Index files (`agents/AGENTS_INDEX.md`, `SKILLS_INDEX.md`) are catalogs, not agen
 
 - **Claude Code** (the source): set `model:` in `.claude/agents/<name>.md` by class: advisory →
   `fable`; deep (planning, review, security, architecture, design, evidence synthesis) →
-  `claude-opus-5`; standard judgement → `sonnet`; bounded or wrapper work → `haiku`. An exact model id
-  must be registered as a named profile in `crates/mewkit-core/src/validate/agent_registry_rows.rs`,
-  or `mewkit validate --agents` rejects it. Per-agent table:
+  `opus`; standard judgement → `sonnet`; bounded or wrapper work → `haiku`. Use the alias, not an
+  exact id, so an installed agent follows the newest model of its tier. Per-agent table:
   `packages/docs/content/docs/guide/agent-models.mdx`.
 - **Codex and Cursor**: the model id and reasoning effort come from projection (`model_pins` in
   `crates/mewkit-adapters/src/projection/target.rs`). The tier mapping and the approved ids are in

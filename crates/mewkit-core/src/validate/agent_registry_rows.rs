@@ -8,15 +8,19 @@ use super::inventory::Inventory;
 use super::result::{CheckResult, Section, Status};
 use crate::config::agent_model_sections::is_reserved_agent_name;
 
-/// Models the taxonomy resolves: the two named profiles and the three tiers.
-/// `inherit` and an empty value are resolvable by definition — they ask for the
-/// target's own default. Only an unknown non-empty string is reported. This is
-/// the one table a model rename has to be edited in.
-const RESOLVABLE_MODELS: [&str; 5] = ["fable", "claude-opus-5", "opus", "sonnet", "haiku"];
+/// The tier aliases the taxonomy resolves. `inherit` and an empty value are
+/// resolvable by definition — they ask for the target's own default. A full
+/// Claude model id is too: `claudeCodeModels` in the config writes one into an
+/// installed agent, and cloud providers put a prefix before `claude-`. Only
+/// another non-empty string is reported.
+const TIER_ALIASES: [&str; 4] = ["fable", "opus", "sonnet", "haiku"];
 
 fn model_is_resolvable(model: &str) -> bool {
     let trimmed = model.trim();
-    trimmed.is_empty() || trimmed == "inherit" || RESOLVABLE_MODELS.contains(&trimmed)
+    trimmed.is_empty()
+        || trimmed == "inherit"
+        || TIER_ALIASES.contains(&trimmed)
+        || trimmed.contains("claude-")
 }
 
 fn fail(name: String, detail: impl Into<String>) -> CheckResult {
@@ -127,6 +131,22 @@ fn extract_view_region(text: &str) -> Option<String> {
 mod tests {
     use super::*;
     use crate::validate::inventory::InventoryEntry;
+
+    #[test]
+    fn a_full_claude_id_is_resolvable_and_an_unknown_word_is_not() {
+        for model in [
+            "",
+            "inherit",
+            "opus",
+            "claude-opus-5-6",
+            "us.anthropic.claude-opus-5-6",
+        ] {
+            assert!(model_is_resolvable(model), "{model:?}");
+        }
+        for model in ["opsu", "gpt-6-astra", "claude"] {
+            assert!(!model_is_resolvable(model), "{model:?}");
+        }
+    }
 
     #[test]
     fn an_agent_named_like_a_tier_or_inherit_fails() {
